@@ -29,6 +29,7 @@ const lexend = Lexend_Deca({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(BRAND.url),
   title: BRAND.name,
   description: "Run creator campaigns from pitch to payout — discovery, activations, deliverables and payouts in one place.",
 };
