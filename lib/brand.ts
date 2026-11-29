@@ -1,11 +1,13 @@
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://campaign.madeboring.com";
+
 export const BRAND = {
   name: process.env.NEXT_PUBLIC_BRAND_NAME ?? "ClipClan",
   /* Initials for the tile of a deployment that names itself through the env
      above. ClipClan itself draws its own mark (components/brand/BrandLogo). */
   short: process.env.NEXT_PUBLIC_BRAND_SHORT ?? "CC",
   legalEntity: process.env.NEXT_PUBLIC_LEGAL_ENTITY ?? "Made Boring",
-  domain: "campaign.madeboring.com",
-  url: process.env.NEXT_PUBLIC_APP_URL ?? "https://campaign.madeboring.com",
+  domain: APP_URL.replace(/^https?:\/\//, "").replace(/\/.*$/, ""),
+  url: APP_URL,
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "prathamsharma7711@gmail.com",
   privacyEmail: process.env.NEXT_PUBLIC_PRIVACY_EMAIL ?? "prathamsharma7711@gmail.com",
   jurisdiction: "India",
