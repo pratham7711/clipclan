@@ -4,6 +4,7 @@ import { CalendarDays } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Source_Serif_4 } from "next/font/google";
 import { BRAND } from "@/lib/brand";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 const reading = Source_Serif_4({ subsets: ["latin"], variable: "--font-legal-reading", display: "swap" });
 
@@ -83,10 +84,7 @@ export function LegalShell({
       <header className="legal-top">
         <div className="legal-top-row">
           <Link href="/" className="legal-brand">
-            <span className="lp-brand-mark" aria-hidden>
-              {BRAND.short}
-            </span>
-            <span className="legal-brand-name">{LEGAL.name}</span>
+            <BrandLogo size={30} />
           </Link>
           <nav aria-label="Policies" className="legal-top-nav">
             {PAGES.map((p) => (

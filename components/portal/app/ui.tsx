@@ -93,15 +93,7 @@ export function Screen({
 /** `flush` drops the inset for a card whose rows run edge to edge and pad themselves. */
 export function Card({ children, style, flush = false }: { children: ReactNode; style?: CSSProperties; flush?: boolean }) {
   return (
-    <section
-      style={{
-        background: "var(--cc-card)",
-        border: "1px solid var(--cc-border)",
-        borderRadius: "var(--cc-r-card)",
-        padding: flush ? 0 : "var(--cc-card-inset)",
-        ...style,
-      }}
-    >
+    <section className="cc-portal-card" data-flush={flush || undefined} style={style}>
       {children}
     </section>
   );
@@ -110,7 +102,7 @@ export function Card({ children, style, flush = false }: { children: ReactNode; 
 export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
     <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, margin: "0 0 10px" }}>
-      <h2 style={{ fontSize: 15, fontWeight: 700, color: "var(--cc-text)", margin: 0 }}>{children}</h2>
+      <h2 className="cc-portal-h2">{children}</h2>
       {aside}
     </div>
   );
@@ -129,8 +121,8 @@ const linkButtonBase: CSSProperties = {
   justifyContent: "center",
   gap: 6,
   minHeight: "var(--cc-control-h)",
-  padding: "0 14px",
-  borderRadius: "var(--cc-r-control)",
+  padding: "0 18px",
+  borderRadius: "var(--cc-r-pill)",
   fontSize: 14,
   fontWeight: 600,
   textDecoration: "none",
@@ -195,21 +187,9 @@ export function EmptyState({
   action?: { label: string; href: string; external?: boolean };
 }) {
   return (
-    <div
-      style={{
-        border: "1px dashed var(--cc-border)",
-        borderRadius: "var(--cc-r-card)",
-        padding: "24px 16px",
-        textAlign: "center",
-        background: "var(--cc-card)",
-      }}
-    >
-      <p style={{ fontSize: 15, fontWeight: 600, color: "var(--cc-text)", margin: 0 }}>{title}</p>
-      {body && (
-        <p style={{ fontSize: 13, color: "var(--cc-text-muted)", margin: "6px auto 0", maxWidth: 420, lineHeight: 1.5 }}>
-          {body}
-        </p>
-      )}
+    <div className="cc-portal-empty">
+      <p className="cc-portal-empty-title">{title}</p>
+      {body && <p className="cc-portal-empty-body">{body}</p>}
       {action && (
         <div style={{ marginTop: 14 }}>
           <ButtonLink href={action.href} external={action.external}>

@@ -28,6 +28,37 @@ type HomeData = {
 };
 
 const TODO_ICON = { connect: Link2, post_due: Upload, draft_feedback: MessageSquareText } as const;
+const TODO_HUE = { connect: "violet", post_due: "pink", draft_feedback: "coral" } as const;
+
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+function HomeHero({ title, data }: { title: string; data: HomeData | null }) {
+  return (
+    <header className="cc-portal-hero">
+      <h1>{title}</h1>
+      {data && (
+        <ul className="cc-portal-facts" aria-label="At a glance">
+          <li>
+            <b>{data.todo.length}</b> to do
+          </li>
+          <li>
+            <b>{data.campaigns.length}</b> {data.campaigns.length === 1 ? "campaign" : "campaigns"}
+          </li>
+          <li>
+            {data.connectedAccounts > 0 ? (
+              <>
+                <b>{data.connectedAccounts}</b> {data.connectedAccounts === 1 ? "account" : "accounts"} connected
+              </>
+            ) : (
+              "No account connected"
+            )}
+          </li>
+          {data.invited.length > 0 && <li>{count(data.invited.length, "invitation", "invitations")}</li>}
+        </ul>
+      )}
+    </header>
+  );
+}
 
 function TodoRow({ item }: { item: HomeTodo }) {
   const Icon = TODO_ICON[item.kind];
@@ -51,20 +82,7 @@ function TodoRow({ item }: { item: HomeTodo }) {
         borderBottom: "1px solid var(--cc-border)",
       }}
     >
-      <span
-        aria-hidden="true"
-        style={{
-          width: 36,
-          height: 36,
-          borderRadius: "var(--cc-r-control)",
-          flexShrink: 0,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "var(--cc-primary-light)",
-          color: "var(--cc-primary)",
-        }}
-      >
+      <span aria-hidden="true" className="cc-portal-tile" data-size="sm" data-clip={TODO_HUE[item.kind]}>
         <Icon size={18} />
       </span>
       <span style={{ flex: 1, minWidth: 0 }}>
@@ -122,7 +140,7 @@ export default function CreatorHomePage() {
   const firstName = data?.name?.split(/\s+/)[0];
 
   return (
-    <Screen title={firstName ? `Hi, ${firstName}` : "Home"}>
+    <Screen title={firstName ? `Hi, ${firstName}` : "Home"} hero={<HomeHero title={firstName ? `Hi, ${firstName}` : "Home"} data={data} />}>
       {failed && <LoadFailed what="your home screen" onRetry={load} />}
       {!data && !failed && (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>

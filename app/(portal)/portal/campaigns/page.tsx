@@ -58,8 +58,8 @@ function Tabs({ active, counts }: { active: TabKey; counts: Partial<Record<TabKe
         gridTemplateColumns: `repeat(${TABS.length}, 1fr)`,
         gap: 4,
         padding: 4,
-        borderRadius: 12,
-        background: "var(--cc-hover-bg)",
+        borderRadius: "var(--cc-r-pill)",
+        background: "var(--cc-card)",
         border: "1px solid var(--cc-border)",
         marginBottom: 16,
       }}
@@ -79,8 +79,8 @@ function Tabs({ active, counts }: { active: TabKey; counts: Partial<Record<TabKe
             onKeyDown={(e) => onKeyDown(e, i)}
             style={{
               padding: "8px 6px",
-              borderRadius: 9,
-              border: selected ? "1px solid var(--cc-border)" : "1px solid transparent",
+              borderRadius: "var(--cc-r-pill)",
+              border: "1px solid transparent",
               background: selected ? "var(--cc-seg-active-bg)" : "transparent",
               color: selected ? "var(--cc-seg-active-fg)" : "var(--cc-text-muted)",
               fontSize: 14,

@@ -75,9 +75,9 @@ export function PageHeaderSkeleton({
             ) : null}
           </div>
           {subtitle ? (
-            <p className="cc-page-subtitle">
+            <div className="cc-page-subtitle">
               {typeof subtitle === "string" ? subtitle : <Skeleton width={260} height={14} style={INLINE} />}
-            </p>
+            </div>
           ) : null}
           {meta ? (
             <div className="cc-page-meta">

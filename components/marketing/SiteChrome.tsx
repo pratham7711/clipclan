@@ -1,35 +1,43 @@
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { FooterWord } from "./FooterWord";
+import { LoginMenu } from "./LoginMenu";
 
 /**
  * The public site's header and footer, shared by the homepage and the pages it
  * links to (/mcp). `onHome` keeps the section links as in-page anchors there
  * and points them back at the homepage everywhere else.
  */
-export function SiteHeader({ onHome = false, current }: { onHome?: boolean; current?: "mcp" }) {
+export function SiteHeader({ onHome = false, current }: { onHome?: boolean; current?: "mcp" | "explore" }) {
   const anchor = (id: string) => (onHome ? `#${id}` : `/#${id}`);
   return (
-    <header className="mb-header">
+    <header className="mb-header" data-home={onHome ? "" : undefined}>
       <div className="mb-shell mb-header-row">
         <div className="mb-brand">
-          <span className="mb-mark" aria-hidden>
-            {BRAND.short}
-          </span>
-          <span className="mb-brand-name">
-            {onHome ? BRAND.name : <Link href="/" className="mb-brand-home">{BRAND.name}</Link>}
-            <a href={BRAND.umbrellaUrl} className="mb-brand-by mb-hide-md">
-              by {BRAND.umbrella}
-            </a>
-          </span>
+          {onHome ? (
+            <BrandLogo size={30} />
+          ) : (
+            <Link href="/" className="mb-brand-home">
+              <BrandLogo size={30} />
+            </Link>
+          )}
         </div>
         <nav aria-label="Primary" className="mb-nav">
           <a href={anchor("how")} className="mb-nav-link mb-hide-md">
             How it works
           </a>
-          <a href={anchor("product")} className="mb-nav-link mb-hide-md">
-            Product
+          <a href={anchor("agencies")} className="mb-nav-link mb-hide-md">
+            For agencies
           </a>
-          <Link href="/explore" className="mb-nav-link mb-hide-md">
+          <a href={anchor("creators")} className="mb-nav-link mb-hide-md">
+            For creators
+          </a>
+          <Link
+            href="/explore"
+            className="mb-nav-link mb-hide-md"
+            aria-current={current === "explore" ? "page" : undefined}
+          >
             Marketplace
           </Link>
           <Link
@@ -41,13 +49,8 @@ export function SiteHeader({ onHome = false, current }: { onHome?: boolean; curr
             MCP
             <span className="mb-nav-new">New</span>
           </Link>
-          <Link href="/about" className="mb-nav-link mb-hide-md">
-            About
-          </Link>
-          <Link href="/login" className="mb-nav-link mb-nav-signin">
-            Sign in
-          </Link>
-          <Link href="/signup" className="mb-btn mb-btn-light mb-btn-sm">
+          <LoginMenu />
+          <Link href="/signup" className="mb-btn mb-btn-ink mb-btn-sm">
             Get started
           </Link>
         </nav>
@@ -63,23 +66,25 @@ export function SiteFooter() {
         <div className="mb-footer-grid">
           <div className="mb-footer-lead">
             <p className="mb-brand">
-              <span className="mb-mark" aria-hidden>
-                {BRAND.short}
-              </span>
-              <span className="mb-brand-name">{BRAND.name}</span>
+              <BrandLogo size={32} />
             </p>
           </div>
-          <nav aria-label="Product" className="mb-footer-col">
-            <p className="mb-footer-label">Product</p>
-            <Link href="/explore">Marketplace</Link>
+          <nav aria-label="Agencies" className="mb-footer-col">
+            <p className="mb-footer-label">Agencies</p>
+            <Link href="/signup">Create an agency account</Link>
+            <Link href="/login">Agency sign in</Link>
             <Link href="/mcp">MCP</Link>
-            <Link href="/login">Sign in</Link>
+          </nav>
+          <nav aria-label="Creators" className="mb-footer-col">
+            <p className="mb-footer-label">Creators</p>
+            <Link href="/portal/register">Join as a creator</Link>
+            <Link href="/portal/login">Creator sign in</Link>
+            <Link href="/explore">Marketplace</Link>
           </nav>
           <nav aria-label="Company" className="mb-footer-col">
             <p className="mb-footer-label">Company</p>
             <Link href="/about">About</Link>
             <a href={`mailto:${BRAND.contactEmail}`}>Contact</a>
-            <a href={BRAND.umbrellaUrl}>{BRAND.umbrella}</a>
           </nav>
           <nav aria-label="Legal" className="mb-footer-col">
             <p className="mb-footer-label">Legal</p>
@@ -88,16 +93,10 @@ export function SiteFooter() {
             <Link href="/data-deletion">Data deletion</Link>
           </nav>
         </div>
-        <p className="mb-footer-word" aria-hidden>
-          {Array.from(BRAND.umbrella).map((ch, i) => (
-            <span key={i} style={{ transitionDelay: `${i * 28}ms` }}>
-              {ch === " " ? "\u00a0" : ch}
-            </span>
-          ))}
-        </p>
+        <FooterWord name={BRAND.name} />
         <div className="mb-footer-base">
           <span>
-            A {BRAND.umbrella} product · {BRAND.jurisdiction}
+            {BRAND.name} · {BRAND.jurisdiction}
           </span>
         </div>
       </div>

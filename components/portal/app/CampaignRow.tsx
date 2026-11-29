@@ -4,8 +4,15 @@ import Link from "next/link";
 import { ChevronRight, Music } from "lucide-react";
 import type { JoinedCampaign } from "@/lib/portal/myCampaigns";
 import { StatusPill, formatDay, relativeDay, type Tone } from "@/components/portal/app/ui";
+import type { ClipHueName } from "@/lib/ui/clipHue";
 
 /** Where a joined campaign stands, from the creator's side. */
+export function campaignHue(c: JoinedCampaign): ClipHueName | undefined {
+  if (!c.actionable) return undefined;
+  if (c.feedback) return "coral";
+  return c.postsSubmitted > 0 ? "pink" : "amber";
+}
+
 export function campaignState(c: JoinedCampaign): { tone: Tone; label: string } {
   if (!c.actionable) return { tone: "neutral", label: "Closed" };
   if (c.feedback) return { tone: "warning", label: "Changes requested" };
@@ -16,34 +23,8 @@ export function campaignState(c: JoinedCampaign): { tone: Tone; label: string } 
 export function CampaignRow({ c }: { c: JoinedCampaign }) {
   const state = campaignState(c);
   return (
-    <Link
-      href={c.href}
-      className="rsp-touch"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 12,
-        padding: 14,
-        borderRadius: "var(--cc-r-card)",
-        border: "1px solid var(--cc-border)",
-        background: "var(--cc-card)",
-        textDecoration: "none",
-        color: "inherit",
-      }}
-    >
-      <span
-        aria-hidden="true"
-        style={{
-          flex: "none",
-          width: 44,
-          height: 44,
-          borderRadius: "var(--cc-r-control)",
-          display: "grid",
-          placeItems: "center",
-          background: c.actionable ? "var(--cc-text)" : "var(--cc-hover-bg)",
-          color: c.actionable ? "var(--cc-bg)" : "var(--cc-text-muted)",
-        }}
-      >
+    <Link href={c.href} className="rsp-touch cc-portal-row">
+      <span aria-hidden="true" className="cc-portal-tile" data-clip={campaignHue(c)}>
         <Music size={20} />
       </span>
       <div style={{ flex: 1, minWidth: 0 }}>

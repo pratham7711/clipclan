@@ -30,7 +30,7 @@ import { BRAND } from "@/lib/brand";
 import { PAGE_TITLE_TEMPLATE } from "@/lib/ui/pageTitle";
 
 /* Each section's layout.tsx names itself ("Campaigns"); this turns that into
-   "Campaigns · Made Boring Campaigns". On the group's layout rather than the
+   "Campaigns · ClipClan". On the group's layout rather than the
    root one, because the public pages already write the brand into their own
    titles and a root template would print it twice. */
 const TITLE: Metadata["title"] = { template: PAGE_TITLE_TEMPLATE, default: BRAND.name };

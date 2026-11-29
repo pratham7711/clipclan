@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { sectionTitle } from "@/lib/ui/pageTitle";
 
-/* Names this section's browser tab: "Feature access · Made Boring Campaigns". Every tab
+/* Names this section's browser tab: "Feature access · ClipClan". Every tab
    in the app used to read only "Made Boring Campaigns", so six open tabs were
    indistinguishable. Same wording as the top bar's breadcrumb
    (components/layout/TopBar PAGE_TITLES). */

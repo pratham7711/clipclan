@@ -8,13 +8,13 @@ const linkStyle: React.CSSProperties = {
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <div className="cc-auth-layout">
       {children}
       {/* In the flow, after the page, not fixed over it. Fixed, it covered the
           bottom 43px of a screen nothing had reserved -- 17.8px of the Create
           account button at 1440x900 and 77px of a 390px phone (MEASURED
-          2026-10-02). Every auth page is at least a screen tall, so the links
-          are one short scroll away. */}
+          2026-10-02). The page and these links share one screen through
+          .cc-auth-layout. */}
       <footer
         style={{
           display: "flex",
@@ -40,6 +40,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           Contact
         </a>
       </footer>
-    </>
+    </div>
   );
 }

@@ -25,10 +25,20 @@ import NewSidebar from '@/components/NewSidebar';
 import { BRAND } from '@/lib/brand';
 
 describe('NewSidebar', () => {
-  it('falls back to the product brand name', () => {
+  it('falls back to the product logo', () => {
     render(<NewSidebar />);
-    expect(screen.getByText(BRAND.name)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: BRAND.name })).toBeInTheDocument();
   });
+
+  it.each([BRAND.name, 'Made Boring Campaigns'])(
+    'draws the product logo for a workspace named %s, not that name in type',
+    (name) => {
+      const { container } = render(<NewSidebar brandName={name} />);
+      const head = container.querySelector('.cc-sidebar-head') as HTMLElement;
+      expect(screen.getByRole('img', { name: BRAND.name })).toBeInTheDocument();
+      expect(head.querySelector('.cc-rail-brand')).toBeNull();
+    }
+  );
 
   it('heads the rail with the org name alone: no product mark, no initials chip', () => {
     const { container } = render(<NewSidebar brandName="LKM" />);

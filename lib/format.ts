@@ -195,7 +195,10 @@ export function platformLabel(platform: string | null | undefined): string {
  * is bucketed by UTC day, so a local-time label would disagree with its own
  * chart.
  */
-const UTC_DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const UTC_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
+const UTC_DATE = {
+  format: (d: Date) => `${d.getUTCDate()} ${UTC_MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`,
+};
 const UTC_TIME = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
 
 export function formatDateAbs(iso: string | Date | null | undefined): string {

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Input } from "@pratham7711/ui";
 import { Button } from "@/components/ds";
 import { AuthForm, AuthNotice, AuthShell, PasswordField } from "@/components/auth/AuthShell";
+import { CREATOR_SIGN_UP } from "@/components/auth/pitches";
 import { Field } from "@/components/ds/Field";
 import { CheckEmail } from "@/components/portal/CheckEmail";
 import { LegalLinks } from "@/components/LegalLinks";
@@ -66,6 +67,7 @@ function RegisterInner() {
 
   return (
     <AuthShell
+      pitch={CREATOR_SIGN_UP}
       title={pending ? "Check your email" : "Create your creator account"}
       subtitle={
         pending

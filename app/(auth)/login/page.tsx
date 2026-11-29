@@ -6,8 +6,8 @@ import Link from "next/link";
 import { Input } from "@pratham7711/ui";
 import { Button } from "@/components/ds";
 import { Field } from "@/components/ds/Field";
-import { AuthPlatforms } from "@/components/auth/AuthBrand";
 import { AuthForm, AuthNotice, AuthShell, PasswordField } from "@/components/auth/AuthShell";
+import { AGENCY_SIGN_IN } from "@/components/auth/pitches";
 import { CALLBACK_PARAM, safeCallbackPath } from "@/lib/callbackPath";
 
 export default function LoginPage() {
@@ -92,14 +92,13 @@ export default function LoginPage() {
 
   return (
     <AuthShell
-      showcase
+      pitch={AGENCY_SIGN_IN}
       title="Sign in"
       footer={
         <>
           Don&apos;t have an account? <Link href="/signup">Sign up</Link>
         </>
       }
-      below={<AuthPlatforms />}
     >
       {notice && !error && <AuthNotice tone="warning">{notice}</AuthNotice>}
 

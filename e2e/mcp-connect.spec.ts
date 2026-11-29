@@ -42,7 +42,7 @@ test.describe('MCP page, signed out', () => {
     const toolCount = await page.getByTestId('mcp-tools').locator('li').count();
     expect(toolCount).toBeGreaterThanOrEqual(12);
     await expect(page.getByRole('heading', { level: 2, name: new RegExp(`^${toolCount} tools`) })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Sign in', exact: true }).last()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Agency sign in', exact: true }).last()).toBeVisible();
     expect(unexpectedErrors(errors)).toEqual([]);
   });
 

@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { NavLink } from "@/components/layout/NavLink";
-import { BRAND } from "@/lib/brand";
+import { isProductName } from "@/lib/brand";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { useState, useEffect, useCallback, useMemo, useRef, Suspense } from "react";
@@ -320,6 +321,7 @@ export default function NewSidebar({ allowedNavHrefs, isPlatformOperator, brandN
                 The tenant's own uploaded logo when there is one, otherwise its
                 name. Nothing of ours sits beside it: the product mark and the
                 initials chip both read as somebody's logo, and neither was.
+                Our logo shows only where the workspace has no brand of its own.
               */}
               <div className="flex min-w-0 items-center gap-2.5">
                 {showLogo ? (
@@ -330,13 +332,12 @@ export default function NewSidebar({ allowedNavHrefs, isPlatformOperator, brandN
                     onError={() => setLogoBroken(true)}
                     className="cc-rail-logo-img"
                   />
-                ) : (
-                  <span
-                    className="cc-rail-brand"
-                    title={brandName ?? BRAND.name}
-                  >
-                    {brandName ?? BRAND.name}
+                ) : brandName && !isProductName(brandName) ? (
+                  <span className="cc-rail-brand" title={brandName}>
+                    {brandName}
                   </span>
+                ) : (
+                  <BrandLogo size={26} className="cc-rail-logo" />
                 )}
               </div>
 

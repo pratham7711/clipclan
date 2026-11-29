@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { BadgeCheck, Film, Play, Unplug } from "lucide-react";
 import type { DailyMetrics, TikTokBusinessPost, TikTokBusinessProfile } from "@/lib/platforms/tiktokBusiness";
 import type { TikTokBusinessSummary } from "@/lib/portal/tiktokBusinessConnection";
+import { BRAND } from "@/lib/brand";
 import { Button, useConfirm } from "@/components/ds";
 import { Banner, EmptyState, Screen, SkeletonBlock, SourceLabel, formatCount, formatDay, type Tone } from "@/components/portal/app/ui";
 import { ColumnBars, Donut, Panel, RankBars, SectionHeading, Thumb, Toggle, muted } from "@/components/insights/parts";
@@ -360,7 +361,7 @@ function TikTokBusinessScreen() {
           <Analytics profile={state.data.profile} days={days} onDays={setDays} />
           <Audience profile={state.data.profile} />
           <Posts />
-          <SourceLabel>From TikTok for Business · read {formatDay(state.data.readAt)} · not saved by Made Boring</SourceLabel>
+          <SourceLabel>From TikTok for Business · read {formatDay(state.data.readAt)} · not saved by {BRAND.name}</SourceLabel>
         </div>
       )}
     </Screen>

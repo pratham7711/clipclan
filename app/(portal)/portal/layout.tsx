@@ -6,6 +6,7 @@ import { ThemedToaster } from "@/components/layout/ThemedToaster";
 import Link from "next/link";
 import { Home, Briefcase, Link2, BarChart3, UserRound, LogOut, Wallet } from "lucide-react";
 import { BRAND } from "@/lib/brand";
+import { BrandMark, BrandWordmark } from "@/components/brand/BrandLogo";
 import { ConfirmProvider } from "@/components/ds";
 import { ExactFigures } from "@/components/ds/ExactFigures";
 import { LegalLinks } from "@/components/LegalLinks";
@@ -67,50 +68,17 @@ function PortalNav() {
 
   return (
     <>
-      <nav
-        aria-label="Creator app"
-        style={{
-          background: "var(--cc-card)",
-          borderBottom: "1px solid var(--cc-border)",
-          padding: "0 16px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 12,
-          height: 56,
-          position: "sticky",
-          top: 0,
-          zIndex: 50,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 28, minWidth: 0 }}>
-          <Link href="/portal/dashboard" style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none" }}>
-            <span className="lp-brand-mark" aria-hidden style={{ width: 28, height: 28, fontSize: 12 }}>
-              {BRAND.short}
+      <nav aria-label="Creator app" className="cc-portal-bar">
+        <div className="cc-portal-bar-start">
+          <Link href="/portal/dashboard" className="cc-portal-brand">
+            <BrandMark size={28} title={BRAND.name} />
+            <span className="hidden sm:inline-flex">
+              <BrandWordmark height={32} />
             </span>
-            <span
-              className="hidden sm:inline"
-              style={{ fontSize: 16, fontWeight: 700, color: "var(--cc-text)", whiteSpace: "nowrap" }}
-            >
-              {BRAND.name}
-            </span>
-            <span
-              style={{
-                fontSize: 12,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.08em",
-                color: "var(--cc-text)",
-                background: "var(--cc-primary-light)",
-                padding: "2px 6px",
-                borderRadius: 4,
-              }}
-            >
-              Creator
-            </span>
+            <span className="cc-portal-chip">Creator</span>
           </Link>
 
-          <div className="hidden lg:flex" style={{ alignItems: "center", gap: 4 }}>
+          <div className="cc-portal-links hidden lg:flex">
             {NAV_LINKS.map((link) => {
               const active = isActive(pathname, link.href);
               const Icon = link.icon;
@@ -119,19 +87,7 @@ function PortalNav() {
                   key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 6,
-                    padding: "8px 12px",
-                    borderRadius: 8,
-                    fontSize: 13,
-                    fontWeight: 600,
-                    textDecoration: "none",
-                    color: active ? "var(--cc-primary)" : "var(--cc-text-muted)",
-                    background: active ? "var(--cc-primary-light)" : "transparent",
-                    whiteSpace: "nowrap",
-                  }}
+                  className="cc-portal-link"
                 >
                   <Icon size={15} aria-hidden="true" />
                   {link.label}
@@ -141,12 +97,12 @@ function PortalNav() {
           </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <div className="cc-portal-bar-end">
           {/* In the header, not floating: the phone tab bar and the page's own
               last controls both live along the bottom edge. */}
           {signedIn && <FeedbackButton surface="portal" />}
           {userName && (
-            <span className="rsp-hide-mobile" style={{ fontSize: 13, fontWeight: 600, color: "var(--cc-text)", whiteSpace: "nowrap" }}>
+            <span className="rsp-hide-mobile cc-portal-name">
               {userName}
             </span>
           )}
@@ -154,21 +110,7 @@ function PortalNav() {
             type="button"
             onClick={handleLogout}
             aria-label="Log out"
-            className="rsp-touch"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 4,
-              padding: "6px 12px",
-              borderRadius: 8,
-              border: "1px solid var(--cc-border)",
-              background: "var(--cc-card)",
-              color: "var(--cc-text-muted)",
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-            }}
+            className="rsp-touch cc-portal-logout"
           >
             <LogOut size={14} aria-hidden="true" />
             <span className="rsp-hide-mobile">Log out</span>
@@ -181,18 +123,8 @@ function PortalNav() {
         /* display in the class, not the style: an inline display:grid outranks
            lg:hidden, so the phone bar sat over the last 57px of every desktop
            page while its spacer (which has no inline display) was hidden. */
-        className="grid lg:hidden"
-        style={{
-          position: "fixed",
-          left: 0,
-          right: 0,
-          bottom: 0,
-          zIndex: 50,
-          gridTemplateColumns: `repeat(${NAV_LINKS.length}, 1fr)`,
-          background: "var(--cc-card)",
-          borderTop: "1px solid var(--cc-border)",
-          paddingBottom: "env(safe-area-inset-bottom)",
-        }}
+        className="cc-portal-tabs grid lg:hidden"
+        style={{ gridTemplateColumns: `repeat(${NAV_LINKS.length}, 1fr)` }}
       >
         {NAV_LINKS.map((link) => {
           const active = isActive(pathname, link.href);
@@ -202,23 +134,11 @@ function PortalNav() {
               key={link.href}
               href={link.href}
               aria-current={active ? "page" : undefined}
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 2,
-                minHeight: 56,
-                padding: "6px 2px",
-                fontSize: 12,
-                fontWeight: active ? 700 : 600,
-                textDecoration: "none",
-                color: active ? "var(--cc-primary)" : "var(--cc-text-muted)",
-                textAlign: "center",
-                lineHeight: 1.2,
-              }}
+              className="cc-portal-tab"
             >
-              <Icon size={20} aria-hidden="true" />
+              <span className="cc-portal-tab-icon">
+                <Icon size={20} aria-hidden="true" />
+              </span>
               {link.label}
             </Link>
           );
@@ -234,7 +154,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
 
   return (
     <ConfirmProvider>
-      <div style={{ minHeight: "100vh", background: "var(--cc-bg)" }}>
+      <div className="cc-portal">
         <ThemedToaster richColors position="top-center" />
         {!isAuthPage && <PortalNav />}
         <ExactFigures>{children}</ExactFigures>

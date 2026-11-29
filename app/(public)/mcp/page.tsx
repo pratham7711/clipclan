@@ -27,10 +27,14 @@ export default async function McpPage() {
   const session = await auth();
   const orgId = (session?.user as { orgId?: string } | undefined)?.orgId ?? null;
   const apiAccess = orgId ? hasOrgFeature(await getOrgEntitlements(orgId), API_ACCESS_FEATURE) : null;
-  const tools = getMcpToolDefinitions().map((t) => ({ name: t.name, label: toolLabel(t.name, t.description) }));
+  const tools = getMcpToolDefinitions().map((t) => ({
+    name: t.name,
+    label: toolLabel(t.name, t.description),
+    readOnly: t.annotations.readOnlyHint,
+  }));
 
   return (
-    <div className="lp-page">
+    <div className="lp-page mb-page">
       <a href="#content" className="lp-skip">
         Skip to content
       </a>

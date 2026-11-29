@@ -1,18 +1,21 @@
-import { Fragment } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { BRAND } from "@/lib/brand";
+import { LandingBoard } from "./LandingBoard";
 import { LandingHeroVisual } from "./LandingHeroVisual";
+import { Ledger } from "./LandingLedger";
 import { ShortlistDemo, TrackerDemo } from "./LandingDemos";
 import { SiteFooter, SiteHeader } from "@/components/marketing/SiteChrome";
 import { PlatformGlyph } from "@/components/ui/PlatformGlyph";
-import type { StageKey } from "./LandingStageArt";
-import { MotionRoot, StageStrip } from "./LandingMotion";
+import { LandingStages } from "./LandingStages";
+import { PortalDemo } from "./LandingPortal";
+import { MotionRoot } from "./LandingMotion";
+import { Sticker } from "./LandingSticker";
 
 const TITLE = `${BRAND.name} — creator campaigns from pitch to payout`;
 const DESCRIPTION =
-  "Campaign management for talent agencies and record labels. Brief creators, track the posts they publish, reconcile payouts against verified performance.";
+  "Creator campaigns for agencies, labels and the creators they work with. Brief creators, track the posts they publish, pay on verified numbers.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -30,14 +33,6 @@ export const metadata: Metadata = {
     images: ["/landing/og.jpg"],
   },
 };
-
-const STAGES: { name: string; key: StageKey; lead: string }[] = [
-  { name: "Pitch", key: "pitch", lead: "Twelve pitches, one row." },
-  { name: "Brief", key: "brief", lead: "Deliverables, rates and dates on the creator." },
-  { name: "Live", key: "live", lead: "Posts tracked without a screenshot." },
-  { name: "Track", key: "track", lead: "Every number traces back to a post." },
-  { name: "Pay", key: "pay", lead: "One approval. Every creator paid." },
-];
 
 /* One line per platform the creator portal connects, worded to match the
    permissions it asks for (lib/portal/whatWeRead.ts), so the homepage a
@@ -65,20 +60,6 @@ const CONNECTIONS = [
   },
 ];
 
-/* Each word rises out of its own line box, one after the other. The words stay
-   in one heading, so it reads as a sentence to everything but the eye. */
-function MaskWords({ text }: { text: string }) {
-  const words = text.split(" ");
-  return words.map((w, i) => (
-    <Fragment key={i}>
-      <span className="mb-word">
-        <span style={{ animationDelay: `${60 + i * 55}ms` }}>{w}</span>
-      </span>
-      {i < words.length - 1 ? " " : null}
-    </Fragment>
-  ));
-}
-
 export default function Home() {
   return (
     <div className="lp-page mb-page">
@@ -93,69 +74,124 @@ export default function Home() {
         <section className="mb-hero" aria-labelledby="hero-title">
           <div className="mb-shell mb-hero-grid">
             <div className="mb-hero-copy">
-              <h1 id="hero-title" className="mb-display">
-                <MaskWords text="Run creator campaigns from pitch to payout." />
+              <h1 id="hero-title" className="mb-display mb-rise">
+                Run creator campaigns from <Sticker hue="amber">pitch</Sticker> to{" "}
+                <Sticker hue="cyan" tilt="right">
+                  payout.
+                </Sticker>
               </h1>
               <p className="mb-hero-lead mb-rise mb-rise-2">
-                For agencies and labels: brief creators, track their posts, pay on verified
-                numbers. No spreadsheet, no screenshots.
+                Agencies and labels brief creators, track every post and pay on verified numbers.
+                Creators get the brief, post, and see what they are paid.
               </p>
               <div className="mb-actions mb-rise mb-rise-3">
-                <Link href="/signup" className="mb-btn mb-btn-light">
-                  Create an account
+                <Link href="/signup" className="mb-btn mb-btn-ink">
+                  Create an agency account
                   <ArrowRight size={18} aria-hidden />
                 </Link>
-                <Link href="/explore" className="mb-quiet">
-                  Browse open campaigns
+                <Link href="/portal/register" className="mb-btn mb-btn-line">
+                  Join as a creator
                 </Link>
               </div>
-              <p className="mb-connects mb-rise mb-rise-3">
-                <span>Creators connect their own</span>
-                {CONNECTIONS.map((c) => (
-                  <span key={c.platform} className="mb-connect">
-                    <span aria-hidden className="mb-glyph"><PlatformGlyph platform={c.key} size="1rem" /></span>
-                    {c.platform}
-                  </span>
-                ))}
+              <p className="mb-signin mb-rise mb-rise-3">
+                <span>Already here?</span>
+                <Link href="/login">Agency sign in</Link>
+                <Link href="/portal/login">Creator sign in</Link>
               </p>
             </div>
-            <div className="mb-hero-visual">
-              <LandingHeroVisual />
+            <div className="mb-hero-visual mb-rise mb-rise-2">
+              <LandingBoard />
             </div>
           </div>
         </section>
 
-        <section id="how" className="mb-sec mb-sec-after-hero" aria-labelledby="how-title">
+        <section id="how" className="mb-sec" aria-labelledby="how-title">
           <div className="mb-shell">
             <div className="mb-sec-head">
               <h2 id="how-title" className="mb-h2">
-                Five stages. One record.
+                One campaign, seen from <Sticker hue="pink">both sides.</Sticker>
               </h2>
+              <p className="mb-lead">
+                Five stages. The agency works from its board, the creator from their phone.
+              </p>
             </div>
-            <StageStrip stages={STAGES} />
+            <LandingStages />
           </div>
         </section>
 
-        <section id="product" className="mb-sec mb-ink" aria-labelledby="product-title">
+        <section id="agencies" className="mb-sec" aria-labelledby="agencies-title">
           <div className="mb-shell">
-            <div className="mb-sec-head">
-              <h2 id="product-title" className="mb-h2">
-                Watch the sound. Clear the shortlist.
-              </h2>
+            <div className="mb-record">
+              <div className="mb-record-intro">
+                <span className="mb-who mb-who-lg" data-side="agency">
+                  For agencies and labels
+                </span>
+                <h2 id="agencies-title" className="mb-h2">
+                  Every post, every <Sticker hue="paper">view.</Sticker>
+                </h2>
+                <p className="mb-lead">
+                  Every post a creator publishes becomes a row: the views its platform reports, the fee
+                  you agreed and whether it is paid.
+                </p>
+                <div className="mb-actions">
+                  <Link href="/signup" className="mb-btn mb-btn-ink">
+                    Create an agency account
+                    <ArrowRight size={18} aria-hidden />
+                  </Link>
+                  <Link href="/login" className="mb-textlink">
+                    Agency sign in
+                  </Link>
+                </div>
+              </div>
+              <Ledger />
             </div>
-            <div className="mb-previews">
+            <div id="product" className="mb-previews">
+              <h2 className="mb-h3 mb-preview-wide">Track the sound. Approve the shortlist.</h2>
+              <div className="mb-preview-wide">
+                <LandingHeroVisual />
+              </div>
               <TrackerDemo />
               <ShortlistDemo />
             </div>
           </div>
         </section>
 
-        <section id="accounts" className="mb-sec" aria-labelledby="accounts-title">
-          <div className="mb-shell mb-split">
+        <section id="creators" className="mb-sec" aria-labelledby="creators-title">
+          <div className="mb-shell">
+            <PortalDemo
+              intro={
+                <>
+                  <span className="mb-who mb-who-lg" data-side="creator">
+                    For creators
+                  </span>
+                  <h2 id="creators-title" className="mb-h2">
+                    Get the brief. Post.{" "}
+                    <Sticker hue="paper" tilt="right">
+                      Get paid.
+                    </Sticker>
+                  </h2>
+                </>
+              }
+              actions={
+                <div className="mb-actions">
+                  <Link href="/portal/register" className="mb-btn mb-btn-ink">
+                    Join as a creator
+                    <ArrowRight size={18} aria-hidden />
+                  </Link>
+                  <Link href="/portal/login" className="mb-textlink">
+                    Creator sign in
+                  </Link>
+                  <Link href="/explore" className="mb-textlink">
+                    Browse open campaigns
+                  </Link>
+                </div>
+              }
+            />
+          </div>
+
+          <div id="accounts" className="mb-shell mb-split mb-accounts">
             <div className="mb-split-intro">
-              <h2 id="accounts-title" className="mb-h2">
-                Creators connect their own accounts.
-              </h2>
+              <h3 className="mb-h3">Creators connect their own accounts.</h3>
               <p className="mb-statement">Nothing is posted on their behalf.</p>
               <details className="mb-more">
                 <summary>How connecting works</summary>
@@ -173,7 +209,7 @@ export default function Home() {
                   <span aria-hidden className="mb-read-glyph">
                     <PlatformGlyph platform={c.key} size="2rem" />
                   </span>
-                  <h3 className="mb-read-name">{c.platform}</h3>
+                  <h4 className="mb-read-name">{c.platform}</h4>
                   <details className="mb-more">
                     <summary>What we read</summary>
                     <p>{c.reads}</p>
@@ -184,20 +220,37 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="mb-sec mb-ink mb-close" aria-labelledby="start-title">
+        <section id="start" className="mb-sec mb-close" aria-labelledby="start-title">
           <div className="mb-shell">
             <h2 id="start-title" className="mb-display mb-close-title">
               Start with one campaign.
             </h2>
-            <div className="mb-close-row">
-              <div className="mb-actions">
-                <Link href="/signup" className="mb-btn mb-btn-light">
-                  Create an account
-                  <ArrowRight size={18} aria-hidden />
-                </Link>
-                <Link href="/explore" className="mb-quiet">
-                  Browse open campaigns
-                </Link>
+            <div className="mb-doors">
+              <div className="mb-door" data-hue="violet">
+                <h3>Agencies and labels</h3>
+                <p>Brief creators, track every post, pay on verified numbers.</p>
+                <div className="mb-actions">
+                  <Link href="/signup" className="mb-btn mb-btn-ink">
+                    Create an agency account
+                    <ArrowRight size={18} aria-hidden />
+                  </Link>
+                  <Link href="/login" className="mb-textlink">
+                    Agency sign in
+                  </Link>
+                </div>
+              </div>
+              <div className="mb-door" data-hue="amber">
+                <h3>Creators</h3>
+                <p>Find open campaigns, send your rate, see what you are paid.</p>
+                <div className="mb-actions">
+                  <Link href="/portal/register" className="mb-btn mb-btn-ink">
+                    Join as a creator
+                    <ArrowRight size={18} aria-hidden />
+                  </Link>
+                  <Link href="/portal/login" className="mb-textlink">
+                    Creator sign in
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

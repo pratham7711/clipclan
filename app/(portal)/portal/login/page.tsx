@@ -4,8 +4,8 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { LegalLinks } from "@/components/LegalLinks";
-import { AuthPlatforms } from "@/components/auth/AuthBrand";
 import { AuthForm, AuthNotice, AuthShell, PasswordField } from "@/components/auth/AuthShell";
+import { CREATOR_SIGN_IN } from "@/components/auth/pitches";
 import { Field } from "@/components/ds/Field";
 import { Input } from "@pratham7711/ui";
 import { Button } from "@/components/ds";
@@ -66,6 +66,7 @@ function LoginInner() {
 
   return (
     <AuthShell
+      pitch={CREATOR_SIGN_IN}
       title={pending ? "Check your email" : "Creator Portal"}
       subtitle={
         pending
@@ -87,12 +88,7 @@ function LoginInner() {
           Don&apos;t have an account? <Link href={registerHref}>Register</Link>
         </>
       }
-      below={
-        <>
-          <AuthPlatforms />
-          <LegalLinks />
-        </>
-      }
+      below={<LegalLinks />}
     >
       {error && <AuthNotice tone="danger">{error}</AuthNotice>}
 

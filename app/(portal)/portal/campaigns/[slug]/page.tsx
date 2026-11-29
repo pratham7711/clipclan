@@ -7,6 +7,7 @@ import Link from "next/link";
 import { AtSign, Ban, CalendarClock, Check, ChevronLeft, CircleHelp, Clock, Copy, Download, ExternalLink, Eye, FileText, Film, Hash, Layers, Music, PenLine, PlayCircle, Send, Sparkles, ThumbsUp, UserCheck, UserPlus, Users, X } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PlatformGlyph } from "@/components/ui/PlatformGlyph";
+import { clipFor } from "@/lib/ui/clipHue";
 import { Input } from "@pratham7711/ui";
 import { Button, Dropdown, Field } from "@/components/ds";
 import { useDirty } from "@/lib/useDirty";
@@ -187,7 +188,7 @@ function CampaignCover({ detail, status, now }: { detail: CampaignDetail; status
         <ChevronLeft size={16} aria-hidden="true" /> Campaigns
       </Link>
       <div className="portal-cover-main">
-        <span className="portal-cover-art" aria-hidden="true">
+        <span className="portal-cover-art" data-clip={clipFor(detail.title)} aria-hidden="true">
           <Music size={26} />
         </span>
         <div className="portal-cover-text">
@@ -927,7 +928,9 @@ function SubmissionList({ slug, submissions, currency, boostCodes, onDone }: { s
     <div>
       <SectionTitle><IconTitle icon={Film} tone="green">Your submissions</IconTitle></SectionTitle>
       {submissions.length === 0 ? (
-        <p style={{ fontSize: 14, color: "var(--cc-text-muted)", margin: 0 }}>No posts yet.</p>
+        <div className="cc-portal-card">
+          <p style={{ fontSize: 14, color: "var(--cc-text-muted)", margin: 0 }}>No posts yet.</p>
+        </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {submissions.map((s) => {

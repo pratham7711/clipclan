@@ -7,6 +7,7 @@ import { Input } from "@pratham7711/ui";
 import { Button } from "@/components/ds";
 import { Field } from "@/components/ds/Field";
 import { AuthFrame, PasswordField } from "@/components/auth/AuthShell";
+import { AGENCY_SIGN_UP } from "@/components/auth/pitches";
 import { Building2, Sparkles } from "lucide-react";
 
 type OrgTypeChoice = "AGENCY" | "BRAND";
@@ -20,9 +21,9 @@ const FIELD_IDS: Record<FieldKey, string> = {
   confirm: "signup-confirm",
 };
 
-const ORG_TYPE_OPTIONS: { value: OrgTypeChoice; title: string; description: string; icon: typeof Building2 }[] = [
-  { value: "AGENCY", title: "Marketing Agency", description: "Manage campaigns for your brand clients", icon: Building2 },
-  { value: "BRAND", title: "Brand", description: "Run your own campaigns", icon: Sparkles },
+const ORG_TYPE_OPTIONS: { value: OrgTypeChoice; title: string; icon: typeof Building2 }[] = [
+  { value: "AGENCY", title: "Marketing agency", icon: Building2 },
+  { value: "BRAND", title: "Brand", icon: Sparkles },
 ];
 
 export default function SignupPage() {
@@ -97,7 +98,7 @@ export default function SignupPage() {
   };
 
   return (
-    <AuthFrame showcase>
+    <AuthFrame pitch={AGENCY_SIGN_UP}>
           <h1 className="cc-auth__title">
             Create your account
           </h1>
@@ -122,27 +123,13 @@ export default function SignupPage() {
             </motion.div>
           )}
 
-          <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }} noValidate>
-            <div>
-              <Field label="Organization name" required error={fieldErrors.orgName}>
-                <Input
-                  ref={orgRef}
-                  id={FIELD_IDS.orgName}
-                  type="text"
-                  value={orgName}
-                  onChange={(e) => { setOrgName(e.target.value); clearError("orgName"); }}
-                  placeholder="Acme Agency"
-                  autoComplete="organization"
-                />
-              </Field>
-            </div>
-
-            <div>
-              <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--cc-text)", marginBottom: 8 }}>
-                What kind of organization is this?
+          <form onSubmit={handleSubmit} className="cc-auth-signup" noValidate>
+            <div className="cc-form-field">
+              <span id="signup-kind-label" className="cc-form-label">
+                Organization type
               </span>
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }} role="radiogroup" aria-label="Organization type">
-                {ORG_TYPE_OPTIONS.map(({ value, title, description, icon: Icon }, i) => {
+              <div className="cc-auth-kind" role="radiogroup" aria-labelledby="signup-kind-label">
+                {ORG_TYPE_OPTIONS.map(({ value, title, icon: Icon }, i) => {
                   const selected = orgType === value;
                   return (
                     <button
@@ -156,45 +143,28 @@ export default function SignupPage() {
                       tabIndex={selected ? 0 : -1}
                       onClick={() => setOrgType(value)}
                       onKeyDown={(e) => onTypeKey(e, i)}
-                      style={{
-                        display: "flex",
-                        alignItems: "flex-start",
-                        gap: 12,
-                        textAlign: "left",
-                        padding: 14,
-                        borderRadius: 12,
-                        border: `2px solid ${selected ? "var(--cc-primary)" : "var(--cc-border)"}`,
-                        background: selected ? "var(--cc-primary-light)" : "var(--cc-card)",
-                        cursor: "pointer",
-                        transition: "all 0.15s",
-                      }}
+                      className="mx-pill"
                     >
-                      <span
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          width: 34,
-                          height: 34,
-                          borderRadius: 8,
-                          flexShrink: 0,
-                          background: selected ? "var(--cc-primary)" : "var(--cc-bg)",
-                          color: selected ? "var(--cc-on-primary)" : "var(--cc-text-muted)",
-                        }}
-                      >
-                        <Icon size={18} />
-                      </span>
-                      <span>
-                        <span style={{ display: "block", fontSize: 14, fontWeight: 600, color: "var(--cc-text)" }}>{title}</span>
-                        <span style={{ display: "block", fontSize: 12, color: "var(--cc-text-muted)", marginTop: 2 }}>{description}</span>
-                      </span>
+                      <Icon size={16} aria-hidden="true" />
+                      {title}
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div>
+            <div className="cc-auth-signup__row">
+              <Field label="Organization name" required error={fieldErrors.orgName}>
+                <Input
+                  ref={orgRef}
+                  id={FIELD_IDS.orgName}
+                  type="text"
+                  value={orgName}
+                  onChange={(e) => { setOrgName(e.target.value); clearError("orgName"); }}
+                  placeholder="Acme Agency"
+                  autoComplete="organization"
+                />
+              </Field>
               <Field label="Your name" required error={fieldErrors.name}>
                 <Input
                   id={FIELD_IDS.name}
@@ -241,18 +211,13 @@ export default function SignupPage() {
               error={fieldErrors.confirm}
             />
 
-            <div style={{ marginTop: 8 }}>
-              <Button type="submit" variant="primary" fullWidth loading={loading}>
-                Create account
-              </Button>
-            </div>
+            <Button type="submit" variant="primary" fullWidth loading={loading}>
+              Create account
+            </Button>
           </form>
 
-          <p style={{ fontSize: 12, color: "var(--cc-text-muted)", textAlign: "center", marginTop: 24 }}>
-            Already have an account?{" "}
-            <Link href="/login" style={{ color: "var(--cc-primary)", fontWeight: 600, textDecoration: "none" }}>
-              Sign in
-            </Link>
+          <p className="cc-auth__foot">
+            Already have an account? <Link href="/login">Sign in</Link>
           </p>
     </AuthFrame>
   );

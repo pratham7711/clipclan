@@ -29,9 +29,8 @@ export default async function Image() {
             display: "flex",
             fontSize: 84,
             fontWeight: 900,
-            lineHeight: 0.94,
-            letterSpacing: "-0.035em",
-            textTransform: "uppercase",
+            lineHeight: 0.98,
+            letterSpacing: "-0.04em",
             maxWidth: 1000,
           }}
         >

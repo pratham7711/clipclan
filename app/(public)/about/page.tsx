@@ -49,8 +49,7 @@ export default function AboutPage() {
 
       <LegalSection heading="Who we are">
         <p>
-          {LEGAL.name} is a <a href={BRAND.umbrellaUrl}>{BRAND.umbrella}</a> product, run from{" "}
-          {BRAND.jurisdiction}.
+          {LEGAL.name} is run from {BRAND.jurisdiction}.
         </p>
       </LegalSection>
 

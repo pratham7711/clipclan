@@ -89,7 +89,7 @@ export function InstagramAccountCard() {
     const ok = await confirm({
       title: "Disconnect this Instagram account?",
       description:
-        `Creator lookups for your workspace go back to ${BRAND.umbrella}'s own account. You can connect again at any time.`,
+        `Creator lookups for your workspace go back to ${BRAND.name}'s own account. You can connect again at any time.`,
       confirmLabel: "Disconnect",
       tone: "danger",
     });
@@ -172,7 +172,7 @@ export function InstagramAccountCard() {
             </span>
             <span className={needsReconnect ? "cc-ig-account-warning" : "cc-pref-row-desc"}>
               {needsReconnect
-                ? `This account needs reconnecting, so lookups use ${BRAND.umbrella}'s own account meanwhile.${view.lastError ? ` ${view.lastError}` : ""}`
+                ? `This account needs reconnecting, so lookups use ${BRAND.name}'s own account meanwhile.${view.lastError ? ` ${view.lastError}` : ""}`
                 : "Lookups for your workspace use this account."}
             </span>
           </div>

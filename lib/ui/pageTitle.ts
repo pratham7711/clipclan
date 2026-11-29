@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 
-/** "Campaigns" -> "Campaigns · Made Boring Campaigns" in the browser tab. */
+/** "Campaigns" -> "Campaigns · ClipClan" in the browser tab. */
 export const PAGE_TITLE_TEMPLATE = `%s · ${BRAND.name}`;
 
 /**
@@ -11,7 +11,7 @@ export const PAGE_TITLE_TEMPLATE = `%s · ${BRAND.name}`;
  * resolves the parent's template and then hands its children NO template, so a
  * page under the section that names itself ("Integrations" under Settings)
  * would lose the product suffix. Carrying the template forward keeps every
- * level reading "<name> · Made Boring Campaigns".
+ * level reading "<name> · ClipClan".
  */
 export function sectionTitle(name: string): Metadata["title"] {
   return { default: name, template: PAGE_TITLE_TEMPLATE };

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { clipFor } from "@/lib/ui/clipHue";
 
 type Size = "sm" | "md" | "lg";
 
@@ -65,9 +66,10 @@ export default function CreatorAvatar({
   /* The markup and classes of the design system's Avatar, which has no way to
      ask for a lazy image: a 300-creator list asked the server for all 300
      pictures at once, where only the rows on screen need one. */
+  const picture = !!url && failed !== url;
   return (
-    <span className={`ui-avatar ui-avatar-${size} ${className ?? ""}`}>
-      {url && failed !== url ? (
+    <span className={`ui-avatar ui-avatar-${size} ${className ?? ""}`} data-clip={picture ? undefined : clipFor(name || id || "")}>
+      {picture ? (
         // eslint-disable-next-line @next/next/no-img-element -- the route resizes and caches it; next/image would proxy it a second time
         <img src={url} alt={name} loading="lazy" decoding="async" onError={() => setFailed(url)} />
       ) : (

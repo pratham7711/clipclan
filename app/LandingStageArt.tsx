@@ -28,11 +28,11 @@ export function StageArt({ stage }: { stage: StageKey }) {
           </li>
           <li>
             <IndianRupee size={14} />
-            40,000
+            12,000
           </li>
           <li>
             <CalendarDays size={14} />
-            Due 24 Nov
+            Due 18 Nov
           </li>
         </ul>
       )}
@@ -47,13 +47,13 @@ export function StageArt({ stage }: { stage: StageKey }) {
       )}
       {stage === "track" && (
         <div className="mb-art-track">
-          <span className="mb-art-figure">48.2K</span>
+          <span className="mb-art-figure">1.2M</span>
           <Sparkline values={[3, 5, 9, 14, 22, 31, 38, 44, 48]} width={92} height={32} />
         </div>
       )}
       {stage === "pay" && (
         <div className="mb-art-row">
-          <span className="mb-art-figure">₹40,000</span>
+          <span className="mb-art-figure">₹12,000</span>
           <StatusBadge tone="success">Paid</StatusBadge>
         </div>
       )}

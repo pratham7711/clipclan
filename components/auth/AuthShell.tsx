@@ -1,30 +1,65 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@pratham7711/ui";
 import { Banner, type BannerTone } from "@/components/ds/Banner";
 import { Field } from "@/components/ds/Field";
 import { AuthBrand } from "./AuthBrand";
-import { AuthShowcase } from "./AuthShowcase";
 
-function AuthBackdrop({ showcase, children }: { showcase?: boolean; children: ReactNode }) {
-  if (!showcase) return <div className="cc-auth">{children}</div>;
+export type AuthAudience = "agency" | "creator";
+
+export type AuthPitch = {
+  audience: AuthAudience;
+  eyebrow: string;
+  title: ReactNode;
+  steps: string[];
+};
+
+const OTHER_DOOR: Record<AuthAudience, { href: string; label: string }> = {
+  agency: { href: "/portal/login", label: "Creator sign in" },
+  creator: { href: "/login", label: "Agency sign in" },
+};
+
+function AuthPitchBlock({ pitch }: { pitch: AuthPitch }) {
   return (
-    <div className="cc-auth" data-showcase>
-      <AuthShowcase />
-      <div className="cc-auth__main">{children}</div>
+    <aside className="cc-auth-pitch" data-hue={pitch.audience === "agency" ? "violet" : "amber"}>
+      <span className="mb-who mb-who-lg" data-side={pitch.audience}>
+        {pitch.eyebrow}
+      </span>
+      <p className="cc-auth-pitch__title">{pitch.title}</p>
+      <ol className="mx-steps cc-auth-pitch__steps">
+        {pitch.steps.map((step) => (
+          <li key={step} className="mx-step">
+            {step}
+          </li>
+        ))}
+      </ol>
+    </aside>
+  );
+}
+
+function AuthBackdrop({ pitch, children }: { pitch?: AuthPitch; children: ReactNode }) {
+  const door = pitch ? OTHER_DOOR[pitch.audience] : null;
+  return (
+    <div className="cc-auth mb-page" data-pitch={pitch ? "" : undefined}>
+      <header className="cc-auth__bar">
+        <AuthBrand />
+        {door ? (
+          <Link href={door.href} className="cc-auth__door">
+            {door.label}
+          </Link>
+        ) : null}
+      </header>
+      <div className="cc-auth__body">
+        {pitch ? <AuthPitchBlock pitch={pitch} /> : null}
+        <div className="cc-auth__main">{children}</div>
+      </div>
     </div>
   );
 }
 
-/**
- * The one signed-out card: brand centred above, then a 400px card whose title
- * and supporting line sit on the same left edge as the field labels under
- * them. Sign-in, sign-up, password reset, email verification, invitations and
- * the creator portal's two forms all draw it, so they share one width, one
- * radius, one inset and one header alignment.
- */
 export function AuthShell({
   title,
   subtitle,
@@ -32,26 +67,19 @@ export function AuthShell({
   children,
   footer,
   below,
-  showcase,
+  pitch,
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
-  /** A status mark over the title (verified, expired); forms leave it out. */
   icon?: ReactNode;
   children?: ReactNode;
-  /** The switch to the other form ("Don't have an account? Sign up"). */
   footer?: ReactNode;
-  /** Under the card, outside it. */
   below?: ReactNode;
-  /** The agency pages' ink half beside the form (sign-in, sign-up). */
-  showcase?: boolean;
+  pitch?: AuthPitch;
 }) {
   return (
-    <AuthBackdrop showcase={showcase}>
+    <AuthBackdrop pitch={pitch}>
       <div className="cc-auth__panel">
-        <div className="cc-auth__brand">
-          <AuthBrand />
-        </div>
         <div className="cc-auth__card">
           <header className="cc-auth__head">
             {icon ? (
@@ -71,26 +99,18 @@ export function AuthShell({
   );
 }
 
-/**
- * The same backdrop, brand and card as AuthShell, for pages that draw several
- * states (checking, failed, the form) and so lay out their own header. Their
- * titles use `.cc-auth__title` / `.cc-auth__sub`.
- */
 export function AuthFrame({
   children,
   below,
-  showcase,
+  pitch,
 }: {
   children: ReactNode;
   below?: ReactNode;
-  showcase?: boolean;
+  pitch?: AuthPitch;
 }) {
   return (
-    <AuthBackdrop showcase={showcase}>
+    <AuthBackdrop pitch={pitch}>
       <div className="cc-auth__panel">
-        <div className="cc-auth__brand">
-          <AuthBrand />
-        </div>
         <div className="cc-auth__card">{children}</div>
         {below ? <div className="cc-auth__below">{below}</div> : null}
       </div>

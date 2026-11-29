@@ -305,9 +305,9 @@ export type Cell = { label: string; value: number | null | undefined; blank?: bo
 
 export function MetricCells({ cells }: { cells: Cell[] }) {
   return (
-    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(84px, 1fr))", gap: "8px 12px" }}>
       {cells.map((c) => (
-        <div key={c.label} style={{ minWidth: 56, textAlign: "right" }} aria-hidden={c.blank || undefined}>
+        <div key={c.label} style={{ minWidth: 0 }} aria-hidden={c.blank || undefined}>
           {!c.blank && (
             <>
               <div style={{ ...NUM, fontSize: 14, fontWeight: 700, color: "var(--cc-text)", lineHeight: 1.3 }}>{formatCount(c.value)}</div>

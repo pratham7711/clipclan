@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Target, Sun, Zap, CheckCircle2, XCircle, LayoutList, Folder, Share2, ArrowUpDown, Trash2, Check, ChevronDown, X } from "lucide-react";
 import { Avatar } from "@pratham7711/ui";
+import { clipFor } from "@/lib/ui/clipHue";
 import {
   PageHeader, StatusTabs, Pagination, FilterDrawer, FilterButton, ActiveFilterChips, Dropdown, MoreMenu, MenuButton, useConfirm, Button,
   DataTable, ListToolbar, NoResults, StatusBadge, statusTone,
@@ -187,7 +188,7 @@ function CampaignThumb({ title, src, size = 44 }: { title: string; src?: string 
   // two different x positions.
   if (!url || broken) {
     return (
-      <span className="cc-campaign-thumb cc-campaign-thumb-initials" style={{ width: size, height: size }} aria-hidden>
+      <span className="cc-campaign-thumb cc-campaign-thumb-initials" data-clip={clipFor(title)} style={{ width: size, height: size }} aria-hidden>
         {campaignInitials(title)}
       </span>
     );

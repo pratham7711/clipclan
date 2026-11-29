@@ -2,15 +2,16 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { Search } from "lucide-react";
 import { Dropdown } from "@/components/ds";
+import { PlatformGlyph } from "@/components/ui/PlatformGlyph";
 import { SHOW_MONEY } from "@/lib/moneyUi";
 
 const PLATFORMS = [
-  { key: "", label: "All platforms" },
+  { key: "", label: "All" },
   { key: "TIKTOK", label: "TikTok" },
   { key: "INSTAGRAM", label: "Instagram" },
   { key: "YOUTUBE", label: "YouTube" },
-  { key: "TWITTER", label: "Twitter" },
 ];
 
 const TYPES = [
@@ -33,11 +34,11 @@ const SORTS = [
     : []),
 ];
 
-
 export default function MarketplaceFilters() {
   const router = useRouter();
   const params = useSearchParams();
   const [q, setQ] = useState(params.get("q") ?? "");
+  const platform = params.get("platform") ?? "";
 
   useEffect(() => {
     setQ(params.get("q") ?? "");
@@ -50,73 +51,72 @@ export default function MarketplaceFilters() {
         if (v) usp.set(k, v);
         else usp.delete(k);
       }
-      usp.delete("page"); // reset pagination on any filter change
-      router.push(`/explore?${usp.toString()}`);
+      usp.delete("page");
+      const qs = usp.toString();
+      router.push(qs ? `/explore?${qs}` : "/explore");
     },
     [params, router]
   );
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexWrap: "wrap",
-        gap: 8,
-        marginBottom: 24,
-      }}
-    >
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          push({ q });
-        }}
-        style={{ flex: "1 1 240px", minWidth: 200 }}
-      >
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search campaigns or brands…"
-          aria-label="Search campaigns"
-          style={{
-            width: "100%",
-            height: 40,
-            padding: "0 14px",
-            borderRadius: 8,
-            border: "1px solid var(--cc-border)",
-            background: "var(--cc-card)",
-            color: "var(--cc-text)",
-            fontSize: 14,
-            boxSizing: "border-box",
+    <div className="mx-filters">
+      <div className="mx-filter-top">
+        <form
+          role="search"
+          className="mx-search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            push({ q });
           }}
-        />
-      </form>
-
-      <Dropdown
-        ariaLabel="Platform"
-        align="left"
-        minWidth={140}
-        value={params.get("platform") ?? ""}
-        onChange={(v) => push({ platform: v })}
-        options={PLATFORMS.map((p) => ({ value: p.key, label: p.label }))}
-      />
-
-      <Dropdown
-        ariaLabel="Campaign type"
-        align="left"
-        minWidth={150}
-        value={params.get("type") ?? ""}
-        onChange={(v) => push({ type: v })}
-        options={TYPES.map((t) => ({ value: t.key, label: t.label }))}
-      />
-
-      <Dropdown
-        ariaLabel="Sort"
-        align="left"
-        minWidth={150}
-        value={params.get("sort") ?? "newest"}
-        onChange={(v) => push({ sort: v })}
-        options={SORTS.map((s) => ({ value: s.key, label: s.label }))}
-      />
+        >
+          <Search size={18} aria-hidden="true" className="mx-search-icon" />
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search campaigns or brands"
+            aria-label="Search campaigns"
+          />
+        </form>
+        <div className="mx-selects">
+          <Dropdown
+            ariaLabel="Campaign type"
+            align="right"
+            minWidth={150}
+            value={params.get("type") ?? ""}
+            onChange={(v) => push({ type: v })}
+            options={TYPES.map((t) => ({ value: t.key, label: t.label }))}
+          />
+          {SORTS.length > 1 && (
+            <Dropdown
+              ariaLabel="Sort"
+              align="right"
+              minWidth={150}
+              value={params.get("sort") ?? "newest"}
+              onChange={(v) => push({ sort: v })}
+              options={SORTS.map((s) => ({ value: s.key, label: s.label }))}
+            />
+          )}
+        </div>
+      </div>
+      <div className="mx-pills" role="group" aria-label="Platform">
+        {PLATFORMS.map((p) => (
+          <button
+            key={p.key || "all"}
+            type="button"
+            className="mx-pill"
+            aria-pressed={platform === p.key}
+            onClick={() => push({ platform: p.key })}
+          >
+            {p.key && (
+              <span aria-hidden="true" className="mx-plat-glyph">
+                <PlatformGlyph platform={p.key} size="1.05em" />
+              </span>
+            )}
+            {p.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
