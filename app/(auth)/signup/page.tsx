@@ -22,7 +22,7 @@ const FIELD_IDS: Record<FieldKey, string> = {
 };
 
 const ORG_TYPE_OPTIONS: { value: OrgTypeChoice; title: string; icon: typeof Building2 }[] = [
-  { value: "AGENCY", title: "Marketing agency", icon: Building2 },
+  { value: "AGENCY", title: "Agency", icon: Building2 },
   { value: "BRAND", title: "Brand", icon: Sparkles },
 ];
 
