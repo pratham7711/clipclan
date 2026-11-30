@@ -129,6 +129,7 @@ function PostGridCardImpl({
      link and the exports print it. This card used to show (likes + comments)
      / views to one place -- 8.6% beside the post page's 9.91%. */
   const cardEngRate = engRatePct(post);
+  const otherSound = post.complianceFlags?.find((f) => f.code === "OTHER_SOUND") ?? null;
   return (
     /* onContextMenu rather than a visible trigger: the corner used to hold two
        icons on every tile, and the actions they opened are worth less than the
@@ -331,6 +332,14 @@ function PostGridCardImpl({
       >
         <AlertTriangle size={12} aria-hidden="true" /> Check views
       </button>
+    )}
+    {/* The grid is the tab's default view, so a post on another sound has to
+        say so here too, not only in the list. The other compliance flags
+        stay list-only, as before. */}
+    {otherSound && (
+      <div className="cc-post-notes cc-post-notes--tile" data-testid="post-other-sound">
+        <StatusBadge tone="warning" title={otherSound.message}>Other sound</StatusBadge>
+      </div>
     )}
     {/* Under the artwork, outside the anchor: the copy button must not open
         the platform post. */}

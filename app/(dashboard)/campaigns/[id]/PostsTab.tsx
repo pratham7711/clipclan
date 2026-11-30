@@ -323,6 +323,7 @@ const COMPLIANCE_LABEL: Record<string, string> = {
   POSTED_AFTER_DEADLINE: "Late",
   SYNC_DEAD_LETTERED: "Unreachable",
   SYNC_FAILING: "Sync failing",
+  OTHER_SOUND: "Other sound",
 };
 
 type SortKey =

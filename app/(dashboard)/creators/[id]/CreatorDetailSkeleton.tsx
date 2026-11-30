@@ -29,9 +29,9 @@ function LabelBodySkeleton({ chips }: { chips: number }) {
 function AboutBodySkeleton() {
   return (
     <>
-      <p className="cd-bio">
+      <div className="cd-bio">
         <Skeleton width="72%" height={12} style={INLINE} />
-      </p>
+      </div>
       <dl className="cd-facts">
         {[0, 1, 2, 3].map((i) => (
           <div key={i}>

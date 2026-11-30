@@ -27,6 +27,7 @@ import { MEDIA_TYPES, detectPlatform, tiktokPageUrl, type MediaType } from "./po
 import type { MetricField } from "../metricDisplay";
 import { countersIn } from "../metrics/postWriters";
 import { countsContradict } from "../metrics/coherence";
+import { soundFromTikTokItem, type PostSound } from "../posts/postSound";
 
 export type FetchMetricsContext = {
   instagramToken?: string;
@@ -146,6 +147,13 @@ export type PostMetrics = {
   connectedCounters?: MetricField[];
   /** Absent when the platform did not say. Never today's date as a stand-in. */
   postedAt?: Date;
+  /**
+   * The sound the post uses. TikTok only, and only from a page read: the
+   * Display API read (VIDEO_FIELDS in ./tiktokDisplay) asks for no sound, so
+   * a post counted through the creator's connection has none. See
+   * lib/posts/postSound.
+   */
+  sound?: PostSound;
   /**
    * Why this fetch came back without counts, when it did.
    *
@@ -869,6 +877,8 @@ export type TikTokDirectMetrics = {
   caption: string | null;
   thumbnailUrl: string | null;
   postedAt: Date | null;
+  /** The sound the video uses, from the same item (lib/posts/postSound). */
+  sound?: PostSound;
 };
 
 export const TIKTOK_REHYDRATION_RE =
@@ -1114,8 +1124,10 @@ export function metricsFromItemStruct(item: any): TikTokDirectMetrics | null {
   if (!item || (!stats && !statsV2)) return null;
 
   const createTime = Number(item.createTime);
+  const sound = soundFromTikTokItem(item);
 
   return {
+    ...(sound ? { sound } : {}),
     viewsCount: pickExactCount(statsV2?.playCount, stats?.playCount),
     likesCount: pickExactCount(statsV2?.diggCount, stats?.diggCount),
     commentsCount: pickExactCount(statsV2?.commentCount, stats?.commentCount),
@@ -1285,6 +1297,7 @@ export function tiktokMetricsToPartial(parsed: TikTokDirectMetrics): Partial<Pos
     ...(typeof parsed.sharesCount === "number" ? { sharesCount: parsed.sharesCount } : {}),
     ...(typeof parsed.savesCount === "number" ? { savesCount: parsed.savesCount } : {}),
     ...(typeof parsed.authorFollowers === "number" ? { authorFollowers: parsed.authorFollowers } : {}),
+    ...(parsed.sound ? { sound: parsed.sound } : {}),
     ...(typeof views === "number" && views > 0
       ? { engagementRate: (((likes ?? 0) + (comments ?? 0)) / views) * 100 }
       : {}),
@@ -1959,6 +1972,7 @@ export function assemblePostMetrics(
      post filed with no creator stayed that way however often it was read. */
   const author = typeof m.authorHandle === "string" ? m.authorHandle.trim().replace(/^@/, "") : "";
   if (author) result.authorHandle = author;
+  if (m.sound) result.sound = m.sound;
   if (engagement !== undefined) result.engagementRate = engagement;
   /* Only counters that survived the whitelist above: a connected claim about a
      counter that is not here would describe nothing. */

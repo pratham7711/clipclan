@@ -104,9 +104,9 @@ export function CampaignCoverSkeleton() {
           <h1 className="portal-cover-title">
             <Skeleton width="72%" height="0.8em" style={INLINE} />
           </h1>
-          <p className="portal-cover-org">
+          <div className="portal-cover-org">
             <Skeleton width={120} height={11} style={INLINE} />
-          </p>
+          </div>
         </div>
       </div>
       <ul className="portal-cover-facts" aria-hidden="true">

@@ -17,6 +17,7 @@ import type { CampaignDate } from "@/lib/portal/campaignDates";
 import { splitLinks } from "@/lib/portal/postLinks";
 import { briefBlocks } from "@/lib/portal/briefBlocks";
 import type { RuleCheck } from "@/lib/portal/submissionRules";
+import type { SoundCheckView } from "@/lib/posts/postSound";
 import {
   Banner,
   Card,
@@ -84,6 +85,8 @@ type Submission = {
   earnedMinor: number;
   boostCode?: string | null;
   boostCodeExpiresAt?: string | null;
+  /** Whether the post uses the campaign's TikTok sound; null when not checked. */
+  sound?: SoundCheckView | null;
 };
 
 type Draft = {
@@ -586,12 +589,19 @@ function SubmitPosts({
           data = await res.json().catch(() => ({}));
           codeDropped = res.ok;
         }
-        if (res.ok)
+        if (res.ok) {
+          const sound = data.sound as SoundCheckView | null | undefined;
           out.push({
             url,
             outcome: "added",
-            message: codeDropped ? "Added without the boost code, which this campaign no longer takes" : "Added",
+            message: [
+              codeDropped ? "Added without the boost code, which this campaign no longer takes" : "Added",
+              sound?.state === "other" ? `but it uses ${sound.used}, not the campaign sound ${sound.campaign}` : "",
+            ]
+              .filter(Boolean)
+              .join(", "),
           });
+        }
         else if (res.status === 409 && /already/i.test(data.error ?? ""))
           out.push({ url, outcome: "already", message: data.error });
         else if (res.status >= 400 && res.status < 500)
@@ -942,7 +952,16 @@ function SubmissionList({ slug, submissions, currency, boostCodes, onDone }: { s
                   >
                     {s.caption || s.postUrl}
                   </a>
-                  <StatusPill tone={state.tone}>{state.label}</StatusPill>
+                  <span style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    <StatusPill tone={state.tone}>{state.label}</StatusPill>
+                    {s.sound?.state === "match" && <StatusPill tone="success">Campaign sound</StatusPill>}
+                    {s.sound?.state === "other" && <StatusPill tone="warning">Other sound</StatusPill>}
+                  </span>
+                  {s.sound?.state === "other" && (
+                    <p data-testid="portal-sound-other" style={{ fontSize: 13, color: "var(--cc-text-muted)", margin: 0 }}>
+                      Uses {s.sound.used}, not the campaign sound {s.sound.campaign}.
+                    </p>
+                  )}
                 </div>
                   </div>
                   <Tooltip>

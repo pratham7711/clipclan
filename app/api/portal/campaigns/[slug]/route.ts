@@ -7,6 +7,7 @@ import { isPortalCampaignActionable } from "@/lib/marketplace/portalVisibility";
 import { isCampaignIdKey, resolvePortalAccess } from "@/lib/portal/campaignAccess";
 import { campaignDates } from "@/lib/portal/campaignDates";
 import { readSongSounds } from "@/lib/songs/songSounds";
+import { checkPostSound, soundCheckView, type SoundCheckView } from "@/lib/posts/postSound";
 import { soundPageUrl } from "@/lib/sounds/soundPage";
 import { fieldMetricValue } from "@/lib/metricDisplay";
 import { boostCodesAllowed, loadCampaignRules, scheduledUntil } from "@/lib/campaigns/rules";
@@ -99,7 +100,14 @@ export async function GET(
       /** The ad-authorization code the creator gave the agency, if any. */
       boostCode: string | null;
       boostCodeExpiresAt: string | null;
+      /** Whether the post uses the campaign's TikTok sound; null when not checked. */
+      sound: SoundCheckView | null;
     }[] = [];
+
+    /* Started here because each submission is checked against the campaign's
+       TikTok sound; the screen's sound links below read the same answer. */
+    const songSoundsRead = readSongSounds(campaign.orgId, campaign.songId);
+    songSoundsRead.catch(() => {});
 
     if (activation) {
       const posts = await db.post.findMany({
@@ -123,9 +131,13 @@ export async function GET(
          the creator's to read, so only the verdict on views leaves here. */
       /* Only the creator's own code and its expiry; the rule notes are for
          the agency. */
-      const notes = await loadAnnotationsForPosts(posts.map((p) => p.id), campaign.orgId);
+      const [notes, tiktokSound] = await Promise.all([
+        loadAnnotationsForPosts(posts.map((p) => p.id), campaign.orgId),
+        songSoundsRead.then((s) => s.tiktok, () => null),
+      ]);
       submissions = posts.map(({ platformMetrics, ...p }) => ({
         ...p,
+        sound: soundCheckView(checkPostSound({ platform: p.platform, platformMetrics }, tiktokSound)),
         views: fieldMetricValue(p.viewsCount, p.lastSyncedAt, platformMetrics, "views"),
         earnedMinor:
           p.status === "APPROVED" ? earnedMinorForPost(p.viewsCount, p.platform, rates) : 0,
@@ -146,7 +158,7 @@ export async function GET(
     const [rules, boostCodes, songSounds, creatorCount] = await Promise.all([
       loadCampaignRules(campaign.id, campaign.orgId),
       boostCodesAllowed(campaign.id, campaign.orgId),
-      readSongSounds(campaign.orgId, campaign.songId),
+      songSoundsRead,
       db.activation.count({ where: { campaignId: campaign.id, deletedAt: null } }),
     ]);
     const sounds = [songSounds.tiktok, songSounds.instagram, songSounds.youtube].flatMap((snd) =>

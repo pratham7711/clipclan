@@ -15,6 +15,8 @@ import { boostCodesAllowed, loadCampaignRules, scheduledUntil } from "@/lib/camp
 import { ruleChecksFor } from "@/lib/portal/ruleChecks";
 import { blockingRule, ruleNotes } from "@/lib/portal/submissionRules";
 import { annotatePost, cleanBoostCode, cleanExpiry } from "@/lib/posts/annotations";
+import { checkPostSound, soundCheckView, soundPatch } from "@/lib/posts/postSound";
+import { readSongSounds } from "@/lib/songs/songSounds";
 import { z } from "zod";
 
 const submitSchema = z.object({
@@ -72,6 +74,7 @@ export async function POST(
       submissionDeadline: true,
       marketplaceVisibility: true,
       marketplaceBudgetCapMinor: true,
+      songId: true,
     } as const;
     /* A slug for a marketplace campaign, an id for an agency's private one,
        which has no slug (lib/portal/campaignAccess.ts). */
@@ -316,7 +319,14 @@ export async function POST(
         postedAt: metrics?.postedAt ?? new Date(),
         status: "PENDING_REVIEW",
         lastSyncedAt: measured.present.length > 0 ? new Date() : null,
-        ...(measured.present.length > 0 ? { platformMetrics: measured.measuredPatch } : {}),
+        ...(measured.present.length > 0 || metrics?.sound
+          ? {
+              platformMetrics: {
+                ...(measured.present.length > 0 ? measured.measuredPatch : {}),
+                ...soundPatch(metrics?.sound),
+              },
+            }
+          : {}),
       },
       select: {
         id: true,
@@ -343,7 +353,17 @@ export async function POST(
       }).catch((e) => console.error("Failed to annotate submitted post:", e));
     }
 
-    return NextResponse.json({ ...post, ruleNotes: notes, boostCode: boost.code }, { status: 201 });
+    /* Told now, while the creator can still repost with the right sound. Never
+       a refusal: creators post the same song under other uploads of it, and
+       which of those the agency accepts is the agency's call in review. */
+    const tiktokSound = detected.platform === "TIKTOK"
+      ? await readSongSounds(campaign.orgId, campaign.songId).then((s) => s.tiktok, () => null)
+      : null;
+    const sound = soundCheckView(
+      checkPostSound({ platform: detected.platform, platformMetrics: soundPatch(metrics?.sound) }, tiktokSound),
+    );
+
+    return NextResponse.json({ ...post, ruleNotes: notes, boostCode: boost.code, sound }, { status: 201 });
   } catch (error) {
     console.error("Failed to submit post:", error);
     return NextResponse.json({ error: "Failed to submit post" }, { status: 500 });

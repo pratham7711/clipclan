@@ -820,3 +820,29 @@ describe("applyPostMetrics — a read that measured but left views out", () => {
     expect(postWriteData().platformMetrics.__measured).toEqual(["likes", "comments", "views"]);
   });
 });
+
+describe("applyPostMetrics — the post keeps the sound its page named", () => {
+  const sound = { id: "7644211208437893901", title: "original sound", author: "iris", original: true };
+  const tiktokPost = (bag: Record<string, unknown>) =>
+    ({ ...post, platform: "TIKTOK", postUrl: "https://www.tiktok.com/@a/video/1", platformMetrics: bag }) as any;
+  const tiktokMetrics = (over: Partial<PostMetrics> = {}) => metrics({ platform: "TIKTOK", platformPostId: "1", ...over });
+
+  beforeEach(() => mockCreatorFindUnique.mockResolvedValue({ platform: "TIKTOK", handle: "a", name: "A" }));
+
+  it("stores it beside the counters", async () => {
+    await applyPostMetrics(tiktokPost({}), tiktokMetrics({ viewsCount: 900, sound }));
+    expect(postWriteData().platformMetrics.__sound).toEqual(sound);
+  });
+
+  it("keeps the stored sound when a read names none", async () => {
+    const stored = { ...sound, id: "7678797827745155089" };
+    await applyPostMetrics(tiktokPost({ __sound: stored }), tiktokMetrics({ viewsCount: 900 }));
+    expect(postWriteData().platformMetrics.__sound).toEqual(stored);
+  });
+
+  it("stores it even when the read's counters are not kept", async () => {
+    await applyPostMetrics(tiktokPost({}), tiktokMetrics({ fetchReason: "platform-challenged", sound }));
+    expect(postWriteData().lastSyncedAt).toBeUndefined();
+    expect(postWriteData().platformMetrics.__sound).toEqual(sound);
+  });
+});

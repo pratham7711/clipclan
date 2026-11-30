@@ -45,6 +45,8 @@ import { storedThumbnailVersions } from "@/lib/posts/thumbnailStore";
 import { NOT_REMOVED, ONLY_REMOVED } from "@/lib/posts/removed";
 import { EXCLUSION_REASON_MAX, setExclusionReason } from "@/lib/posts/annotations";
 import { exclusionsAllowed } from "@/lib/campaigns/rules";
+import { soundPatch } from "@/lib/posts/postSound";
+import { readSongSounds } from "@/lib/songs/songSounds";
 
 const PLATFORMS = PLATFORM_VALUES;
 // One list, shared with the detector -- two copies would be free to disagree
@@ -189,10 +191,14 @@ export async function GET(
     /* Beside it, which posts have our own copy of their picture
        (lib/posts/thumbnailStore). Never throws: without it every card keeps
        its stored link, as before. */
-    const [org, storedThumbs] = await Promise.all([
+    /* And the campaign's TikTok sound, which the compliance check holds each
+       TikTok post's own sound against. A failed read only loses that flag. */
+    const [org, storedThumbs, songSounds] = await Promise.all([
       db.organization.findUnique({ where: { id: orgId }, select: { uiConfig: true } }),
       storedThumbnailVersions(posts.map((p) => p.id), orgId),
+      readSongSounds(orgId, campaign.songId).catch(() => null),
     ]);
+    const complianceCampaign = { ...campaign, tiktokSound: songSounds?.tiktok ?? null };
     const granularity = parsePostTracking(org?.uiConfig ?? null);
     const campaignLive = isLiveCampaign(campaign);
     const now = new Date();
@@ -210,7 +216,7 @@ export async function GET(
         postedAt: p.postedAt,
         campaignLive,
       });
-      return toPostDto({ ...p, ...view, storedThumbnailAt: storedThumbs.get(p.id) }, flaggedPostIds.has(p.id), checkPostCompliance(p, campaign));
+      return toPostDto({ ...p, ...view, storedThumbnailAt: storedThumbs.get(p.id) }, flaggedPostIds.has(p.id), checkPostCompliance(p, complianceCampaign));
     });
 
     /* Protobuf only when asked for by name, so every existing caller -- and any
@@ -531,11 +537,12 @@ export async function POST(
         ...(measuredMetrics ? countsFrom(measuredMetrics).counts : {}),
         engagementRate: measuredMetrics?.engagementRate ?? 0,
         postedAt: metrics?.postedAt ?? new Date(),
-        ...(measuredMetrics || addNote
+        ...(measuredMetrics || addNote || metrics?.sound
           ? {
               platformMetrics: {
                 ...(measuredMetrics ? countsFrom(measuredMetrics).measuredPatch : {}),
                 ...(addNote ?? {}),
+                ...soundPatch(metrics?.sound),
               },
             }
           : {}),

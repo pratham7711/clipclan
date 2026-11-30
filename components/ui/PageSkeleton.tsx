@@ -444,9 +444,9 @@ function RosterCardSkeleton({ index }: { index: number }) {
             <div className="cc-roster-card-link">
               <Line width={["64%", "52%", "58%"][index % 3]} height={15} />
             </div>
-            <p className="cc-roster-card-handle">
+            <div className="cc-roster-card-handle">
               <Line width={["44%", "38%", "48%"][index % 3]} />
-            </p>
+            </div>
           </div>
         </div>
         <div className="cc-roster-card-meta">
@@ -513,9 +513,9 @@ export function ListCardSkeleton({ index = 0 }: { index?: number }) {
           <div className="cc-list-card-status">
             <Skeleton width={104} height={22} radius="var(--cc-r-pill)" />
           </div>
-          <p className="cc-list-card-desc">
+          <div className="cc-list-card-desc">
             <Line width={["64%", "40%", "52%"][index % 3]} />
-          </p>
+          </div>
           <div className="cc-list-card-foot">
             <span>
               <span>
@@ -542,29 +542,29 @@ export function SongCardSkeleton({ index = 0 }: { index?: number }) {
         <div style={{ display: "flex", gap: 14, marginBottom: 16 }}>
           <Skeleton width={52} height={52} radius={10} style={{ flex: "none" }} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ fontWeight: 700, fontSize: "var(--cc-t-16)", marginBottom: 2 }}>
+            <div style={{ fontWeight: 700, fontSize: "var(--cc-t-16)", marginBottom: 2 }}>
               <Line width={["58%", "46%", "52%"][index % 3]} height={15} />
-            </p>
-            <p style={{ fontSize: "var(--cc-t-13)" }}>
+            </div>
+            <div style={{ fontSize: "var(--cc-t-13)" }}>
               <Line width={["36%", "30%", "40%"][index % 3]} />
-            </p>
+            </div>
           </div>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
           {[44, 44, 72].map((w, j) => (
             <div key={j}>
-              <p className="cc-microlabel" style={{ marginBottom: 2 }}>
+              <div className="cc-microlabel" style={{ marginBottom: 2 }}>
                 <Line width={w} height={10} />
-              </p>
-              <p className="cc-panel-title">
+              </div>
+              <div className="cc-panel-title">
                 <Line width={[72, 28, 20][j]} height={15} />
-              </p>
+              </div>
             </div>
           ))}
         </div>
-        <p style={{ marginTop: 14, fontSize: "var(--cc-t-12)" }}>
+        <div style={{ marginTop: 14, fontSize: "var(--cc-t-12)" }}>
           <Line width={96} height={10} />
-        </p>
+        </div>
       </Card>
     </div>
   );

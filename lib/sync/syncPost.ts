@@ -18,6 +18,7 @@ import { detectPostCreator } from "@/lib/posts/detectCreator";
 import { countsContradict, engagementExceedsViews } from "@/lib/metrics/coherence";
 import { DEAD_LETTER_CLEARED } from "@/lib/sync/deadLetter";
 import { capturePostThumbnail } from "@/lib/posts/thumbnailStore";
+import { soundPatch } from "@/lib/posts/postSound";
 import {
   logVerdict,
   POST_COUNTER_COLUMNS,
@@ -376,6 +377,9 @@ async function recordUnread(
         ? {
             platformMetrics: {
               ...noMetricsBag,
+              /* The page was read even when its counters were not kept, and
+                 the sound it named is still the post's. */
+              ...soundPatch(metrics.sound),
               [LAST_FETCH_KEY]: nextLastFetchNote(
                 lastFetchNote(noMetricsBag),
                 reason,
@@ -580,6 +584,9 @@ async function writePostMetrics(
              whatever else was in the bag either way -- it did before this
              commit too -- and every caller in the tree does select it. */
           ...(currentBag(post) ?? {}),
+          /* Replaced only by a read that named a sound; one that did not (the
+             Display API, Instagram) leaves the last one standing. */
+          ...soundPatch(metrics.sound),
           /* A held counter the caller did not load is left out of the write,
              but it was measured -- by the source that is still protecting it. */
           [MEASURED_FIELDS_KEY]: [
