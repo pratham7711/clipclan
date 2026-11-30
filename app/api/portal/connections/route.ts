@@ -9,6 +9,7 @@ import { findCreatorForPortalUser } from "@/lib/portal/creatorLookup";
 import { accountStatesFor } from "@/lib/platforms/accountState";
 import { lapsingConnections } from "@/lib/platforms/connectionHealth";
 import { disconnectSocialAccount } from "@/lib/portal/disconnect";
+import { identityConnectReady } from "@/lib/portal/identityConnect";
 
 export async function GET() {
   try {
@@ -25,29 +26,34 @@ export async function GET() {
     /* The start route refuses (reason=creator) when this lookup finds no roster
        row, so the screens ask it first and offer "join a campaign" instead of
        a Connect button that can only bounce. Same function, same answer. */
-    const canConnect = Boolean(await findCreatorForPortalUser(session));
+    /* A creator no agency has added yet connects to their own login once the
+       column accepts that (lib/portal/identityConnect.ts). */
+    const canConnect =
+      Boolean(await findCreatorForPortalUser(session)) || (await identityConnectReady());
 
-    const accounts =
-      creatorIds.length === 0
-        ? []
-        : await db.creatorSocialAccount.findMany({
-            where: { creatorId: { in: creatorIds } },
-            select: {
-              id: true,
-              platform: true,
-              handle: true,
-              tokenExpiry: true,
-              accessToken: true,
-              avatarUrl: true,
-              profileUrl: true,
-              isVerified: true,
-              followersCount: true,
-              mediaCount: true,
-              statsSyncedAt: true,
-              origin: true,
-            },
-            orderBy: { createdAt: "asc" },
-          });
+    const accounts = await db.creatorSocialAccount.findMany({
+      where: {
+        OR: [
+          ...(creatorIds.length > 0 ? [{ creatorId: { in: creatorIds } }] : []),
+          { creatorId: null, creatorUserId: session.creatorUserId },
+        ],
+      },
+      select: {
+        id: true,
+        platform: true,
+        handle: true,
+        tokenExpiry: true,
+        accessToken: true,
+        avatarUrl: true,
+        profileUrl: true,
+        isVerified: true,
+        followersCount: true,
+        mediaCount: true,
+        statsSyncedAt: true,
+        origin: true,
+      },
+      orderBy: { createdAt: "asc" },
+    });
 
     /* Empty when CreatorAccountState is not there yet, which reads as "no
        mark, no display name" — every account exactly as it was listed before. */
@@ -127,10 +133,21 @@ export async function DELETE(req: NextRequest) {
         refreshToken: true,
         tokenExpiry: true,
         origin: true,
+        creatorUserId: true,
+        tokenAad: true,
       },
     });
     if (!account)
       return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+    /* A connection made before any agency added this creator belongs to the
+       login alone. */
+    if (account.creatorId === null) {
+      if (account.creatorUserId !== session.creatorUserId)
+        return NextResponse.json({ error: "Not found" }, { status: 404 });
+      await disconnectSocialAccount(account, null);
+      return NextResponse.json({ success: true });
+    }
 
     /* Linked rows only. Unproven, this endpoint let anyone who registered a
        roster creator's handle REVOKE that creator's OAuth grants at TikTok,

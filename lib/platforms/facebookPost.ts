@@ -1,3 +1,4 @@
+import { withRosterCreator } from "@/lib/platforms/rosterRows";
 import { db } from "@/lib/db";
 import { decrypt } from "@/lib/crypto/encrypt";
 import {
@@ -67,10 +68,18 @@ export async function connectedFacebookPages(
       creator: { orgId },
       ...(creatorId ? { creatorId } : {}),
     },
-    select: { id: true, creatorId: true, handle: true, platformUserId: true, origin: true, accessToken: true },
+    select: {
+      id: true,
+      creatorId: true,
+      creator: { select: { orgId: true } },
+      handle: true,
+      platformUserId: true,
+      origin: true,
+      accessToken: true,
+    },
     orderBy: { createdAt: "desc" },
     take: MAX_PAGES,
-  });
+  }).then(withRosterCreator);
   if (rows.length === 0) return [];
 
   const granted = await grantedConnectionKeys(rows.map((r) => ({ orgId, connectionId: r.id })));

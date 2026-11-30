@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { decrypt } from "@/lib/crypto/encrypt";
+import { tokenContextFor } from "@/lib/crypto/tokenContext";
 import { revokeTikTokToken } from "@/lib/platforms/tiktokDisplay";
 import { ensureFreshTikTokToken } from "@/lib/platforms/tiktokToken";
 import { revokeInstagramToken } from "@/lib/platforms/instagramAccount";
@@ -25,7 +26,12 @@ import { forgetConnectedReadings } from "@/lib/creators/forgetConnectedReadings"
  */
 export type DisconnectableAccount = {
   id: string;
-  creatorId: string;
+  /** Null for a connection the creator made before any agency rostered them. */
+  creatorId: string | null;
+  /** The owning login, for a row with no roster creator. */
+  creatorUserId?: string | null;
+  /** "row" when the tokens are sealed with the row's own id. */
+  tokenAad?: string | null;
   platform: string;
   accessToken: string;
   origin: string | null;
@@ -37,7 +43,7 @@ export type DisconnectableAccount = {
 
 export async function disconnectSocialAccount(
   account: DisconnectableAccount,
-  orgId: string,
+  orgId: string | null,
   options: {
     /** The platform has already withdrawn the grant (a deauthorize webhook),
      *  so there is nothing left to revoke and no call is made. */
@@ -55,11 +61,11 @@ export async function disconnectSocialAccount(
   /* What the tracker copied from this connection goes with it, before the row
      and not after: if this throws, the row stays and the disconnect is retried
      (the creator presses again, the purge runs tomorrow, TikTok resends). */
-  await forgetConnectedReadings(account.creatorId, account.platform);
+  if (account.creatorId) await forgetConnectedReadings(account.creatorId, account.platform);
   await db.creatorSocialAccount.delete({ where: { id: account.id } });
 }
 
-async function revokeAtPlatform(account: DisconnectableAccount, orgId: string): Promise<void> {
+async function revokeAtPlatform(account: DisconnectableAccount, orgId: string | null): Promise<void> {
   /* Disconnect has to mean disconnected at the platform too, not just a
      forgotten row — otherwise our grant on the creator's account outlives
      the connection they revoked. This ran for TikTok alone; Instagram and
@@ -90,7 +96,9 @@ async function revokeAtPlatform(account: DisconnectableAccount, orgId: string): 
   const siblingMetaRows = isMeta
     ? await db.creatorSocialAccount.count({
         where: {
-          creatorId: account.creatorId,
+          ...(account.creatorId
+            ? { creatorId: account.creatorId }
+            : { creatorId: null, creatorUserId: account.creatorUserId ?? "" }),
           platform: { in: [...META_PLATFORMS] },
           id: { not: account.id },
           OR: [{ origin: null }, { origin: { not: "oauth_instagram_login" } }],
@@ -99,7 +107,8 @@ async function revokeAtPlatform(account: DisconnectableAccount, orgId: string): 
     : 0;
 
   try {
-    const token = decrypt(account.accessToken, orgId);
+    const context = tokenContextFor(account, orgId);
+    const token = decrypt(account.accessToken, context);
     /* TikTok's revoke wants a live access token, and those last 24 hours: a
        connection nobody has read for a day held an expired one, so the revoke
        failed into the catch below and the grant stayed in the creator's TikTok
@@ -113,7 +122,7 @@ async function revokeAtPlatform(account: DisconnectableAccount, orgId: string): 
           refreshToken: account.refreshToken ?? null,
           tokenExpiry: account.tokenExpiry ?? null,
         },
-        orgId,
+        context,
       );
       await revokeTikTokToken(fresh ?? token);
     }

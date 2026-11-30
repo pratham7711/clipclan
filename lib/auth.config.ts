@@ -41,7 +41,9 @@ export const authConfig = {
         underSegment(nextUrl.pathname, "/data-deletion") ||
         underSegment(nextUrl.pathname, "/about") ||
         /* How to connect an AI app: a public page, linked from the homepage. */
-        underSegment(nextUrl.pathname, "/mcp");
+        underSegment(nextUrl.pathname, "/mcp") ||
+        /* The creator referral giveaway and its official rules. */
+        underSegment(nextUrl.pathname, "/referral");
       /* OAuth for the MCP endpoint. Discovery (RFC 9728 / RFC 8414) is read by
          an MCP client before anybody has signed in, so it must never bounce to
          /login. The consent page sends a signed-out visitor to sign in itself,

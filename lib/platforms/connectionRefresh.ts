@@ -1,3 +1,4 @@
+import { withRosterCreator } from "@/lib/platforms/rosterRows";
 import { db } from "@/lib/db";
 import { createLogger } from "@/lib/observability/logger";
 import type { OAuthPlatform, PlatformEnumValue } from "@/lib/oauth/providers";
@@ -151,7 +152,7 @@ export async function refreshConnectedAccounts(options: {
        it stopped instead of re-reading the same front of the table. */
     orderBy: [{ statsSyncedAt: { sort: "asc", nulls: "first" } }, { id: "asc" }],
     take: options.limit ?? DEFAULT_LIMIT,
-  });
+  }).then(withRosterCreator);
   summary.considered = rows.length;
   if (rows.length === 0) return summary;
 
@@ -291,6 +292,8 @@ export async function forgetRevokedYouTubeConnections(now = new Date()): Promise
       platform: true,
       accessToken: true,
       origin: true,
+      creatorUserId: true,
+      tokenAad: true,
       creator: { select: { orgId: true } },
     },
   });
@@ -298,7 +301,7 @@ export async function forgetRevokedYouTubeConnections(now = new Date()): Promise
   let forgotten = 0;
   for (const { creator, ...account } of rows) {
     try {
-      await disconnectSocialAccount(account, creator.orgId, {
+      await disconnectSocialAccount(account, creator?.orgId ?? null, {
         alreadyRevoked: true,
         revokeReason: REVOKE_REASONS.INVALID_GRANT,
       });

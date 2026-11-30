@@ -49,7 +49,9 @@ function LoginInner() {
       if (res.ok) {
         /* An errand (invite, join, connect) still decides first; otherwise
            back to the portal page that found the creator signed out. */
-        const back = safeCallbackPath(searchParams.get(CALLBACK_PARAM), { within: "/portal" });
+        const callback = searchParams.get(CALLBACK_PARAM);
+        const back =
+          safeCallbackPath(callback, { within: "/portal" }) ?? safeCallbackPath(callback, { within: "/referral" });
         router.push(await landingAfterAuth(errand, back ?? "/portal/dashboard"));
       } else if (data.needsVerification) {
         setPending({ email: data.email ?? form.email, devVerifyUrl: data.devVerifyUrl ?? null });

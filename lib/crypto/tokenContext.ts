@@ -98,3 +98,22 @@ export function tokenAadFor(row: TokenAadRow): string {
 export function needsReseal(row: Pick<TokenAadRow, "tokenAad">): boolean {
   return row.tokenAad !== TOKEN_AAD_ROW;
 }
+
+/**
+ * The decrypt/encrypt context for a row whose reader knows the owning org.
+ *
+ * A row sealed with its own id (`tokenAad: "row"`) opens with that id and
+ * needs no org at all; that is every connection a creator makes before any
+ * agency has rostered them. Every other row opens with the org, exactly as
+ * before this helper existed.
+ */
+export function tokenContextFor(
+  row: { id: string; tokenAad?: string | null },
+  orgId: string | null | undefined,
+): string {
+  if (row.tokenAad === TOKEN_AAD_ROW) return tokenAadFor({ id: row.id, tokenAad: TOKEN_AAD_ROW, legacyAadOrgId: null });
+  if (!orgId) {
+    throw new TokenAadError(`Row ${row.id} is sealed with an org's id but no org was given.`);
+  }
+  return orgId;
+}

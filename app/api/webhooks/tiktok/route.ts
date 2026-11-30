@@ -52,6 +52,8 @@ export async function POST(req: NextRequest) {
       platform: true,
       accessToken: true,
       origin: true,
+      creatorUserId: true,
+      tokenAad: true,
       creator: { select: { orgId: true } },
     },
   });
@@ -62,7 +64,7 @@ export async function POST(req: NextRequest) {
   let failed = 0;
   for (const { creator, ...account } of accounts) {
     try {
-      await disconnectSocialAccount(account, creator.orgId, {
+      await disconnectSocialAccount(account, creator?.orgId ?? null, {
         alreadyRevoked: true,
         revokeReason: REVOKE_REASONS.TIKTOK_AUTHORIZATION_REMOVED,
       });

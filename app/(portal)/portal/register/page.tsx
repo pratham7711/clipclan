@@ -82,7 +82,9 @@ function RegisterInner() {
               ? "Sign up to join this campaign"
               : errand.connect
                 ? "Sign up to see the accounts you connected"
-                : "Join campaigns and track how your posts do"
+                : errand.ref
+                  ? `@${errand.ref} invited you. Sign up, then connect an account.`
+                  : "Join campaigns and track how your posts do"
       }
       footer={
         pending ? undefined : (

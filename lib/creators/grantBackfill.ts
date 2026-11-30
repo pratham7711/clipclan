@@ -1,3 +1,4 @@
+import { withRosterCreator } from "@/lib/platforms/rosterRows";
 import { db } from "@/lib/db";
 import type { Platform } from "@/lib/generated/prisma/client";
 import { decrypt } from "@/lib/crypto/encrypt";
@@ -180,7 +181,10 @@ export async function loadBackfillPlan(tableExists: boolean): Promise<BackfillPl
     },
     orderBy: { createdAt: "asc" },
   });
-  const connections: BackfillConnection[] = accounts.map(({ creator, ...a }) => ({ ...a, orgId: creator.orgId }));
+  const connections: BackfillConnection[] = withRosterCreator(accounts).map(({ creator, ...a }) => ({
+    ...a,
+    orgId: creator.orgId,
+  }));
 
   const granted = new Set<string>();
   if (tableExists && connections.length > 0) {

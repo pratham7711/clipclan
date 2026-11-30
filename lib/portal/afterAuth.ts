@@ -20,6 +20,9 @@ import { campaignInvitePath } from "@/lib/portal/invitePath";
  *    row and lands on My accounts, which then lists what was just connected.
  *  - `agency=<code>`: an agency's join link (/join/<code>). Puts this login
  *    on that agency's roster and lands on My accounts to connect.
+ *  - `ref=<handle>`: another creator's referral link (/referral?ref=<handle>).
+ *    Recorded at sign-up; lands on My accounts, because a referral counts only
+ *    once the new creator has connected an account.
  *  - none: Home.
  *
  * Client-side only (it calls fetch on the creator's own cookie).
@@ -30,6 +33,7 @@ export type AuthErrand = {
   invite: string | null;
   connect: string | null;
   agency: string | null;
+  ref: string | null;
 };
 
 export function readAuthErrand(params: { get(name: string): string | null }): AuthErrand {
@@ -39,6 +43,7 @@ export function readAuthErrand(params: { get(name: string): string | null }): Au
     invite: params.get("invite"),
     connect: params.get("connect"),
     agency: params.get("agency"),
+    ref: params.get("ref"),
   };
 }
 
@@ -52,6 +57,7 @@ export function errandQuery(errand: AuthErrand): string {
   }
   if (errand.connect) q.set("connect", errand.connect);
   if (errand.agency) q.set("agency", errand.agency);
+  if (errand.ref) q.set("ref", errand.ref);
   const s = q.toString();
   return s ? `?${s}` : "";
 }
@@ -112,6 +118,8 @@ export async function landingAfterAuth(errand: AuthErrand, fallback: string): Pr
       /* Fall through: the login works, the link can be opened again. */
     }
   }
+
+  if (errand.ref) return "/portal/accounts?referred=1";
 
   return fallback;
 }

@@ -183,7 +183,11 @@ describe("GET /api/portal/connections", () => {
     const res = await listConnections();
     const body = await res.json();
     expect(body.accounts).toEqual([]);
-    expect(mockDb.creatorSocialAccount.findMany).not.toHaveBeenCalled();
+    /* Only what this login connected on its own, never a roster row. */
+    expect(mockDb.creatorSocialAccount.findMany).toHaveBeenCalledTimes(1);
+    expect(mockDb.creatorSocialAccount.findMany.mock.calls[0][0].where).toEqual({
+      OR: [{ creatorId: null, creatorUserId: "cu-1" }],
+    });
   });
 
   it("reports canConnect from the roster lookup the start route refuses on", async () => {
@@ -773,8 +777,10 @@ describe("portal connections — ownership of the roster row", () => {
     unproven();
     const res = await listConnections();
     expect((await res.json()).accounts).toEqual([]);
-    // No linked row, so no account is ever read.
-    expect(mockDb.creatorSocialAccount.findMany).not.toHaveBeenCalled();
+    // No linked row, so no roster account is ever read; only the login's own.
+    for (const [args] of mockDb.creatorSocialAccount.findMany.mock.calls) {
+      for (const clause of args.where.OR) expect(clause).toEqual({ creatorId: null, creatorUserId: expect.any(String) });
+    }
   });
 
   it("refuses to revoke a connection on a row it has not proven it owns", async () => {

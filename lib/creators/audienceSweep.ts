@@ -1,3 +1,4 @@
+import { withRosterCreator } from "@/lib/platforms/rosterRows";
 import { db } from "@/lib/db";
 import { ACCOUNT_ORIGINS } from "@/lib/platforms/accountOrigin";
 import { InstagramAuthError } from "@/lib/platforms/instagram";
@@ -59,7 +60,7 @@ export async function sweepCreatorAudience({
       creator: { deletedAt: null },
     },
     select: { id: true, creatorId: true, creator: { select: { orgId: true } } },
-  });
+  }).then(withRosterCreator);
   if (connections.length === 0) return result;
 
   const latest = await db.creatorAudienceSnapshot.groupBy({

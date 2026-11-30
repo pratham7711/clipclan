@@ -190,6 +190,10 @@ export const AREAS = {
       // (K1-K3, K5): the public page, its tables, the deauthorize webhooks.
       "app/(public)/connect/",
       "app/api/admin/migrate-creator-connect/",
+      // The creator referral race: public page, rules, leaderboard API, DDL.
+      "app/(public)/referral/",
+      "app/api/referral/",
+      "app/api/admin/migrate-creator-referrals/",
       "app/api/webhooks/tiktok/",
       "app/api/webhooks/meta/",
       "lib/portal/",

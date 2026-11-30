@@ -4,6 +4,7 @@ import { getCreatorSession } from "@/lib/creator-auth";
 import { findLinkedCreatorsForHandle } from "@/lib/portal/creatorLink";
 import { buildPlatformInsights, type PlatformInsights } from "@/lib/portal/creatorInsights";
 import { accountStatesFor } from "@/lib/platforms/accountState";
+import { tokenContextFor } from "@/lib/crypto/tokenContext";
 
 export const dynamic = "force-dynamic";
 
@@ -27,16 +28,21 @@ export async function GET() {
    signing up as an existing roster creator's handle used to hand the new
    account this data. See lib/portal/creatorLink.ts. */
     const creators = await findLinkedCreatorsForHandle(session);
-    if (creators.length === 0)
-      return NextResponse.json({ connected: false, platforms: [] });
-
     const orgByCreator = new Map(creators.map((c) => [c.id, c.orgId]));
 
+    /* Roster rows, plus what this login connected before any agency added
+       them: those carry no creator, only the login. */
     const accounts = await db.creatorSocialAccount.findMany({
-      where: { creatorId: { in: creators.map((c) => c.id) } },
+      where: {
+        OR: [
+          { creatorId: { in: creators.map((c) => c.id) } },
+          { creatorId: null, creatorUserId: session.creatorUserId },
+        ],
+      },
       select: {
         id: true,
         creatorId: true,
+        tokenAad: true,
         platform: true,
         handle: true,
         accessToken: true,
@@ -69,8 +75,14 @@ export async function GET() {
        three sequential round trips is a visibly slower dashboard. */
     const settled = await Promise.all(
       accounts.map(async (account) => {
-        const orgId = orgByCreator.get(account.creatorId);
-        if (!orgId) return null;
+        const orgId = account.creatorId ? orgByCreator.get(account.creatorId) : null;
+        if (account.creatorId && !orgId) return null;
+        let context: string;
+        try {
+          context = tokenContextFor(account, orgId);
+        } catch {
+          return null;
+        }
         const state = states.get(account.id);
         return await buildPlatformInsights(
           {
@@ -78,7 +90,7 @@ export async function GET() {
             reconnectNeeded: Boolean(state?.reconnectNeededAt),
             displayName: state?.displayName ?? null,
           },
-          orgId,
+          context,
         );
       }),
     );

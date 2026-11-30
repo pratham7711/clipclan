@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { decrypt } from "@/lib/crypto/encrypt";
+import { tokenContextFor } from "@/lib/crypto/tokenContext";
 import { createLogger } from "@/lib/observability/logger";
 import { connectTablesReady } from "@/lib/creators/connectTables";
 import { accountStatesFor, recordGrantor } from "./accountState";
@@ -115,6 +116,7 @@ export async function backfillMetaGrantors(
       platform: true,
       origin: true,
       accessToken: true,
+      tokenAad: true,
       creator: { select: { orgId: true } },
     },
     orderBy: { id: "asc" },
@@ -133,7 +135,7 @@ export async function backfillMetaGrantors(
     }
     let token: string;
     try {
-      token = decrypt(row.accessToken, row.creator.orgId);
+      token = decrypt(row.accessToken, tokenContextFor(row, row.creator?.orgId));
     } catch {
       result.unresolved++;
       continue;

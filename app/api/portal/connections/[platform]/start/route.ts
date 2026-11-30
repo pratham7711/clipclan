@@ -3,6 +3,7 @@ import { randomBytes } from "crypto";
 import { db } from "@/lib/db";
 import { getCreatorSession } from "@/lib/creator-auth";
 import { findCreatorForPortalUser } from "@/lib/portal/creatorLookup";
+import { identityConnectReady } from "@/lib/portal/identityConnect";
 import { encrypt } from "@/lib/crypto/encrypt";
 import {
   buildAuthorizeUrl,
@@ -64,8 +65,10 @@ export async function GET(
      one. Checked here, before the provider dialog, because the callback used
      to discover this only after the creator had completed consent at Google or
      Meta and then bounce them back with a bare "Failed to connect". */
+  /* Since lib/portal/identityConnect.ts a creator no agency has added connects
+     to their own login instead, once the column allows it. */
   const rosterCreator = await findCreatorForPortalUser(session);
-  if (!rosterCreator)
+  if (!rosterCreator && !(await identityConnectReady()))
     return NextResponse.redirect(
       new URL(
         returnToWithQuery(
@@ -124,6 +127,10 @@ export async function GET(
     );
 
   const devReturnTo = req.nextUrl.searchParams.get("returnTo");
+  if (!rosterCreator)
+    return NextResponse.redirect(
+      new URL(returnToWithQuery(devReturnTo, `error=${platform}&reason=creator`), req.url),
+    );
 
   try {
     const creator = rosterCreator;

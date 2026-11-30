@@ -106,6 +106,13 @@ function readConnectResult(): { tone: "success" | "danger"; text: string; joinCo
   const failed = params.get("error");
   if (params.get("joined") !== null && !connected && !failed)
     return { tone: "success", text: joinedText(null), joinCode: params.get("joined") };
+  /* Straight after confirming an email from a friend's referral link: the
+     referral counts once an account is connected. */
+  if (params.get("referred") !== null && !connected && !failed)
+    return {
+      tone: "success",
+      text: "You're in. Connect your Instagram or YouTube so your friend's referral counts.",
+    };
   if (!connected && !failed) return null;
   if (failed === "tiktok-business") return { tone: "danger", text: TIKTOK_BUSINESS_FAILURE[params.get("reason") ?? ""] ?? TIKTOK_BUSINESS_FAILURE.exchange };
   const slug = (connected ?? failed ?? "") as OAuthPlatform;

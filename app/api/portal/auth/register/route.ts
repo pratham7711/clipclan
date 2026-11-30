@@ -6,6 +6,7 @@ import { appOrigin, clearAbandonedSignup, creatorEmailState, issueCreatorVerific
 import { ErrandBody, errandQueryOf } from "../errandBody";
 import { rateLimit, rateLimitKey } from "@/lib/rateLimit";
 import { requestLogger } from "@/lib/observability/requestLogger";
+import { recordReferral } from "@/lib/portal/referrals";
 
 const registerSchema = z.object({
   email: z.string().email(),
@@ -88,6 +89,9 @@ export async function POST(request: NextRequest) {
       },
       select: { id: true, email: true, name: true, handle: true },
     });
+
+    /* Another creator's referral link. Never fails the sign-up. */
+    if (errand?.ref) await recordReferral(creatorUser.id, errand.ref);
 
     /* No session: the account opens only from the link mailed to its address. */
     const issued = await issueCreatorVerification({

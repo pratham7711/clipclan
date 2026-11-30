@@ -37,6 +37,9 @@ import { fetchMetaGrantorId, isGrantorPlatform } from "@/lib/platforms/metaGrant
 import { hasSharedFacebookPage } from "@/lib/platforms/facebookPage";
 import type { AccountIdentity } from "@/lib/platforms/accountSync";
 import { GRANT_SOURCES, grantedScopes, recordGrant } from "@/lib/creators/grants";
+import { identityConnectReady } from "@/lib/portal/identityConnect";
+import { TOKEN_AAD_ROW } from "@/lib/crypto/tokenContext";
+import { randomBytes } from "crypto";
 
 const STATE_COOKIE = "portal_oauth_state";
 
@@ -178,7 +181,10 @@ export async function GET(
       : session
         ? await findCreatorForPortalUser(session)
         : null;
-    if (!creator) {
+    /* No agency has added this creator yet: the connection belongs to the
+       login itself (lib/portal/identityConnect.ts). */
+    const ownerLogin = !creator && session && (await identityConnectReady()) ? session : null;
+    if (!creator && !ownerLogin) {
       log.warn("No creator row matches the portal handle", { platform });
       return failureRedirect(req, platform, "creator");
     }
@@ -255,12 +261,9 @@ export async function GET(
       storedExpiry = longLived.expiresAt ?? storedExpiry;
     }
 
-    const encryptedAccess = encrypt(storedToken, creator.orgId);
-    const encryptedRefresh =
-      typeof tokens.refresh_token === "string" && tokens.refresh_token
-        ? encrypt(tokens.refresh_token, creator.orgId)
-        : null;
     const tokenExpiry = storedExpiry;
+    const refreshTokenPlain =
+      typeof tokens.refresh_token === "string" && tokens.refresh_token ? tokens.refresh_token : null;
 
     /* The identity call comes BEFORE the write, because `platformUserId` is
        part of the account's unique key. That is what lets one creator link
@@ -281,7 +284,7 @@ export async function GET(
       createLogger({
         context: { platform: platformEnum, call: "oauth.callback" },
       }).warn("Authorised but no account identity could be read; not storing", {
-        creatorId: creator.id,
+        creatorId: creator?.id ?? null,
       });
       /* No Page is involved in a Unified login, so "share a Page" would send
          the creator after the wrong fix. */
@@ -294,6 +297,24 @@ export async function GET(
       }
       return failureRedirect(req, platform, "identity");
     }
+
+    if (!creator) {
+      if (!ownerLogin) return failureRedirect(req, platform, "creator");
+      await storeLoginConnection({
+        creatorUserId: ownerLogin.creatorUserId,
+        fallbackHandle: ownerLogin.handle,
+        platform,
+        platformEnum,
+        identity: { ...identity, platformUserId: identity.platformUserId },
+        storedToken,
+        refreshToken: refreshTokenPlain,
+        tokenExpiry,
+      });
+      return finishRedirect(req, `connected=${platform}`);
+    }
+
+    const encryptedAccess = encrypt(storedToken, creator.orgId);
+    const encryptedRefresh = refreshTokenPlain ? encrypt(refreshTokenPlain, creator.orgId) : null;
 
     /* Where the token is allowed to land. The handle fallback matches on the
        handle alone, so without this an account that signed up as an existing
@@ -425,6 +446,9 @@ export async function GET(
         actorEmail: session.email,
       });
     }
+    /* The same account connected earlier to the login alone, before an agency
+       added this creator, is now held by the roster row; one copy is enough. */
+    if (saved?.id && session && !binding) await dropLoginCopies(session.creatorUserId, platformEnum, identity.platformUserId);
     if (binding) await markConnectTokenUsed(binding.tokenId);
 
     return finishRedirect(req, `connected=${platform}`);
@@ -497,6 +521,108 @@ async function recordMetaHealth(
   } catch (err) {
     createLogger({ context: { platform, call: "oauth.metaHealth" } }).warn("Connection health not recorded", {
       accountId,
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
+/** A cuid-shaped id: "c", the creation time in base 36, then randomness. */
+function newRowId(): string {
+  return `c${Date.now().toString(36)}${randomBytes(8).toString("hex")}`;
+}
+
+/**
+ * Stores a connection on the login itself, for a creator no agency has added.
+ *
+ * The tokens are sealed with the row's own id (tokenAad "row"), since there is
+ * no org; that is why the id is chosen before the write. No grant is recorded
+ * and no org reads it: an agency sees the account only once it adds the
+ * creator and the creator connects there.
+ */
+async function storeLoginConnection(args: {
+  creatorUserId: string;
+  fallbackHandle: string;
+  platform: OAuthPlatform;
+  platformEnum: PlatformEnumValue;
+  identity: AccountIdentity & { platformUserId: string };
+  storedToken: string;
+  refreshToken: string | null;
+  tokenExpiry: Date | null;
+}): Promise<void> {
+  const where = {
+    creatorUserId_platform_platformUserId: {
+      creatorUserId: args.creatorUserId,
+      platform: args.platformEnum,
+      platformUserId: args.identity.platformUserId,
+    },
+  };
+  const existing = await db.creatorSocialAccount.findUnique({
+    where,
+    select: { id: true, followersCount: true },
+  });
+  const id = existing?.id ?? newRowId();
+  const sealed = (rowId: string) => ({
+    accessToken: encrypt(args.storedToken, rowId),
+    refreshToken: args.refreshToken ? encrypt(args.refreshToken, rowId) : null,
+    tokenAad: TOKEN_AAD_ROW,
+  });
+  const identityData = identityWriteData(args.identity, args.platformEnum, existing?.followersCount);
+  const saved = await db.creatorSocialAccount.upsert({
+    where,
+    create: {
+      id,
+      creatorId: null,
+      creatorUserId: args.creatorUserId,
+      platform: args.platformEnum,
+      handle: args.identity.handle || args.fallbackHandle || "",
+      tokenExpiry: args.tokenExpiry,
+      origin: originForPlatform(args.platform),
+      ...sealed(id),
+      ...identityData,
+    },
+    update: {
+      tokenExpiry: args.tokenExpiry,
+      origin: originForPlatform(args.platform),
+      ...sealed(id),
+      ...identityData,
+    },
+    select: { id: true },
+  });
+  /* Two callbacks racing for the same account: the row that won carries a
+     different id from the one the tokens were sealed with. */
+  if (saved.id !== id) {
+    await db.creatorSocialAccount.update({ where: { id: saved.id }, data: sealed(saved.id) });
+  }
+  await recordAfterConnect(args.platform, saved.id, args.storedToken, args.identity);
+  if (args.platform === "instagram" || args.platform === "facebook")
+    await recordMetaHealth(
+      saved.id,
+      args.platformEnum,
+      args.identity.platformUserId,
+      args.storedToken,
+      saved.id,
+      args.tokenExpiry,
+    );
+}
+
+/** Never fails the connection: a leftover copy is shown once more, nothing worse. */
+async function dropLoginCopies(
+  creatorUserId: string,
+  platform: PlatformEnumValue,
+  platformUserId: string,
+): Promise<void> {
+  try {
+    const copies = await db.creatorSocialAccount.findMany({
+      where: { creatorId: null, creatorUserId, platform, platformUserId },
+      select: { id: true },
+    });
+    if (copies.length === 0) return;
+    const ids = copies.map((c) => c.id);
+    await db.creatorSocialAccount.deleteMany({ where: { id: { in: ids } } });
+    if (await connectTablesReady())
+      await db.creatorAccountState.deleteMany({ where: { accountId: { in: ids } } });
+  } catch (err) {
+    createLogger({ context: { platform, call: "oauth.dropLoginCopies" } }).warn("Login copy not removed", {
       error: err instanceof Error ? err.message : String(err),
     });
   }

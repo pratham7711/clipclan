@@ -998,7 +998,7 @@ model Creator {
 /// platform keeps its own, and OAuth callbacks no longer touch Creator.
 model CreatorSocialAccount {
   id             String    @id @default(cuid())
-  creatorId      String
+  creatorId      String?
   platform       Platform
   handle         String
   accessToken    String // AES-256-GCM ciphertext at rest — lib/crypto/encrypt.ts; which AAD sealed it is on `tokenAad`
@@ -1044,7 +1044,7 @@ model CreatorSocialAccount {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
-  creator Creator @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  creator Creator? @relation(fields: [creatorId], references: [id], onDelete: Cascade)
 
   /// SetNull, not Cascade. Destroying the only copy of a credential leaves the
   /// OAuth grant live at TikTok, Meta or Google with nothing left that can
@@ -2057,6 +2057,10 @@ model CreatorUser {
   /// session is handed out without it (lib/portal/creatorEmailVerification.ts).
   emailVerification CreatorEmailVerification?
   tiktokBusiness    TikTokBusinessConnection?
+  /// The creator whose referral link this account signed up through.
+  referredBy        CreatorReferral?       @relation("ReferralReferred")
+  /// Accounts that signed up through this creator's referral link.
+  referrals         CreatorReferral[]      @relation("ReferralReferrer")
 }
 
 /// A roster row that a creator made by signing up through the agency's join
@@ -2077,6 +2081,19 @@ model CreatorJoinRecord {
 /// Proof that a creator portal account's email reaches its owner. A row of its
 /// own rather than a CreatorUser column so the portal keeps working in the
 /// minutes between a deploy and the DDL that creates it.
+/// One row per account that signed up through another creator's referral link
+/// (/referral?ref=<handle>). Written once, at sign-up. Whether it counts is
+/// derived, never stored: lib/portal/referrals.ts.
+model CreatorReferral {
+  referredId String      @id
+  referrerId String
+  createdAt  DateTime    @default(now())
+  referred   CreatorUser @relation("ReferralReferred", fields: [referredId], references: [id], onDelete: Cascade)
+  referrer   CreatorUser @relation("ReferralReferrer", fields: [referrerId], references: [id], onDelete: Cascade)
+
+  @@index([referrerId])
+}
+
 model CreatorEmailVerification {
   creatorUserId String      @id
   verifiedAt    DateTime    @default(now())

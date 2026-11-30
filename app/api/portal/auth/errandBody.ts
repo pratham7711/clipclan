@@ -8,7 +8,7 @@ import { errandQuery } from "@/lib/portal/afterAuth";
  */
 const Value = z.string().min(1).max(200).nullish();
 export const ErrandBody = z
-  .object({ invitation: Value, join: Value, invite: Value, connect: Value, agency: Value })
+  .object({ invitation: Value, join: Value, invite: Value, connect: Value, agency: Value, ref: Value })
   .partial()
   .optional();
 
@@ -19,5 +19,6 @@ export function errandQueryOf(errand: z.infer<typeof ErrandBody>): string {
     invite: errand?.invite ?? null,
     connect: errand?.connect ?? null,
     agency: errand?.agency ?? null,
+    ref: errand?.ref ?? null,
   });
 }

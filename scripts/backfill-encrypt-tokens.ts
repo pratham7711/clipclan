@@ -11,6 +11,11 @@ async function main() {
   let updated = 0;
   let skipped = 0;
   for (const a of accounts) {
+    /* A row sealed with its own id has no org to re-seal against. */
+    if (!a.creator) {
+      skipped++;
+      continue;
+    }
     const plan = planReencrypt({
       accessToken: a.accessToken,
       refreshToken: a.refreshToken,

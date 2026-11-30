@@ -46,10 +46,14 @@ describe("readAuthErrand / errandQuery", () => {
   it("carries an agency join link to the other auth page", () => {
     expect(errandQuery(readAuthErrand(params("agency=abcdefgh2345")))).toBe("?agency=abcdefgh2345");
   });
+
+  it("carries a referral to the other auth page", () => {
+    expect(errandQuery(readAuthErrand(params("ref=friend")))).toBe("?ref=friend");
+  });
 });
 
 describe("landingAfterAuth", () => {
-  const none = { invitation: null, join: null, invite: null, connect: null, agency: null };
+  const none = { invitation: null, join: null, invite: null, connect: null, agency: null, ref: null };
 
   it("goes to the fallback with no errand, and calls nothing", async () => {
     const fetchMock = mockFetch(200, {});
@@ -93,7 +97,7 @@ describe("landingAfterAuth", () => {
 
   it("prefers the invitation when both are present", async () => {
     const fetchMock = mockFetch(200, { campaignPath: "/portal/campaigns/c2" });
-    await landingAfterAuth({ invitation: "tok123", join: "summer-drop", invite: null, connect: null, agency: null }, "/x");
+    await landingAfterAuth({ invitation: "tok123", join: "summer-drop", invite: null, connect: null, agency: null, ref: null }, "/x");
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe("/api/portal/invites/tok123/accept");
   });
@@ -124,6 +128,12 @@ describe("landingAfterAuth", () => {
   it("goes to the fallback when the connect link is refused", async () => {
     mockFetch(409, { error: "linked elsewhere" });
     await expect(landingAfterAuth({ ...none, connect: "tokABC" }, "/x")).resolves.toBe("/x");
+  });
+
+  it("sends a referred creator to My accounts to connect, and calls nothing", async () => {
+    const fetchMock = mockFetch(200, {});
+    await expect(landingAfterAuth({ ...none, ref: "friend" }, "/x")).resolves.toBe("/portal/accounts?referred=1");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 

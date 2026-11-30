@@ -25,6 +25,9 @@ jest.mock('@/lib/portal/creatorEmailVerification', () => ({
   issueCreatorVerification: jest.fn().mockResolvedValue({ url: 'http://localhost/portal/verify-email?token=t', sent: true, reused: false }),
 }));
 
+jest.mock('@/lib/portal/referrals', () => ({ recordReferral: jest.fn().mockResolvedValue(true) }));
+
+import { recordReferral } from '@/lib/portal/referrals';
 import { db } from '@/lib/db';
 import { createCreatorSession, verifyPassword } from '@/lib/creator-auth';
 import { creatorEmailState, issueCreatorVerification } from '@/lib/portal/creatorEmailVerification';
@@ -40,6 +43,15 @@ function makeRequest(url: string, body: object) {
     method: 'POST',
     body: JSON.stringify(body),
     headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+/* Its own address, so these sign-ups don't spend the shared rate limit. */
+function referralRequest(ip: string, body: object) {
+  return new NextRequest('http://localhost/api/portal/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(body),
+    headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip, 'x-real-ip': ip },
   });
 }
 
@@ -61,6 +73,27 @@ describe('POST /api/portal/auth/register', () => {
     expect(body).toMatchObject({ email: 'test@x.com', verification: 'sent' });
     expect(mockIssue).toHaveBeenCalledWith(expect.objectContaining({ email: 'test@x.com' }));
     expect(mockSession).not.toHaveBeenCalled();
+  });
+
+  it('records the referral and carries it in the confirmation link', async () => {
+    mockDb.creatorUser.findUnique.mockResolvedValue(null);
+    mockDb.creatorUser.create.mockResolvedValue({ id: 'cu-1', email: 'test@x.com', name: 'Test', handle: 'testcreator' });
+
+    const res = await REGISTER(referralRequest('10.20.0.1', {
+      email: 'test@x.com', password: 'password123', name: 'Test', handle: 'testcreator', errand: { ref: 'alpha' },
+    }));
+    expect(res.status).toBe(201);
+    expect(recordReferral).toHaveBeenCalledWith('cu-1', 'alpha');
+    expect(mockIssue).toHaveBeenCalledWith(expect.objectContaining({ errandQuery: '?ref=alpha' }));
+  });
+
+  it('records no referral without a link', async () => {
+    mockDb.creatorUser.findUnique.mockResolvedValue(null);
+    mockDb.creatorUser.create.mockResolvedValue({ id: 'cu-1', email: 'test@x.com', name: 'Test', handle: 'testcreator' });
+    await REGISTER(referralRequest('10.20.0.2', {
+      email: 'test@x.com', password: 'password123', name: 'Test', handle: 'testcreator',
+    }));
+    expect(recordReferral).not.toHaveBeenCalled();
   });
 
   it('returns 409 when email already taken', async () => {
