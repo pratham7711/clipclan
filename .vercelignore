@@ -7,4 +7,5 @@ coverage
 e2e
 __tests__
 *.log
-*.png
+/*.png
+docs/**/*.png
