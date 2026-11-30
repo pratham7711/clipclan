@@ -25,7 +25,6 @@ import {
   SectionTitle,
   IconTitle,
   type ToneName,
-  SkeletonBlock,
   StatusPill,
   formatExact,
   formatDay,
@@ -33,6 +32,7 @@ import {
   relativeDay,
   type Tone,
 } from "@/components/portal/app/ui";
+import { CampaignBodySkeleton, CampaignCoverSkeleton } from "@/components/portal/app/Skeletons";
 
 type CampaignDetail = {
   id: string;
@@ -1052,11 +1052,8 @@ function CampaignScreen() {
 
   if (!detail) {
     return (
-      <Screen title="Campaign" back={{ href: "/portal/campaigns", label: "Campaigns" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <SkeletonBlock height={96} />
-          <SkeletonBlock height={160} />
-        </div>
+      <Screen title="Campaign" hero={<CampaignCoverSkeleton />}>
+        <CampaignBodySkeleton />
       </Screen>
     );
   }

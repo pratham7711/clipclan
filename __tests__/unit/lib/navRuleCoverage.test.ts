@@ -76,8 +76,10 @@ describe("every dashboard route is accounted for", () => {
       if (!entry.isDirectory()) continue;
       // Dynamic segments are details of a parent route, not routes to link to.
       if (entry.name.startsWith("[")) continue;
-      const href = `${prefix}/${entry.name}`;
-      if (fs.existsSync(path.join(dir, entry.name, "page.tsx"))) out.push(href);
+      // A route group, campaigns/(list), adds nothing to the URL.
+      const isGroup = entry.name.startsWith("(") && entry.name.endsWith(")");
+      const href = isGroup ? prefix : `${prefix}/${entry.name}`;
+      if (fs.existsSync(path.join(dir, entry.name, "page.tsx"))) out.push(href || "/");
       out.push(...routes(path.join(dir, entry.name), href));
     }
     return out;

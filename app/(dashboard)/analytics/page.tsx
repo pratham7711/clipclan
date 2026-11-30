@@ -8,7 +8,7 @@ import { PostingTimeHeatmap } from "./PostingTimeHeatmap";
 import { resolveTimeZone } from "@/lib/analytics/postingTime";
 import CreatorLeaderboard, { LeaderboardCreator } from "./CreatorLeaderboard";
 import { LoadError, PageHeader, MetricTile, SectionCard, Skeleton, StatusTabs } from "@/components/ds";
-import { TileGridSkeleton } from "@/components/ui/PageSkeleton";
+import { AnalyticsOverviewSkeleton } from "./AnalyticsSkeleton";
 import { PlatformSplit } from "@/components/charts/PlatformSplit";
 import {
   formatNumber,
@@ -91,17 +91,6 @@ function FilterGroup({
           </button>
         ))}
       </div>
-    </div>
-  );
-}
-
-/* The overview while it loads: the tile row in the tiles' own grid, then the
-   chart card, so nothing moves when the figures arrive. */
-function SkeletonGrid() {
-  return (
-    <div className="flex flex-col gap-6">
-      <TileGridSkeleton count={5} />
-      <Skeleton height={300} radius="var(--cc-r-card)" />
     </div>
   );
 }
@@ -203,7 +192,7 @@ export default function AnalyticsPage() {
       </div>
 
       {loading ? (
-        <SkeletonGrid />
+        <AnalyticsOverviewSkeleton />
       ) : error || !data || !k ? (
         <LoadError
           title="We couldn't load analytics"

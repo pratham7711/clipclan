@@ -5,6 +5,7 @@ import { Search, ChevronRight, Settings, LogOut, Check, ChevronLeft } from "luci
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { MenuButton } from "@/components/ds/MenuButton";
+import { Skeleton } from "@/components/ds/Skeleton";
 import { signOut } from "next-auth/react";
 import { THEME_CHOICES, useThemeChoice } from "@/components/ThemeChoices";
 import { NotificationBell } from "@/components/layout/NotificationBell";
@@ -99,7 +100,13 @@ export function TopBar({ user, navHrefs }: { user?: TopBarUser; navHrefs?: strin
     return () => obs.disconnect();
   }, [pathname, isDetailPage]);
 
-  const leafLabel = leaf ?? prettySlug(segments[segments.length - 1] ?? "");
+  /* An id in the URL is not a name: while a detail page loads, its crumb was
+     the prettified id ("Cmh3k9x2…"). A segment with a digit in it is a record
+     id (a cuid always has some); a fixed route word (self-serve, new) has none
+     and is still named from the slug. */
+  const lastSegment = segments[segments.length - 1] ?? "";
+  const leafPending = leaf === null && /\d/.test(lastSegment);
+  const leafLabel = leaf ?? prettySlug(lastSegment);
 
   const q = query.trim().toLowerCase();
   const matches = q
@@ -182,8 +189,8 @@ export function TopBar({ user, navHrefs }: { user?: TopBarUser; navHrefs?: strin
               {title}
             </Link>
             <ChevronRight size={13} className="cc-crumb-sep" />
-            <span title={leafLabel} className="cc-crumb-current" data-truncate="true">
-              {leafLabel}
+            <span title={leafPending ? undefined : leafLabel} className="cc-crumb-current" data-truncate="true">
+              {leafPending ? <Skeleton width={120} height={12} style={{ display: "inline-block", verticalAlign: "middle" }} /> : leafLabel}
             </span>
           </>
         ) : (

@@ -11,7 +11,6 @@ import {
   EmptyState,
   LoadFailed,
   Screen,
-  SkeletonBlock,
   StatusPill,
   formatCount,
   formatDay,
@@ -19,6 +18,7 @@ import {
   relativeDay,
   secondaryButtonStyle,
 } from "@/components/portal/app/ui";
+import { CampaignListSkeleton } from "@/components/portal/app/Skeletons";
 import { CampaignRow } from "@/components/portal/app/CampaignRow";
 import { portalSignInHere } from "@/lib/callbackPath";
 
@@ -226,10 +226,7 @@ function CampaignsScreen() {
       <div role="tabpanel" aria-labelledby={`portal-tab-${active}`} tabIndex={0}>
         {active !== "open" && mineFailed && <LoadFailed what="your campaigns" onRetry={loadMine} />}
         {active !== "open" && !mine && !mineFailed && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <SkeletonBlock />
-            <SkeletonBlock />
-          </div>
+          <CampaignListSkeleton />
         )}
 
         {active === "joined" && mine && (
@@ -294,10 +291,7 @@ function CampaignsScreen() {
           <>
             {openFailed && <LoadFailed what="open campaigns" onRetry={loadOpen} />}
             {!open && !openFailed && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                <SkeletonBlock />
-                <SkeletonBlock />
-              </div>
+              <CampaignListSkeleton />
             )}
             {open &&
               (openNotJoined.length === 0 ? (

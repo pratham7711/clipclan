@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { Card, EmptyState } from "@pratham7711/ui";
-import { PageHeader, Button, LoadError, Skeleton, StatusBadge } from "@/components/ds";
+import { PageHeader, Button, LoadError, StatusBadge } from "@/components/ds";
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from "lucide-react";
 import {
   startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval,
@@ -9,12 +9,9 @@ import {
 } from "date-fns";
 import { statusToneInk } from "@/components/ds/StatusBadge";
 import { enumLabel } from "@/lib/ui/enumLabel";
-import { campaignStatusText } from "@/components/campaigns/campaignStatus";
+import { CalendarGridSkeleton, CalendarLegend, DAYS, WEEK_STARTS_ON } from "./CalendarParts";
 import CreatorAvatar from "@/components/creators/CreatorAvatar";
 import CreatorName from "@/components/creators/CreatorName";
-
-const WEEK_STARTS_ON = 1;
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /* The chips below used to build their background by appending hex alpha to
    whatever this map held -- `${color}20`. That works for a hex literal and
@@ -22,7 +19,6 @@ const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
    not a colour, so Active and Complete campaigns drew their text on no
    background at all. The captured palette already carries the tinted ground as
    its own value, so there is nothing left to concatenate. */
-const STATUS_ORDER = ["DRAFT", "PENDING", "IN_PROGRESS", "COMPLETE", "CANCELLED"];
 
 type CalendarCampaign = {
   id: string; title: string; status: string; createdAt: string;
@@ -145,25 +141,13 @@ export default function CalendarPage() {
         <Button className="cc-cal-today" variant="secondary" size="sm" onClick={() => setCurrentMonth(new Date())}>Today</Button>
       </div>
 
-      {/* Legend */}
-      <div className="cc-cal-legend" style={{ gap: 16, fontSize: "var(--cc-t-12)", color: "var(--cc-text-muted)", flexWrap: "wrap" }}>
-        {STATUS_ORDER.map((status) => (
-          <div key={status} style={{ display: "flex", alignItems: "center", gap: 4 }}>
-            <div style={{ width: 8, height: 8, borderRadius: "50%", background: statusToneInk(status) }} />
-            {campaignStatusText(status)}
-          </div>
-        ))}
-        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <div style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--cc-deliverable)" }} />
-          Deliverable due
-        </div>
-      </div>
+      <CalendarLegend />
 
       <div className="rsp-split cc-cal-body cc-bleed" style={{ gap: 24 }}>
         {/* Calendar grid */}
         <div style={{ flex: 1, minWidth: 0 }}>
           {loading ? (
-            <Skeleton height={500} radius="var(--cc-r-card)" />
+            <CalendarGridSkeleton weeks={days.length / 7} />
           ) : loadFailed ? (
             <LoadError
               title="We couldn't load this month"

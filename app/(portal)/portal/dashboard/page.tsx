@@ -12,11 +12,12 @@ import {
   Screen,
   SectionTitle,
   IconTitle,
-  SkeletonBlock,
   StatusPill,
   formatDay,
   relativeDay,
 } from "@/components/portal/app/ui";
+import { Skeleton } from "@/components/ds/Skeleton";
+import { HeroFactsSkeleton, HomeBodySkeleton } from "@/components/portal/app/Skeletons";
 import { CampaignRow } from "@/components/portal/app/CampaignRow";
 import { portalSignInHere } from "@/lib/callbackPath";
 
@@ -36,7 +37,16 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 function HomeHero({ title, data }: { title: string; data: HomeData | null }) {
   return (
     <header className="cc-portal-hero">
-      <h1>{title}</h1>
+      <h1>
+        {data ? (
+          title
+        ) : (
+          <>
+            Hi, <Skeleton width="3.2em" height="0.7em" style={{ display: "inline-block", verticalAlign: "middle" }} />
+          </>
+        )}
+      </h1>
+      {!data && <HeroFactsSkeleton />}
       {data && (
         <ul className="cc-portal-facts" aria-label="At a glance">
           <li>
@@ -143,13 +153,7 @@ export default function CreatorHomePage() {
   return (
     <Screen title={firstName ? `Hi, ${firstName}` : "Home"} hero={<HomeHero title={firstName ? `Hi, ${firstName}` : "Home"} data={data} />}>
       {failed && <LoadFailed what="your home screen" onRetry={load} />}
-      {!data && !failed && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <SkeletonBlock height={140} />
-          <SkeletonBlock />
-          <SkeletonBlock />
-        </div>
-      )}
+      {!data && !failed && <HomeBodySkeleton />}
       {data && (
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <Card>

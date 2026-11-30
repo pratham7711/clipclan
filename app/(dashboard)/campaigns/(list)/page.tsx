@@ -3,7 +3,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { NOT_REMOVED } from "@/lib/posts/removed";
 import { UNATTRIBUTED_CREATOR_WHERE } from "@/lib/posts/unattributedName";
-import CampaignsClient from "./CampaignsClient";
+import CampaignsClient from "../CampaignsClient";
 import { statusDefLabel } from "@/components/campaigns/campaignStatus";
 import { CAMPAIGNS_PAGE_SIZE } from "@/lib/listPageSize";
 import { campaignWhere, countCampaignFilters, readCampaignFilters, campaignOrderBy, CAMPAIGNS_DEFAULT_STATUS } from "@/lib/listFilters";

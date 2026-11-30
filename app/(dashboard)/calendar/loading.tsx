@@ -1,17 +1,18 @@
 import { PageHeaderSkeleton } from "@/components/ui/PageSkeleton";
-import { Skeleton } from "@/components/ds/Skeleton";
+import { CalendarGridSkeleton, CalendarLegend, CalendarToolbarSkeleton } from "./CalendarParts";
 
 export default function CalendarLoading() {
   return (
-    <div className="rsp-page" aria-busy="true">
+    <div className="rsp-page cc-bleed-page cc-cal-page" aria-busy="true">
       <PageHeaderSkeleton title="Calendar" subtitle="Campaign schedule and deadlines" hasAction={false} />
-      <div style={{ display: "flex", flexDirection: "column", gap: 16 }} aria-hidden="true">
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 34 }}>
-          <Skeleton width={220} height={20} />
-          <Skeleton width={68} height={34} radius="var(--cc-r-control)" />
+      <CalendarToolbarSkeleton />
+      <div aria-hidden="true">
+        <CalendarLegend />
+      </div>
+      <div className="rsp-split cc-cal-body cc-bleed" style={{ gap: 24 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <CalendarGridSkeleton />
         </div>
-        <Skeleton width={460} height={12} />
-        <Skeleton width="100%" height={423} radius="var(--cc-r-card)" />
       </div>
     </div>
   );

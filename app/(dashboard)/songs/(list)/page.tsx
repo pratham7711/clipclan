@@ -7,7 +7,7 @@ import { viewTotals } from "@/lib/posts/viewTotals";
 import { songArtwork } from "@/lib/campaignArtwork";
 import { storedSoundCoverVersions } from "@/lib/sounds/coverStore";
 import { soundCoverPath } from "@/lib/postMedia";
-import SongsClient from "./SongsClient";
+import SongsClient from "../SongsClient";
 
 export default async function SongsPage() {
   const session = await auth();

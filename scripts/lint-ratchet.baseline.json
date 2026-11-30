@@ -10,15 +10,14 @@
     "(no rule)": 11,
     "@next/next/no-img-element": 12,
     "@typescript-eslint/no-empty-object-type": 6,
-    "@typescript-eslint/no-explicit-any": 269,
+    "@typescript-eslint/no-explicit-any": 247,
     "@typescript-eslint/no-require-imports": 1,
-    "@typescript-eslint/no-unused-vars": 79,
+    "@typescript-eslint/no-unused-vars": 54,
     "jsdoc/require-param": 1,
-    "jsx-a11y/role-has-required-aria-props": 1,
     "prefer-const": 1,
     "react-hooks/exhaustive-deps": 4,
     "react-hooks/purity": 3,
-    "react-hooks/set-state-in-effect": 19
+    "react-hooks/set-state-in-effect": 18
   },
   "files": {
     "app/(auth)/login/page.tsx": {
@@ -34,7 +33,7 @@
       "@typescript-eslint/no-explicit-any": 1
     },
     "app/(dashboard)/analytics/AnalyticsCharts.tsx": {
-      "@typescript-eslint/no-explicit-any": 6
+      "@typescript-eslint/no-explicit-any": 3
     },
     "app/(dashboard)/analytics/CampaignComparison.tsx": {
       "react-hooks/set-state-in-effect": 1
@@ -49,14 +48,11 @@
     "app/(dashboard)/audit-log/page.tsx": {
       "@typescript-eslint/no-explicit-any": 1
     },
+    "app/(dashboard)/campaigns/(list)/page.tsx": {
+      "@typescript-eslint/no-explicit-any": 2
+    },
     "app/(dashboard)/campaigns/CampaignsClient.tsx": {
       "@typescript-eslint/no-unused-vars": 1
-    },
-    "app/(dashboard)/campaigns/[id]/CampaignTabCharts.tsx": {
-      "@typescript-eslint/no-explicit-any": 7
-    },
-    "app/(dashboard)/campaigns/[id]/MarketplaceAnalytics.tsx": {
-      "@typescript-eslint/no-explicit-any": 2
     },
     "app/(dashboard)/campaigns/[id]/NegotiationsSection.tsx": {
       "@typescript-eslint/no-unused-vars": 2
@@ -64,12 +60,8 @@
     "app/(dashboard)/campaigns/[id]/PayoutRequestsSection.tsx": {
       "@typescript-eslint/no-unused-vars": 1
     },
-    "app/(dashboard)/campaigns/[id]/PerformanceTab.tsx": {
-      "@typescript-eslint/no-explicit-any": 5,
-      "@typescript-eslint/no-unused-vars": 5
-    },
     "app/(dashboard)/campaigns/[id]/PostsTab.tsx": {
-      "@typescript-eslint/no-unused-vars": 3
+      "@typescript-eslint/no-unused-vars": 1
     },
     "app/(dashboard)/campaigns/[id]/ReviewsSection.tsx": {
       "@typescript-eslint/no-unused-vars": 1,
@@ -83,75 +75,54 @@
     "app/(dashboard)/campaigns/[id]/posts/[postId]/page.tsx": {
       "@next/next/no-img-element": 2
     },
-    "app/(dashboard)/campaigns/page.tsx": {
-      "@typescript-eslint/no-explicit-any": 2
-    },
     "app/(dashboard)/campaigns/self-serve/SelfServeWizard.tsx": {
       "react-hooks/set-state-in-effect": 1
     },
     "app/(dashboard)/campaigns/self-serve/page.tsx": {
       "@typescript-eslint/no-explicit-any": 1
     },
+    "app/(dashboard)/clients/(list)/page.tsx": {
+      "@typescript-eslint/no-explicit-any": 1
+    },
     "app/(dashboard)/clients/[id]/page.tsx": {
       "@typescript-eslint/no-explicit-any": 1
     },
-    "app/(dashboard)/clients/page.tsx": {
+    "app/(dashboard)/creators/(list)/page.tsx": {
       "@typescript-eslint/no-explicit-any": 1
-    },
-    "app/(dashboard)/creators/CreatorsClient.tsx": {
-      "@typescript-eslint/no-unused-vars": 1
     },
     "app/(dashboard)/creators/[id]/page.tsx": {
-      "@typescript-eslint/no-unused-vars": 4,
       "react-hooks/exhaustive-deps": 1
-    },
-    "app/(dashboard)/creators/page.tsx": {
-      "@typescript-eslint/no-explicit-any": 1
     },
     "app/(dashboard)/dashboard/page.tsx": {
       "@typescript-eslint/no-explicit-any": 1,
       "react-hooks/purity": 1
     },
     "app/(dashboard)/deadlines/page.tsx": {
-      "@typescript-eslint/no-explicit-any": 1,
-      "@typescript-eslint/no-unused-vars": 2
+      "@typescript-eslint/no-explicit-any": 1
     },
     "app/(dashboard)/discovery/page.tsx": {
-      "@typescript-eslint/no-unused-vars": 1
-    },
-    "app/(dashboard)/financial-reports/page.tsx": {
-      "@typescript-eslint/no-unused-vars": 5
-    },
-    "app/(dashboard)/inbox/InboxClient.tsx": {
       "@typescript-eslint/no-unused-vars": 1
     },
     "app/(dashboard)/layout.tsx": {
       "@typescript-eslint/no-explicit-any": 3
     },
-    "app/(dashboard)/lists/ListsClient.tsx": {
-      "@typescript-eslint/no-unused-vars": 1
+    "app/(dashboard)/lists/(list)/page.tsx": {
+      "@typescript-eslint/no-explicit-any": 1
     },
     "app/(dashboard)/lists/[id]/page.tsx": {
-      "@typescript-eslint/no-unused-vars": 2,
       "react-hooks/exhaustive-deps": 1,
       "react-hooks/set-state-in-effect": 1
-    },
-    "app/(dashboard)/lists/page.tsx": {
-      "@typescript-eslint/no-explicit-any": 1
     },
     "app/(dashboard)/media-kits/page.tsx": {
       "react-hooks/set-state-in-effect": 1
     },
-    "app/(dashboard)/payouts/PayoutsClient.tsx": {
-      "@typescript-eslint/no-unused-vars": 2
-    },
     "app/(dashboard)/payouts/page.tsx": {
       "@typescript-eslint/no-explicit-any": 1
     },
-    "app/(dashboard)/plans/[id]/page.tsx": {
+    "app/(dashboard)/plans/(list)/page.tsx": {
       "@typescript-eslint/no-explicit-any": 1
     },
-    "app/(dashboard)/plans/page.tsx": {
+    "app/(dashboard)/plans/[id]/page.tsx": {
       "@typescript-eslint/no-explicit-any": 1
     },
     "app/(dashboard)/recipients/page.tsx": {
@@ -173,8 +144,7 @@
       "@typescript-eslint/no-explicit-any": 1
     },
     "app/(dashboard)/settings/profile/page.tsx": {
-      "@next/next/no-img-element": 1,
-      "@typescript-eslint/no-explicit-any": 1
+      "@next/next/no-img-element": 1
     },
     "app/(dashboard)/settings/team/page.tsx": {
       "@typescript-eslint/no-explicit-any": 2
@@ -182,10 +152,10 @@
     "app/(dashboard)/settings/trackers/page.tsx": {
       "@typescript-eslint/no-explicit-any": 1
     },
-    "app/(dashboard)/songs/[id]/page.tsx": {
+    "app/(dashboard)/songs/(list)/page.tsx": {
       "@typescript-eslint/no-explicit-any": 1
     },
-    "app/(dashboard)/songs/page.tsx": {
+    "app/(dashboard)/songs/[id]/page.tsx": {
       "@typescript-eslint/no-explicit-any": 1
     },
     "app/(dashboard)/trackers/CreatorDetailModal.tsx": {
@@ -212,9 +182,6 @@
     "app/(public)/c/[handle]/page.tsx": {
       "@next/next/no-img-element": 1,
       "@typescript-eslint/no-unused-vars": 4
-    },
-    "app/(public)/explore/MarketplaceFilters.tsx": {
-      "react-hooks/set-state-in-effect": 1
     },
     "app/(public)/explore/[slug]/page.tsx": {
       "react-hooks/purity": 1
@@ -262,7 +229,7 @@
       "@typescript-eslint/no-explicit-any": 1
     },
     "app/api/campaigns/[id]/fraud-scan/route.ts": {
-      "@typescript-eslint/no-explicit-any": 2
+      "@typescript-eslint/no-explicit-any": 1
     },
     "app/api/campaigns/[id]/invites/[inviteId]/route.ts": {
       "@typescript-eslint/no-explicit-any": 1
@@ -492,8 +459,7 @@
       "react-hooks/set-state-in-effect": 2
     },
     "components/ds/EntityPicker.tsx": {
-      "@typescript-eslint/no-explicit-any": 1,
-      "jsx-a11y/role-has-required-aria-props": 1
+      "@typescript-eslint/no-explicit-any": 1
     },
     "components/ds/FilterDrawer.tsx": {
       "react-hooks/set-state-in-effect": 1
@@ -574,9 +540,6 @@
     },
     "lib/platforms/tiktokSound.ts": {
       "@typescript-eslint/no-explicit-any": 1
-    },
-    "lib/platforms/tiktokSoundBrowser.ts": {
-      "@typescript-eslint/no-explicit-any": 3
     },
     "lib/platforms/tiktokTopPostsBrowser.ts": {
       "@typescript-eslint/no-explicit-any": 5

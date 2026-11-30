@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import ClientsClient from "./ClientsClient";
+import ClientsClient from "../ClientsClient";
 
 export default async function ClientsPage() {
   const session = await auth();

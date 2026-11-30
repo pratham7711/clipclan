@@ -3,7 +3,7 @@ import { hasPermission } from "@/lib/rbac";
 import { ORG_ADMIN_PERMISSION } from "@/lib/dashboardPolicy";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import PlansClient from "./PlansClient";
+import PlansClient from "../PlansClient";
 import { asFeatureMap } from "@/lib/features";
 
 export default async function PlansPage() {

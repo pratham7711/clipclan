@@ -3,7 +3,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { listApprovalTablesReady } from "@/lib/lists/approvalTables";
 import { listSummaries } from "@/lib/lists/listReview";
-import ListsClient from "./ListsClient";
+import ListsClient from "../ListsClient";
 
 export default async function ListsPage() {
   const session = await auth();

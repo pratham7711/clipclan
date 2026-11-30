@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { NOT_REMOVED } from "@/lib/posts/removed";
 import { deriveAverageViewsMeasured, deriveCampaignCounts } from "@/lib/creatorMetrics";
-import CreatorsClient from "./CreatorsClient";
+import CreatorsClient from "../CreatorsClient";
 import { CREATORS_PAGE_SIZE } from "@/lib/listPageSize";
 import { CREATOR_FILTER_KEYS, countCreatorFilters, creatorOrderBy, creatorWhere, readCreatorFilters, rosterFilters } from "@/lib/listFilters";
 import { firstParam, readCreatorSort } from "@/lib/listParams";
