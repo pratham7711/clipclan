@@ -33,7 +33,7 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Account data</strong>{" "}&mdash; your name, email address, hashed password, and the
-            organisation you belong to.
+            organization you belong to.
           </li>
           <li>
             <strong>Campaign data</strong>{" "}&mdash; campaigns, briefs, budgets, deliverables, creator
@@ -44,7 +44,7 @@ export default function PrivacyPage() {
             account, the profile, posts and post insights described in the next section.
           </li>
           <li>
-            <strong>Public profile data</strong>{" "}&mdash; for creators an organisation adds to its
+            <strong>Public profile data</strong>{" "}&mdash; for creators an organization adds to its
             roster or tracker, the numbers their public profile shows to anyone. See{" "}
             <a href="#public-lookups">Creators who have not connected an account</a>.
           </li>
@@ -76,7 +76,7 @@ export default function PrivacyPage() {
             size. With <code>video.list</code>{" "}we read the account&rsquo;s public videos: each
             video&rsquo;s ID, title, description, length, cover image, share link, embed link and date
             posted, and their view, like, comment and share counts. This is shown only to the
-            campaign manager in the organisation that added that creator, on that organisation&rsquo;s campaign dashboard,
+            campaign manager in the organization that added that creator, on that organization&rsquo;s campaign dashboard,
             and to the creator in their own creator portal.
             We do not access private or unpublished videos, we do not read direct messages, and we
             do not post, edit, or delete content.
@@ -118,20 +118,20 @@ export default function PrivacyPage() {
                 engaged, interactions, and follows and unfollows), its new followers by day, its
                 followers&rsquo; country, age and gender as Instagram groups them, and the insights
                 on stories while they are live (reach, views, replies, shares, taps and exits).
-                The creator sees these on My stats, and the organisation running their campaigns
+                The creator sees these on My stats, and the organization running their campaigns
                 sees them on the creator&rsquo;s page. They are read from Instagram each time the
                 screen is opened and are not saved, with one exception: once a week we save the
                 country, city, age and gender of the account&rsquo;s followers and of the people who
                 engaged with it that week and that month, as Instagram&rsquo;s totals, so the
-                organisation running the creator&rsquo;s campaigns can see who a campaign reached.
+                organization running the creator&rsquo;s campaigns can see who a campaign reached.
                 These are deleted when the account is disconnected or its access to that
-                organisation is revoked.
+                organization is revoked.
               </li>
               <li>
                 <em>Partnership Ads</em>, on the creator&rsquo;s own posts. With{" "}
                 <code>instagram_branded_content_creator</code>{" "}the creator sees which brands they
                 have allowed to boost a branded post, and turns that on or off for a brand they work
-                with. An organisation that connects its own Instagram account can, with{" "}
+                with. An organization that connects its own Instagram account can, with{" "}
                 <code>business_management</code> and{" "}
                 <code>instagram_branded_content_ads_brand</code>, ask a creator for permission to
                 run partnership ads with their content, see whether the creator approved it, and
@@ -152,7 +152,7 @@ export default function PrivacyPage() {
             status, and its recent posts with their text, date, link, picture, and like, comment and
             share counts. With <code>pages_read_user_content</code>{" "}we read the comments left on
             those posts: the comment, its date, its likes and the commenter&rsquo;s name. You read
-            them on My stats in your creator portal, and the organisation running your campaign can
+            them on My stats in your creator portal, and the organization running your campaign can
             read them on that campaign&rsquo;s post. They are read from Facebook each time someone
             asks to see them and are never saved. With{" "}
             <code>read_insights</code>{" "}we read how many views each post got.
@@ -179,14 +179,14 @@ export default function PrivacyPage() {
         </p>
         <p>
           Access tokens are encrypted at rest with AES-256-GCM and are never exposed to other
-          organisations. Revoking access in the platform&rsquo;s own settings, or disconnecting the
+          organizations. Revoking access in the platform&rsquo;s own settings, or disconnecting the
           account inside {LEGAL.name}, stops all further collection immediately.
         </p>
       </LegalSection>
 
       <LegalSection heading="Creators who have not connected an account" id="public-lookups">
         <p>
-          An organisation using {LEGAL.name} can add a creator to its roster or tracker without that
+          An organization using {LEGAL.name} can add a creator to its roster or tracker without that
           creator connecting anything. For those creators we read only what their profile shows to
           anyone, and only on the platforms below:
         </p>
@@ -195,7 +195,7 @@ export default function PrivacyPage() {
             <strong>Instagram</strong>{" "}&mdash; through Meta&rsquo;s Business Discovery API, which
             answers for Business and Creator accounts only: the username, name, biography, website,
             follower, following and post counts, profile picture, and recent public posts with their
-            public view, like and comment counts. The organisation reads these through its own
+            public view, like and comment counts. The organization reads these through its own
             connected Instagram professional account. Personal and private accounts return
             nothing.
           </LegalPlatform>
@@ -209,8 +209,8 @@ export default function PrivacyPage() {
           </LegalPlatform>
         </ul>
         <p>
-          We also read the public numbers on individual post links that a creator or an organisation
-          submits to a campaign. These readings are shown only to the organisation that added the
+          We also read the public numbers on individual post links that a creator or an organization
+          submits to a campaign. These readings are shown only to the organization that added the
           creator, and to the creator if they sign up to the creator portal. A creator who wants them
           removed can email <a href={`mailto:${LEGAL.privacyEmail}`}>{LEGAL.privacyEmail}</a>; see{" "}
           <a href="/data-deletion">Data deletion</a>.
@@ -221,7 +221,7 @@ export default function PrivacyPage() {
         <p>
           Data obtained through TikTok is used solely to show the connected creator their own
           profile, counts and recent videos on the My stats screen, and to display and report on
-          campaign performance to the organisation that the creator is working with. We do not sell
+          campaign performance to the organization that the creator is working with. We do not sell
           it, we do not share it with advertising networks, and we do not combine it with data from
           other creators to build profiles.
         </p>
@@ -258,7 +258,7 @@ export default function PrivacyPage() {
             Google API Services User Data Policy
           </a>
           , including the Limited Use requirements. We use data from a connected YouTube channel
-          only to show its numbers to the creator and to the organisations running their campaigns.
+          only to show its numbers to the creator and to the organizations running their campaigns.
           We do not sell it, and we do not use it for advertising.
         </p>
       </LegalSection>
@@ -275,7 +275,7 @@ export default function PrivacyPage() {
         <p>
           We share data only with the infrastructure providers needed to run the service &mdash; our
           hosting provider and our managed database provider &mdash; with the social platforms you
-          explicitly connect, and, for a creator who connects an account, with the organisations
+          explicitly connect, and, for a creator who connects an account, with the organizations
           running a campaign that creator joined, as shown on the connect screen. We do not sell personal data. We disclose data to authorities only
           where legally compelled.
         </p>
@@ -286,7 +286,7 @@ export default function PrivacyPage() {
           {LEGAL.name}{" "}stores a small amount of information in your browser. Cookies keep you signed
           in to the agency app and to the creator portal. Short-lived cookies protect the connection
           flow while you connect a social account, and expire when it finishes. Your browser&rsquo;s
-          local storage remembers display preferences, such as the colour theme, the sidebar state
+          local storage remembers display preferences, such as the color theme, the sidebar state
           and when you last opened notifications.
         </p>
         <p>
@@ -298,7 +298,7 @@ export default function PrivacyPage() {
 
       <LegalSection heading="How long we keep it">
         <p>
-          Account and campaign data is kept while your organisation has an active account. Connected
+          Account and campaign data is kept while your organization has an active account. Connected
           platform tokens are deleted on disconnection. For a connected YouTube channel, we refresh its
           statistics at least every 30 days, delete its tokens on disconnection, and delete its YouTube
           data within 7 days of a deletion request. Server logs are retained for up to 90 days.
@@ -329,8 +329,8 @@ export default function PrivacyPage() {
       <LegalSection heading="Security">
         <p>
           Traffic is served over TLS. Passwords are hashed. Platform access tokens are encrypted at
-          rest with AES-256-GCM. Access is scoped per organisation, and every query is filtered by
-          organisation so one customer cannot read another&rsquo;s data.
+          rest with AES-256-GCM. Access is scoped per organization, and every query is filtered by
+          organization so one customer cannot read another&rsquo;s data.
         </p>
         <p>
           To report a security vulnerability, email{" "}

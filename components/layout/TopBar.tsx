@@ -16,7 +16,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/campaigns": "Campaigns",
   "/activations": "Activations",
   "/calendar": "Calendar",
-  "/creators": "Creator Roster",
+  "/creators": "Creator roster",
   "/lists": "Lists",
   "/discovery": "Discovery",
   "/payouts": "Payouts",

@@ -333,7 +333,7 @@ function TrackScreens({ step }: { step: number }) {
                 {p.label}
               </span>
               <span className="mb-bar-track">
-                <span style={{ width: `${done ? (p.views / VIEWS_TOTAL) * 100 : 4}%` }} />
+                <span style={{ transform: `scaleX(${done ? p.views / VIEWS_TOTAL : 0.04})` }} />
               </span>
               <span className="mb-mini-num">{formatCompact(p.views)}</span>
             </li>

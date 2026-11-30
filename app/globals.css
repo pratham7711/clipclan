@@ -340,6 +340,8 @@
   --cc-r-control: 0.5rem;
   --cc-r-input: 0.625rem;
   --cc-r-card: 0.75rem;
+  --cc-r-panel: 0.75rem;
+  --cc-shadow-card: none;
   /* How far every card's content sits in from its edge: library Card bodies,
      SectionCard bodies and KPI tiles alike. */
   --cc-card-inset: 1.25rem;
@@ -485,9 +487,9 @@
   --cc-cal-toolbar-h: auto;
   --cc-cal-toolbar-justify: flex-start;
   --cc-cal-today-w: auto;
-  --cc-cal-today-h: auto;
-  --cc-cal-today-fs: inherit;
-  --cc-cal-today-fw: inherit;
+  --cc-cal-today-h: var(--cc-control-h);
+  --cc-cal-today-fs: var(--cc-fs-body);
+  --cc-cal-today-fw: 600;
   --cc-cal-today-ml: auto;
   --cc-cal-legend-display: flex;
   --cc-cal-legend-mb: 16px;
@@ -1720,6 +1722,9 @@
 .ui-badge-danger {
   color: var(--cc-danger-fg);
 }
+.ui-badge-sm {
+  font-size: var(--cc-t-11);
+}
 
 /* The shadcn select's popup is --popover on a --card page, and in dark both
    are #1A1A19: its 10% ring and black shadow-md vanished, and the open list
@@ -2143,6 +2148,7 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--cc-card);
   border: 1px solid var(--cc-border);
   border-radius: var(--cc-r-card);
+  box-shadow: var(--cc-shadow-card);
   overflow: hidden;
 }
 
@@ -2611,6 +2617,7 @@ h1, h2, h3, h4, h5, h6 {
   padding: var(--cc-card-inset);
   border: 1px solid var(--cc-border); border-radius: var(--cc-r-card);
   background: var(--cc-card); color: inherit; text-decoration: none;
+  box-shadow: var(--cc-shadow-card);
   transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 .cc-settings-hub-card:hover {
@@ -3729,12 +3736,14 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--cc-card);
   border: 1px solid var(--cc-border);
   border-radius: var(--cc-r-card);
+  box-shadow: var(--cc-shadow-card);
 }
 .cc-metric-tile[data-variant="plain"] {
   padding: 0;
   background: none;
   border: 0;
   border-radius: 0;
+  box-shadow: none;
 }
 
 .cc-metric-tile-head {
@@ -4087,6 +4096,7 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--cc-card);
   border: 1px solid var(--cc-border);
   border-radius: var(--cc-r-card);
+  box-shadow: var(--cc-shadow-card);
   overflow: hidden;
 }
 
@@ -4333,8 +4343,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ── Status badge, platform tag ───────────────────────────────────────────
-   In a table: 22px, 12px 500, no dot, hugging its text. A detail header adds
-   the dot. The tone's own -fg on its -bg; info is the neutral ink tint. */
+   22px, 12px 500, a dot in the tone's colour, hugging its text. The tone's
+   own -fg on its -bg; info is the neutral ink tint. */
 .cc-status-badge {
   display: inline-flex;
   align-items: center;
@@ -5165,6 +5175,18 @@ a.ui-dropdown-item {
       animation: cc-tabs-fade linear both;
       animation-timeline: scroll(self inline);
     }
+  }
+  @media (max-width: 767px) {
+    .cc-page-actions {
+      mask-image: linear-gradient(to left, transparent 0, #000 var(--cc-tabs-fade));
+      animation: cc-tabs-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+  .cc-sidebar-nav {
+    mask-image: linear-gradient(to top, transparent 0, #000 var(--cc-tabs-fade));
+    animation: cc-tabs-fade linear both;
+    animation-timeline: scroll(self block);
   }
 }
 
@@ -6598,6 +6620,9 @@ html:has(.lp-page) { scroll-behavior: smooth; }
   background: var(--cc-hover-bg);
   color: var(--cc-text);
 }
+.cc-shell-root .cc-page-band[data-has-back] .cc-page-back {
+  display: none;
+}
 /* An avatar or artwork beside the title block, centred on it. */
 .cc-page-leading {
   display: flex;
@@ -6800,6 +6825,20 @@ button.cc-page-thumb {
   }
   .cc-page-actions .cc-page-more .cc-icon-btn {
     --cc-icon-btn-size: 44px;
+  }
+  .cc-page-actions > .cc-phone-icon-btn.ui-btn {
+    width: 44px;
+    min-width: 44px;
+    padding-inline: 0;
+    justify-content: center;
+  }
+  .cc-phone-icon-btn .cc-btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .cc-segmented {
     height: 44px;
@@ -8208,6 +8247,9 @@ label.cc-dialog-option[data-disabled]:hover { background: transparent; }
   box-shadow: none;
   transform: none;
 }
+:is(.cc-shell-root, .cc-portal) :where(.ui-card-glass, .ui-card-solid, .ui-card-outlined) {
+  box-shadow: var(--cc-shadow-card);
+}
 :where(.ui-card-clickable):hover {
   border-color: color-mix(in srgb, var(--cc-text) 24%, var(--cc-border));
   box-shadow: var(--ui-shadow-sm);
@@ -8456,7 +8498,7 @@ label.cc-dialog-option[data-disabled]:hover { background: transparent; }
 /* Breadcrumb. The hover colour was two JS event handlers per link
    (onMouseEnter/onMouseLeave writing style.color); :hover is the same effect
    without the handlers. A crumb never wraps: only the current page's name
-   truncates, so "Creator Roster" cannot break over two lines. */
+   truncates, so "Creator roster" cannot break over two lines. */
 .cc-crumb {
   display: inline-flex;
   align-items: center;
@@ -8528,6 +8570,11 @@ label.cc-dialog-option[data-disabled]:hover { background: transparent; }
      above it (/dashboard's range select). fit-content outranks the list's own
      height only where its tabs are taller than it. */
   [role="tablist"] { min-height: fit-content; }
+  :root { --cc-control-h: 44px; }
+  .cc-segmented-btn, .cc-verify-banner-link { position: relative; }
+  .cc-segmented-btn::before { content: ""; position: absolute; inset: calc((100% - 44px) / 2) 0; }
+  .cc-verify-banner-link::before { content: ""; position: absolute; inset: calc((100% - 44px) / 2) -4px; }
+  .cc-auth__door { height: 44px; }
 }
 
 /* ── UI Polish utilities ── */
@@ -10101,6 +10148,12 @@ label.cc-dialog-option[data-disabled]:hover { background: transparent; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+@media (hover: none) {
+  .cc-campaign-title {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
 .cc-campaign-tags {
   display: flex;
   flex-wrap: wrap;
@@ -10301,7 +10354,7 @@ label.cc-dialog-option[data-disabled]:hover { background: transparent; }
 
 /* ---- breadcrumb on a phone ---------------------------------------------------
    The top bar leaves the trail about 170px between the menu button and the
-   icons. "Home > Creator Roster > Zara Okafor" does not fit, and the crumb
+   icons. "Home > Creator roster > Zara Okafor" does not fit, and the crumb
    that got squeezed wrapped onto two lines. On a detail trail (TopBar marks
    it data-trail="detail") the phone shows only "< Parent": the menu button
    already leads Home, and the h1 right under the bar names the record. */
@@ -10650,7 +10703,7 @@ a.cc-platform-chip[data-problem]:hover {
   }
 }
 
-/* ── Creator Roster: selection, active filters, bulk bar ─────────────────── */
+/* ── Creator roster: selection, active filters, bulk bar ─────────────────── */
 .cc-roster-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -10675,6 +10728,7 @@ a.cc-platform-chip[data-problem]:hover {
 }
 .cc-list-card-title {
   margin-bottom: 8px;
+  font-size: var(--cc-t-16);
 }
 .cc-list-card-title[data-starrable] {
   padding-right: 32px;
@@ -11039,7 +11093,7 @@ a.cc-platform-chip[data-problem]:hover {
 }
 .cc-roster-card-foot {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
   margin-top: auto;
@@ -12338,11 +12392,12 @@ a.cc-platform-chip[data-problem]:hover {
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .cc-shell-root .cc-page-band[data-has-back] .cc-page-back {
-    display: none;
-  }
   .cc-page-band {
     padding-bottom: var(--cc-sp-6);
+  }
+  .cc-shell-root .cc-page-band[data-bare] {
+    padding-block: 0;
+    border-bottom: 0;
   }
   /* Header controls stay one row and scroll sideways rather than stacking
      into three rows above the content. */
@@ -12740,7 +12795,7 @@ a.cc-platform-chip[data-problem]:hover {
   outline-offset: 1px;
 }
 
-/* Creator Roster on a phone: one line per creator, like a phone list row --
+/* Creator roster on a phone: one line per creator, like a phone list row --
    picture, name and handle, followers, a chevron. Tags, accounts, price and
    the rest are on the profile the row opens. */
 @media (max-width: 767.98px) {
@@ -13336,7 +13391,7 @@ a.cc-platform-chip[data-problem]:hover {
   border-radius: var(--cc-r-xs);
   background: var(--mb-clip-amber);
   color: var(--mb-ink);
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -13481,7 +13536,7 @@ a.cc-platform-chip[data-problem]:hover {
   color: var(--cc-text);
   font-size: 0.75rem;
   font-weight: 700;
-  box-shadow: 0 14px 28px -14px rgba(11, 11, 11, 0.55), 0 1px 2px rgba(11, 11, 11, 0.08);
+  box-shadow: 0 14px 28px -14px color-mix(in srgb, var(--mb-ink) 55%, transparent), 0 1px 2px color-mix(in srgb, var(--mb-ink) 8%, transparent);
 }
 .mb-feed-stage {
   flex: none;
@@ -13533,7 +13588,7 @@ a.cc-platform-chip[data-problem]:hover {
 .mb-board {
   container: board / inline-size;
   border-color: transparent;
-  box-shadow: 0 28px 56px -28px rgba(11, 11, 11, 0.55);
+  box-shadow: 0 28px 56px -28px color-mix(in srgb, var(--mb-ink) 55%, transparent);
 }
 .mb-board-body {
   display: flex;
@@ -13587,7 +13642,7 @@ a.cc-platform-chip[data-problem]:hover {
   border-radius: 28px;
   background: var(--cc-hover-bg);
   color: var(--cc-text);
-  box-shadow: 0 28px 48px -26px rgba(11, 11, 11, 0.6);
+  box-shadow: 0 28px 48px -26px color-mix(in srgb, var(--mb-ink) 60%, transparent);
 }
 .mb-phone::before {
   content: "";
@@ -13704,7 +13759,7 @@ a.cc-platform-chip[data-problem]:hover {
   border-radius: 14px;
   background: var(--mb-clip-shade);
   color: var(--mb-on-ink);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mb-on-ink) 8%, transparent);
 }
 .mb-clip[data-hue="amber"] { --mb-clip-a: var(--mb-clip-amber); --mb-clip-b: var(--mb-clip-coral); }
 .mb-clip[data-hue="coral"] { --mb-clip-a: var(--mb-clip-coral); --mb-clip-b: var(--mb-clip-pink); }
@@ -13913,7 +13968,7 @@ a.cc-platform-chip[data-problem]:hover {
 }
 .mb-record .mb-app-card {
   border-color: transparent;
-  box-shadow: 0 28px 56px -28px rgba(11, 11, 11, 0.55);
+  box-shadow: 0 28px 56px -28px color-mix(in srgb, var(--mb-ink) 55%, transparent);
 }
 .mb-app-card .cc-section-card-body { display: flex; flex-direction: column; gap: var(--cc-sp-7); }
 .mb-seg { align-self: flex-start; max-width: 100%; overflow-x: auto; }
@@ -14037,7 +14092,7 @@ a.cc-platform-chip[data-problem]:hover {
   font-weight: 800;
   white-space: nowrap;
   transform: translate(-50%, -50%);
-  box-shadow: 0 16px 28px -12px rgba(11, 11, 11, 0.6);
+  box-shadow: 0 16px 28px -12px color-mix(in srgb, var(--mb-ink) 60%, transparent);
 }
 .mb-screen {
   display: flex;
@@ -14070,7 +14125,7 @@ a.cc-platform-chip[data-problem]:hover {
   background: var(--cc-card);
   color: var(--cc-text);
   font-size: 0.8125rem;
-  box-shadow: 0 28px 48px -28px rgba(11, 11, 11, 0.55);
+  box-shadow: 0 28px 48px -28px color-mix(in srgb, var(--mb-ink) 55%, transparent);
 }
 .mb-desk > .mb-swap:last-child { margin-top: auto; }
 .mb-pane-head {
@@ -14184,7 +14239,8 @@ a.cc-platform-chip[data-problem]:hover {
   height: 100%;
   border-radius: inherit;
   background: var(--cc-landing-violet);
-  transition: width 1200ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: left center;
+  transition: transform 1200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .mb-bar[data-tone="b"] .mb-bar-track span { background: var(--cc-landing-pink); }
 @media (prefers-reduced-motion: reduce) {
@@ -14375,13 +14431,18 @@ a.cc-platform-chip[data-problem]:hover {
 }
 .mb-tally strong { color: var(--cc-text); font-variant-numeric: tabular-nums; }
 .mb-meter {
-  display: flex;
+  position: relative;
   height: 6px;
   overflow: hidden;
   border-radius: var(--cc-r-pill);
   background: var(--cc-hover-bg);
 }
-.mb-meter span { height: 100%; transition: width 320ms cubic-bezier(0.16, 1, 0.3, 1); }
+.mb-meter span {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
 .mb-meter-approved { background: var(--cc-landing-green); }
 .mb-meter-declined { background: var(--cc-danger-fg); }
 .mb-person-sub { display: flex; align-items: center; gap: var(--cc-sp-4); }
@@ -14719,34 +14780,14 @@ a.cc-platform-chip[data-problem]:hover {
 .mb-nav-link:hover, .mb-nav-link:focus-visible,
 .mb-footer-col a:hover, .mb-footer-col a:focus-visible { background-size: 100% 1px; }
 .mb-footer-col a:hover { text-decoration: none; }
+@media (max-width: 767px) {
+  .mb-footer-col a, .mb-btn-sm { min-height: 44px; }
+}
 
 .mb-footer-word > span {
   display: inline-block;
   transition: transform 640ms cubic-bezier(0.16, 1, 0.3, 1), opacity 420ms ease;
 }
-
-/* The sign-in showcase's line of platforms, on its ink half. */
-.mb-connects {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cc-sp-4) var(--cc-sp-7);
-  margin: 0;
-  padding-top: var(--cc-sp-8);
-  border-top: 1px solid var(--mb-ink-rule);
-  font-size: 0.875rem;
-  color: var(--mb-on-ink-muted);
-}
-.mb-connect {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--cc-sp-3);
-  font-weight: 600;
-  color: var(--mb-on-ink);
-}
-.mb-glyph { display: inline-flex; }
-
-
 
 /* Audience (components/audience): a globe beside its ranked countries, then
    gender, age and cities in as many columns as fit. Stacks on a phone. */
@@ -14880,6 +14921,22 @@ a.cc-platform-chip[data-problem]:hover {
   border-radius: 18px;
   background: var(--cc-side);
   color: var(--cc-on-clip);
+}
+.cc-shell-root :is(.cc-no-results-icon, .ui-empty-icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: var(--cc-neutral-bg);
+  color: var(--cc-text);
+  opacity: 1;
+}
+.cc-shell-root .ui-empty-icon svg {
+  width: 32px;
+  height: 32px;
+  stroke: currentColor;
 }
 
 .cc-portal {
@@ -15079,8 +15136,9 @@ a.cc-platform-chip[data-problem]:hover {
 .cc-portal-card {
   padding: var(--cc-card-inset);
   border: 1px solid var(--cc-border);
-  border-radius: 18px;
+  border-radius: var(--cc-r-card);
   background: var(--cc-card);
+  box-shadow: var(--cc-shadow-card);
 }
 .cc-portal-card[data-flush] {
   padding: 0;
@@ -15088,9 +15146,11 @@ a.cc-platform-chip[data-problem]:hover {
 .cc-portal-h2 {
   margin: 0;
   color: var(--cc-text);
-  font-size: 1.125rem;
-  font-weight: 900;
-  letter-spacing: -0.02em;
+  font-size: var(--cc-t-18);
+  font-weight: 700;
+}
+.cc-portal-card .cc-portal-h2 {
+  font-size: var(--cc-t-16);
 }
 .cc-portal-tile {
   display: grid;
@@ -15117,8 +15177,9 @@ a.cc-platform-chip[data-problem]:hover {
   gap: 12px;
   padding: 14px;
   border: 1px solid var(--cc-border);
-  border-radius: 18px;
+  border-radius: var(--cc-r-card);
   background: var(--cc-card);
+  box-shadow: var(--cc-shadow-card);
   color: inherit;
   text-decoration: none;
 }
@@ -15127,7 +15188,7 @@ a.cc-platform-chip[data-problem]:hover {
 }
 .cc-portal-empty {
   padding: 28px 20px;
-  border-radius: 18px;
+  border-radius: var(--cc-r-card);
   background: color-mix(in srgb, var(--cc-side) 22%, var(--cc-card));
   color: var(--cc-text);
   text-align: center;
@@ -15159,10 +15220,17 @@ a.cc-platform-chip[data-problem]:hover {
   --cc-tab-indicator: var(--cc-text);
   --cc-field-r: 999px;
   --cc-r-card: 1.25rem;
-  --cc-fs-page-title: clamp(1.875rem, 1.35rem + 1.7vw, 2.625rem);
-  --cc-fw-page-title: 900;
-  --cc-lh-page-title: 1.04;
-  --cc-tk-page-title: -0.04em;
+  --cc-fs-page-title: 1.75rem;
+  --cc-fw-page-title: 700;
+  --cc-btn-sec-bg: var(--cc-card);
+  --cc-btn-sec-fg: var(--cc-text);
+  --cc-btn-sec-border: var(--cc-border);
+  --cc-btn-sec-bg-hover: var(--cc-hover-bg);
+  --cc-btn-sec-fg-hover: var(--cc-text);
+  --cc-btn-sec-border-hover: var(--cc-border);
+  --cc-section-card-title-fs: var(--cc-t-16);
+  --cc-section-card-title-fw: 700;
+  --cc-shadow-card: var(--ui-shadow-sm);
 }
 .cc-shell-root .cc-nav-item.active,
 .cc-shell-root .cc-nav-item.active:hover {
@@ -15173,11 +15241,22 @@ a.cc-platform-chip[data-problem]:hover {
   background: var(--cc-text);
   color: var(--cc-bg);
 }
+:is(.cc-shell-root, .cc-portal) .cc-more-btn--inline {
+  background: var(--cc-btn-sec-bg);
+  color: var(--cc-btn-sec-fg);
+  border-color: var(--cc-btn-sec-border);
+}
+:is(.cc-shell-root, .cc-portal) .cc-more-btn--inline:is(:hover, [aria-expanded="true"]) {
+  background: var(--cc-btn-sec-bg-hover);
+  color: var(--cc-btn-sec-fg-hover);
+  border-color: var(--cc-btn-sec-border-hover);
+}
 :is(.cc-shell-root, .cc-portal) :is(
   .ui-btn,
   .cc-link-btn,
   .cc-filter-btn,
   .cc-pager-btn,
+  .cc-more-btn--inline,
   .cc-icon-btn,
   .cc-feedback-trigger,
   .cc-segmented,
@@ -15198,11 +15277,20 @@ a.cc-platform-chip[data-problem]:hover {
 :is(.cc-shell-root, .cc-portal) .cc-tabs {
   --cc-tab-gap: 8px;
   --cc-tab-r: 999px;
-  --cc-tab-pad: 8px 16px;
+  --cc-tab-pad: 0 16px;
   --cc-tab-border: 1px solid var(--cc-border);
   --cc-tab-fw: 600;
-  --cc-tab-fw-selected: 700;
+  --cc-tab-fw-selected: 600;
   padding-block: 2px;
+}
+:is(.cc-shell-root, .cc-portal) .cc-tabs .cc-tab {
+  height: var(--cc-control-h);
+}
+:is(.cc-shell-root, .cc-portal) .cc-page-band[data-has-tabs] {
+  padding-bottom: var(--cc-sp-5);
+}
+:is(.cc-shell-root, .cc-portal) .cc-page-tabs {
+  margin-bottom: 0;
 }
 :is(.cc-shell-root, .cc-portal) .cc-tabs[data-variant="underline"] {
   border-bottom: 0;
@@ -15337,7 +15425,7 @@ a.cc-platform-chip[data-problem]:hover {
 }
 .mx-search input::placeholder { color: var(--cc-text-muted); }
 .mx-search input:hover { border-color: var(--cc-text-subtle); }
-.mx-search input:focus-visible { outline: none; border-color: var(--cc-text); }
+.mx-search input:focus-visible { outline: 2px solid var(--cc-text); outline-offset: 2px; border-color: var(--cc-text); }
 .mx-search-icon {
   position: absolute;
   top: 50%;

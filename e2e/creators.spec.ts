@@ -7,7 +7,7 @@ test.describe('Creators', () => {
   });
 
   test('renders creators heading', async ({ page }) => {
-    await expectHeading(page, 'Creator Roster');
+    await expectHeading(page, 'Creator roster');
   });
 
   test('lists seed creators under Manual entries', async ({ page }) => {
@@ -32,22 +32,17 @@ test.describe('Creators', () => {
     await expect(page.locator('main').getByText('Signed up', { exact: true })).toHaveCount(0);
   });
 
-  test('All leaves manual entries out: every row it lists signed up', async ({ page }) => {
+  test('All is the whole roster: it counts manual entries too', async ({ page }) => {
     const tabs = page.getByRole('tablist', { name: 'Filter creators by platform' });
-    await expect(tabs.getByRole('tab', { name: /^All/ })).toHaveAttribute('aria-selected', 'true');
-    const main = page.locator('main');
-    const showManual = main.getByTestId('roster-show-manual');
-    const badges = main.getByText('Signed up', { exact: true });
-    await expect(showManual.or(badges.first())).toBeVisible({ timeout: 15000 });
-    if (await showManual.count()) {
-      await showManual.click();
-      await expect(page).toHaveURL(/[?&]source=manual\b/);
-      return;
-    }
-    const rows = main.getByRole('checkbox', { name: /^Select (?!all\b)/i });
-    const rowCount = await rows.count();
-    expect(rowCount).toBeGreaterThan(0);
-    await expect(badges).toHaveCount(rowCount);
+    const all = tabs.getByRole('tab', { name: /^All/ });
+    await expect(all).toHaveAttribute('aria-selected', 'true');
+    const count = async (name: RegExp) => Number(((await tabs.getByRole('tab', { name }).textContent()) ?? '').replace(/\D/g, '') || 0);
+    const manual = await count(/^Manual entries/);
+    expect(manual).toBeGreaterThan(0);
+    expect(await count(/^All/)).toBeGreaterThanOrEqual(manual);
+    await expect(page.locator('main').getByTestId('roster-show-manual')).toHaveCount(0);
+    const rows = page.locator('main').getByRole('checkbox', { name: /^Select (?!all\b)/i });
+    await expect(rows.first()).toBeVisible({ timeout: 15000 });
   });
 
   test('can navigate to creator detail', async ({ page }) => {

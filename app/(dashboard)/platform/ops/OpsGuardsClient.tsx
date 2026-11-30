@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { PageHeader } from "@/components/ds";
 import type { OpsGuardsReport, OpsJob, OpsSwitch } from "@/lib/ops/opsReport";
+import { timeAgo } from "@/lib/format";
 
 type Pending = { kind: "kill-switch"; key: string; off: boolean; label: string } | { kind: "reset-breaker"; key: string; label: string };
 
@@ -11,11 +12,7 @@ const NUM = new Intl.NumberFormat("en-US");
 const USD = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function ago(iso: string | null): string {
-  if (!iso) return "never";
-  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
-  if (mins < 60) return `${mins} min ago`;
-  const hours = Math.round(mins / 60);
-  return hours < 48 ? `${hours} h ago` : `${Math.round(hours / 24)} days ago`;
+  return iso ? timeAgo(iso) : "never";
 }
 
 function every(minutes: number): string {

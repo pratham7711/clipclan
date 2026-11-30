@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { PageHeader } from "@/components/ds";
 import type { TrackerOpsReport, PlanDay } from "@/lib/trackers/opsReport";
+import { timeAgo } from "@/lib/format";
 
 type Position = "legacy" | "A" | "B";
 
@@ -17,11 +18,7 @@ const NUM = new Intl.NumberFormat("en-US");
 const pct = (num: number, den: number) => (den > 0 ? `${Math.round((num / den) * 1000) / 10}%` : "—");
 
 function ago(iso: string | null): string {
-  if (!iso) return "never";
-  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
-  if (mins < 60) return `${mins} min ago`;
-  const hours = Math.round(mins / 60);
-  return hours < 48 ? `${hours} h ago` : `${Math.round(hours / 24)} days ago`;
+  return iso ? timeAgo(iso) : "never";
 }
 
 function Tone({ ok, children }: { ok: boolean | null; children: React.ReactNode }) {

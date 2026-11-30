@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { formatCount } from "@/components/portal/app/ui";
+import { AutoIcon } from "@/components/ds/autoIcon";
 
 /**
  * The pieces a stats screen is built from, shared by the creator's My stats
@@ -64,7 +65,7 @@ export function FigureStrip({ figures: all, missing }: { figures: Figure[]; miss
     <>
     <dl
       className={`grid ${STRIP_COLUMNS[figures.length] ?? "grid-cols-2 md:grid-cols-3"}`}
-      style={{ gap: 1, margin: 0, background: "var(--cc-border)", border: "1px solid var(--cc-border)", borderRadius: 12, overflow: "hidden" }}
+      style={{ gap: 1, margin: 0, background: "var(--cc-border)", border: "1px solid var(--cc-border)", borderRadius: "var(--cc-r-panel)", overflow: "hidden" }}
     >
       {figures.map((f) => (
         <div key={f.label} title={f.hint} style={{ background: "var(--cc-card)", padding: "14px 16px 16px", minWidth: 0 }}>
@@ -96,7 +97,8 @@ export function SectionHeading({ title, aside, id, level = 3 }: { title: ReactNo
   const H = level === 2 ? "h2" : "h3";
   return (
     <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "4px 12px", flexWrap: "wrap", marginBottom: 14 }}>
-      <H id={id} style={{ fontSize: level === 2 ? 17 : 15, fontWeight: 700, color: "var(--cc-text)", margin: 0, lineHeight: 1.3 }}>
+      <H id={id} style={{ display: "flex", alignItems: "center", gap: "var(--cc-sp-4)", fontSize: "var(--cc-t-16)", fontWeight: 700, color: "var(--cc-text)", margin: 0, lineHeight: 1.3 }}>
+        {typeof title === "string" ? <AutoIcon text={title} aria-hidden="true" className="cc-section-card-icon" strokeWidth={2} style={{ marginTop: 0 }} /> : null}
         {title}
       </H>
       {aside && <span style={{ fontSize: 12, color: "var(--cc-text-muted)" }}>{aside}</span>}
@@ -109,7 +111,7 @@ export function Panel({ children, labelledBy, style }: { children: ReactNode; la
   return (
     <section
       aria-labelledby={labelledBy}
-      style={{ background: "var(--cc-card)", border: "1px solid var(--cc-border)", borderRadius: "var(--cc-r-card)", padding: "var(--cc-card-inset)", minWidth: 0, ...style }}
+      style={{ background: "var(--cc-card)", border: "1px solid var(--cc-border)", borderRadius: "var(--cc-r-card)", boxShadow: "var(--cc-shadow-card)", padding: "var(--cc-card-inset)", minWidth: 0, ...style }}
     >
       {children}
     </section>

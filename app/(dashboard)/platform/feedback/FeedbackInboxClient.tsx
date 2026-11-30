@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button, PageHeader, StatusTabs } from "@/components/ds";
-import { formatDateAbs } from "@/lib/format";
+import { formatDateAbs, timeAgo } from "@/lib/format";
 import type { Inbox, InboxFilter, InboxRow } from "@/lib/feedback/inbox";
 import type { FeedbackContext } from "@/lib/feedback/submission";
 
@@ -14,11 +14,7 @@ const SURFACE: Record<string, string> = {
 };
 
 function ago(iso: string): string {
-  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins} min ago`;
-  const hours = Math.round(mins / 60);
-  return hours < 48 ? `${hours} h ago` : `${Math.round(hours / 24)} days ago`;
+  return timeAgo(iso);
 }
 
 function sender(row: InboxRow): string {

@@ -98,7 +98,7 @@ export default function ProposalsSection({ campaignId }: { campaignId: string })
   return (
     <div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-        <span className="cc-panel-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <span className="cc-section-card-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <Users size={16} /> Creator Proposals
           {proposals.length > 0 && (
             <span style={{ fontSize: "var(--cc-t-12)", background: "var(--cc-bg)", borderRadius: 10, padding: "2px 8px", color: "var(--cc-text-muted)" }}>

@@ -721,7 +721,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
         title={campaign.title}
         back={{ href: campaignListHref, label: "Campaigns" }}
         badges={
-          <StatusBadge status={campaign.status} dot>
+          <StatusBadge status={campaign.status}>
             {campaignStatusText(campaign.status)}
           </StatusBadge>
         }

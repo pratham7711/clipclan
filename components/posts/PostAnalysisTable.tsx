@@ -63,15 +63,6 @@ const SORT_LABELS: Record<string, string> = {
   engagement: "Engagement",
 };
 
-const selectStyle: React.CSSProperties = {
-  background: "var(--cc-card)",
-  border: "1px solid var(--cc-border)",
-  borderRadius: 8,
-  padding: "7px 10px",
-  fontSize: "var(--cc-t-13)",
-  color: "var(--cc-text)",
-};
-
 export function PostAnalysisTable({
   posts,
   phases = [],
@@ -125,7 +116,8 @@ export function PostAnalysisTable({
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search creator or campaign…"
           aria-label="Search posts"
-          style={{ ...selectStyle, flex: 1, minWidth: 200 }}
+          className="ui-input ui-input-md"
+          style={{ flex: 1, minWidth: 200, width: "auto" }}
         />
         <Dropdown
           ariaLabel="Platform"

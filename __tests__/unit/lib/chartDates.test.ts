@@ -56,10 +56,11 @@ describe("chartDateAxis", () => {
 });
 
 describe("platformSeriesColor", () => {
-  it("gives TikTok, Instagram and YouTube three different colours, the app palette's own", () => {
+  it("gives TikTok, Instagram and YouTube three different colours, YouTube in its brand red", () => {
     const colors = ["TIKTOK", "INSTAGRAM", "YOUTUBE"].map((p) => platformSeriesColor(p, platformColor(p)).color);
     expect(new Set(colors).size).toBe(3);
-    for (const c of colors) expect(c).toMatch(/^var\(--cc-cat-/);
+    expect(colors.slice(0, 2).every((c) => /^var\(--cc-cat-/.test(c))).toBe(true);
+    expect(colors[2]).toBe("var(--cc-brand-youtube)");
   });
 
   it("draws them solid, since the colour alone tells them apart", () => {

@@ -69,7 +69,7 @@ export const NAV_SECTIONS = [
   {
     label: "Creators & Pitching",
     items: [
-      { href: "/creators", icon: Users, label: "Creator Roster" },
+      { href: "/creators", icon: Users, label: "Creator roster" },
       { href: "/lists", icon: List, label: "Lists" },
       { href: "/creator-finder", icon: UserSearch, label: "Creator Finder" },
     ],

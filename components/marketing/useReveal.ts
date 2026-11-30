@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 
 type Reveal = "armed" | "in";
 
-/** Marks an element "armed" while it is below the fold and "in" once it has been seen, so CSS can play its entrance once. */
 export function useReveal<T extends Element>(threshold = 0.6) {
   const ref = useRef<T>(null);
   const [reveal, setReveal] = useState<Reveal | undefined>(undefined);

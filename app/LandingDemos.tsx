@@ -142,7 +142,8 @@ export function ShortlistDemo() {
   const approved = count("APPROVED");
   const declined = count("REJECTED");
   const waiting = count("PENDING");
-  const pct = (n: number) => `${(n / PEOPLE.length) * 100}%`;
+  const share = (n: number) => n / PEOPLE.length;
+  const pct = (n: number) => `${share(n) * 100}%`;
   const changed = PEOPLE.some((p) => decisions[p.handle] !== p.start);
 
   const decide = (handle: string, d: Decision) =>
@@ -174,8 +175,8 @@ export function ShortlistDemo() {
         )}
       </div>
       <div className="mb-meter" aria-hidden>
-        <span className="mb-meter-approved" style={{ width: pct(approved) }} />
-        <span className="mb-meter-declined" style={{ width: pct(declined) }} />
+        <span className="mb-meter-approved" style={{ transform: `scaleX(${share(approved)})` }} />
+        <span className="mb-meter-declined" style={{ transform: `translateX(${pct(approved)}) scaleX(${share(declined)})` }} />
       </div>
 
       <ul className="mb-rows">

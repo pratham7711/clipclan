@@ -14,11 +14,13 @@ export default function MetricFigure({
   value,
   format = formatFull,
   breakable = false,
+  exact = false,
 }: {
   value: MetricValue;
   format?: (n: number) => string;
   /** May wrap between digit groups -- for a narrow card, not a table column. */
   breakable?: boolean;
+  exact?: boolean;
 }) {
   /* A card wraps the figure rather than cutting it (see BreakableFigure); the
      text is the same string either way. A table keeps it on one line, where a
@@ -26,7 +28,7 @@ export default function MetricFigure({
   if (!isUnknownMetric(value)) {
     const text = format(value);
     /* A large count reads as 2.4M; the exact figure is the tooltip. */
-    const short = compactCount(text);
+    const short = exact ? null : compactCount(text);
     if (short) return <span title={short.exact}>{short.short}</span>;
     return <>{breakable ? breakableFigure(text) : text}</>;
   }

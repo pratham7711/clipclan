@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight, Link2, MessageSquareText, Upload } from "lucide-react";
+import { ChevronRight, Link2, ListChecks, MessageSquareText, Upload } from "lucide-react";
 import type { HomeTodo, InvitedCampaign, JoinedCampaign } from "@/lib/portal/myCampaigns";
 import {
   Card,
@@ -11,6 +11,7 @@ import {
   LoadFailed,
   Screen,
   SectionTitle,
+  IconTitle,
   SkeletonBlock,
   StatusPill,
   formatDay,
@@ -152,7 +153,7 @@ export default function CreatorHomePage() {
       {data && (
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <Card>
-            <SectionTitle>To do</SectionTitle>
+            <SectionTitle><IconTitle icon={ListChecks} tone="orange">To do</IconTitle></SectionTitle>
             {data.todo.length === 0 ? (
               <p style={{ fontSize: 14, color: "var(--cc-text-muted)", margin: 0 }}>
                 You&apos;re all caught up. New dates and feedback show up here.

@@ -87,7 +87,7 @@ const CAMPAIGN_TYPE_OPTIONS = [
 const STATUS_TABS = [
   { key: "ALL",         label: "All",       ...CAMPAIGN_STATUS_STYLE.ALL,         Icon: LayoutList },
   { key: "PENDING",     label: "Pending",   ...CAMPAIGN_STATUS_STYLE.PENDING,     Icon: Sun },
-  { key: "IN_PROGRESS", label: "Active",    ...CAMPAIGN_STATUS_STYLE.IN_PROGRESS, Icon: Zap },
+  { key: "IN_PROGRESS", label: "In progress", ...CAMPAIGN_STATUS_STYLE.IN_PROGRESS, Icon: Zap },
   { key: "COMPLETE",    label: "Complete",  ...CAMPAIGN_STATUS_STYLE.COMPLETE,    Icon: CheckCircle2 },
   { key: "CANCELLED",   label: "Canceled",  ...CAMPAIGN_STATUS_STYLE.CANCELLED,   Icon: XCircle },
 ];

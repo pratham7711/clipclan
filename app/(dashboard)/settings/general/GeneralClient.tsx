@@ -42,7 +42,7 @@ type Kind =
 /** The reference's four group headings, in its order. */
 const CAMPAIGN_BUCKETS: { value: string; label: string }[] = [
   { value: "PENDING", label: "Pending" },
-  { value: "IN_PROGRESS", label: "Active" },
+  { value: "IN_PROGRESS", label: "In progress" },
   { value: "COMPLETE", label: "Complete" },
   { value: "CANCELLED", label: "Canceled" },
 ];

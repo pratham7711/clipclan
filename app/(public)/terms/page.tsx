@@ -17,22 +17,22 @@ export default function TermsPage() {
         <p>
           {LEGAL.name} is an influencer campaign management platform. It lets agencies, record
           labels, and brands brief creators, track the posts those creators publish, and record
-          payouts. We provide it on a subscription or pilot basis as agreed with your organisation.
+          payouts. We provide it on a subscription or pilot basis as agreed with your organization.
         </p>
       </LegalSection>
 
       <LegalSection heading="Accounts">
         <p>
           You are responsible for the accuracy of the information you enter, for keeping your
-          credentials secure, and for the activity of users you invite into your organisation. You
-          must be at least 18 years old and authorised to act for the organisation you register.
+          credentials secure, and for the activity of users you invite into your organization. You
+          must be at least 18 years old and authorized to act for the organization you register.
         </p>
       </LegalSection>
 
       <LegalSection heading="Acceptable use">
         <p>
           You may not use {LEGAL.name}{" "}to break the law, to infringe anyone&rsquo;s rights, to
-          upload malware, to attempt to access another organisation&rsquo;s data, or to scrape or
+          upload malware, to attempt to access another organization&rsquo;s data, or to scrape or
           resell data obtained through the connected platform APIs. You may not use it in a way that
           breaches the terms of any platform you connect, including TikTok, Instagram, Facebook and YouTube.
         </p>
@@ -70,7 +70,7 @@ export default function TermsPage() {
       <LegalSection heading="Your content">
         <p>
           You keep ownership of the campaign data, briefs, and creator records you enter. You grant
-          us only the licence needed to host and process that data in order to provide the service.
+          us only the license needed to host and process that data in order to provide the service.
         </p>
       </LegalSection>
 
@@ -84,7 +84,7 @@ export default function TermsPage() {
 
       <LegalSection heading="Payment">
         <p>
-          Fees, billing period, and payment terms are those agreed with your organisation. Payouts
+          Fees, billing period, and payment terms are those agreed with your organization. Payouts
           you record inside {LEGAL.name}{" "}are a bookkeeping record only &mdash; we do not move money
           and are not a payment processor.
         </p>

@@ -359,7 +359,7 @@ export default function DiscoveryPage() {
           onRetry={() => { void fetchCreators(); }}
         />
       ) : featureDisabled ? (
-        <div style={{ background: "var(--cc-card)", border: "1px solid var(--cc-border)", borderRadius: 12, padding: 24 }}>
+        <div style={{ background: "var(--cc-card)", border: "1px solid var(--cc-border)", borderRadius: "var(--cc-r-card)", boxShadow: "var(--cc-shadow-card)", padding: 24 }}>
           <EmptyState
             icon={<Lock size={32} color="var(--cc-text-subtle)" />}
             title="Creator Discovery is disabled"

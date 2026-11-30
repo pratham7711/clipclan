@@ -709,7 +709,7 @@ export default function PostDetailPage() {
         }
         badges={
           <>
-            <StatusBadge status={post.status} dot />
+            <StatusBadge status={post.status} />
             {/* Beside the status: every metric card below stays put -- they
                 are the post's last real numbers. */}
             <PostStatusChip status={status} showLive />

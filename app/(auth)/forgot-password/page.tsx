@@ -8,7 +8,8 @@ import { BRAND } from "@/lib/brand";
 import { Input } from "@pratham7711/ui";
 import { Button } from "@/components/ds";
 import { Field } from "@/components/ds/Field";
-import { AuthFrame } from "@/components/auth/AuthShell";
+import { AuthForm, AuthFrame } from "@/components/auth/AuthShell";
+import { AGENCY_SIGN_IN } from "@/components/auth/pitches";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -45,7 +46,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <AuthFrame>
+    <AuthFrame pitch={AGENCY_SIGN_IN}>
           {sent ? (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
@@ -88,21 +89,20 @@ export default function ForgotPasswordPage() {
             </motion.div>
           ) : (
             <>
-              <h1 className="cc-auth__title">Reset your password</h1>
-              <p className="cc-auth__sub">
-                Enter your email and we&apos;ll send you a reset link
-              </p>
+              <header className="cc-auth__head">
+                <h1 className="cc-auth__title">Reset your password</h1>
+                <p className="cc-auth__sub">
+                  Enter your email and we&apos;ll send you a reset link
+                </p>
+              </header>
 
-              <form
-                onSubmit={requestReset}
-                style={{ display: "flex", flexDirection: "column", gap: 16 }}
-              >
+              <AuthForm onSubmit={requestReset}>
                 <Field label="Email" required>
                   <Input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@company.com"
+                    placeholder="you@example.com"
                     autoComplete="username"
                     spellCheck={false}
                   />
@@ -114,10 +114,10 @@ export default function ForgotPasswordPage() {
                   </p>
                 )}
 
-                <Button type="submit" variant="primary" fullWidth disabled={busy} style={{ marginTop: 4 }}>
+                <Button type="submit" variant="primary" fullWidth disabled={busy}>
                   {busy ? "Sending…" : "Send reset link"}
                 </Button>
-              </form>
+              </AuthForm>
 
               <div style={{ marginTop: 24, textAlign: "center" }}>
                 <Link

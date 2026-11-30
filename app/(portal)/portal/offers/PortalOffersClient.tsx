@@ -178,7 +178,7 @@ export default function PortalOffersClient() {
                     </div>
                     <span style={{ fontSize: 13, color: "var(--cc-text-muted)" }}>from {offer.orgName}</span>
                   </div>
-                  <StatusBadge status={offer.status} tone={STATUS_TONE[offer.status] ?? "neutral"} dot />
+                  <StatusBadge status={offer.status} tone={STATUS_TONE[offer.status] ?? "neutral"} />
                 </div>
 
                 <div style={{ display: "flex", gap: 24, marginBottom: 16, flexWrap: "wrap" }}>

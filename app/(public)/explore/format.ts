@@ -1,5 +1,5 @@
 import type { PlatformRate } from "@/lib/marketplace/public";
-import { formatFull } from "@/lib/format";
+import { formatDateAbs, formatFull } from "@/lib/format";
 
 export const PLATFORM_META: Record<string, { label: string; bg: string; color: string }> = {
   TIKTOK: { label: "TikTok", bg: "var(--cc-accent-bg)", color: "var(--cc-accent-fg)" },
@@ -32,11 +32,7 @@ export function formatDeadline(iso: string | null): string | null {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(d);
+  return formatDateAbs(d);
 }
 
 /** "₹1.50 / 1k views" style label for a single platform rate. */

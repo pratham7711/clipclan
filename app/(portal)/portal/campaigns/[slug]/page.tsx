@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, use
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import Link from "next/link";
-import { AtSign, Ban, CalendarClock, Check, ChevronLeft, CircleHelp, Clock, Copy, Download, ExternalLink, Eye, FileText, Film, Hash, Layers, Music, PenLine, PlayCircle, Send, Sparkles, ThumbsUp, UserCheck, UserPlus, Users, X } from "lucide-react";
+import { AtSign, Ban, CalendarClock, Calculator, Check, ChevronLeft, CircleHelp, Clock, Copy, Download, ExternalLink, Eye, FileText, Film, Hash, Layers, Music, PenLine, PlayCircle, Send, Sparkles, ThumbsUp, UserCheck, UserPlus, Users, X } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PlatformGlyph } from "@/components/ui/PlatformGlyph";
 import { clipFor } from "@/lib/ui/clipHue";
@@ -23,6 +23,8 @@ import {
   EmptyState,
   Screen,
   SectionTitle,
+  IconTitle,
+  type ToneName,
   SkeletonBlock,
   StatusPill,
   formatExact,
@@ -146,20 +148,6 @@ function DatesCard({ dates, now }: { dates: CampaignDate[]; now: number }) {
         </ol>
       )}
     </Card>
-  );
-}
-
-type ToneName = "violet" | "blue" | "pink" | "green" | "orange";
-
-/* A section title with a small tinted icon tile, so each card reads at a glance. */
-function IconTitle({ icon: Icon, tone, children }: { icon: typeof Check; tone: ToneName; children: React.ReactNode }) {
-  return (
-    <span className="portal-ttl">
-      <span className="portal-ttl-icon" data-hue={tone} aria-hidden="true">
-        <Icon size={15} />
-      </span>
-      {children}
-    </span>
   );
 }
 
@@ -352,7 +340,7 @@ function BriefCard({ detail }: { detail: CampaignDetail }) {
         ))}
         {SHOW_MONEY && rates.length > 0 && (
           <div>
-            <SectionTitle>Rates per 1,000 views</SectionTitle>
+            <SectionTitle><IconTitle icon={Calculator} tone="green">Rates per 1,000 views</IconTitle></SectionTitle>
             <p style={{ fontSize: 14, color: "var(--cc-text)", margin: 0 }}>
               {rates.map(([p, minor]) => `${platformLabel(p)} ${money(minor, detail.currency)}`).join(" · ")}
             </p>
@@ -1091,7 +1079,7 @@ function CampaignScreen() {
      Phone: one column, the action first, and a bar at the bottom that brings
      it back once it has scrolled away. */
   return (
-    <Screen title={detail.title} maxWidth={1080} hero={<CampaignCover detail={detail} status={status} now={loadedAt} />}>
+    <Screen title={detail.title} hero={<CampaignCover detail={detail} status={status} now={loadedAt} />}>
       {banner && bannerShown && (
         <Banner tone={banner.tone} onDismiss={() => setBannerShown(false)}>
           {banner.text}

@@ -110,7 +110,7 @@ describe("campaign activity feed phrasing", () => {
     expect(byId.e3.glyph).toBe("🗑️");
     expect(byId.e3.text).toBe("A post has been deleted by Alex Turner");
     expect(byId.e4.glyph).toBe("💡");
-    expect(byId.e4.text).toBe("Campaign status has been changed to In-Progress by Alex Turner");
+    expect(byId.e4.text).toBe("Campaign status has been changed to In progress by Alex Turner");
   });
 
   it("falls back to the email local part when the user row is gone", async () => {

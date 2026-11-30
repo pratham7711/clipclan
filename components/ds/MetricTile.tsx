@@ -5,7 +5,7 @@ import { ArrowDownRight, ArrowUpRight, Minus, type LucideIcon } from "lucide-rea
 import { MetricHint } from "./MetricHint";
 import { METRIC_DEFINITIONS, type MetricKey } from "@/lib/metric-definitions";
 import { breakableFigure } from "./BreakableFigure";
-import { useCompactCount } from "@/components/ds/ExactFigures";
+import { AutoIcon } from "./autoIcon";
 
 type Trend = "up" | "down" | "flat";
 
@@ -61,16 +61,13 @@ export function MetricTile({
   footer,
   variant = "card",
   fitTo,
-  icon: Icon,
+  icon,
 }: MetricTileProps) {
   const definition = metric ? METRIC_DEFINITIONS[metric] : undefined;
   const displayLabel = label ?? definition?.label ?? "";
 
   const valueText = typeof value === "string" || typeof value === "number" ? String(value) : null;
-  /* A large count reads as 15.3M; the exact figure stays in the tooltip. */
-  const compactCount = useCompactCount();
-  const short = typeof value === "string" ? compactCount(value) : null;
-  const compact = !short && Math.max(valueText?.length ?? 0, fitTo ?? 0) >= COMPACT_AT;
+  const compact = Math.max(valueText?.length ?? 0, fitTo ?? 0) >= COMPACT_AT;
 
   const deltaIsGood = delta ? (delta.isGood ?? delta.trend === "up") : false;
   const DeltaIcon = delta ? TREND_ICON[delta.trend] : null;
@@ -81,7 +78,7 @@ export function MetricTile({
       {/* The hint is a 44px touch target on phones and must not shrink, so the
           label is what gives way -- by wrapping at a space, never mid-word. */}
       <div className="cc-metric-tile-head">
-        {Icon ? <Icon aria-hidden="true" className="cc-metric-tile-icon" /> : null}
+        <AutoIcon icon={icon} text={displayLabel} metric={metric} aria-hidden="true" className="cc-metric-tile-icon" />
         <span className="cc-metric-label">{displayLabel}</span>
         <MetricHint metric={metric} label={displayLabel} what={what} how={how} />
       </div>
@@ -90,7 +87,7 @@ export function MetricTile({
           (breakableFigure), so every digit stays on screen. title keeps the
           plain figure for a value passed as a node. */}
       <span title={valueText ?? undefined} className="cc-metric-value" data-compact={compact || undefined}>
-        {short ? short.short : valueText !== null && typeof value === "string" ? breakableFigure(value) : value}
+        {valueText !== null && typeof value === "string" ? breakableFigure(value) : value}
       </span>
 
       {delta && DeltaIcon ? (

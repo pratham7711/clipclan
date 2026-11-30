@@ -122,7 +122,7 @@ export default function PortalProposalsPage() {
               <span style={{ fontSize: 13, color: "var(--cc-text-muted)" }}>{p.campaign.org.name}</span>
               <span style={{ fontSize: 13, color: "var(--cc-text-muted)" }}>{p.campaign.budget ? formatCurrency(p.campaign.budget, p.campaign.currency) : "—"}</span>
               <span style={{ fontSize: 13, fontWeight: 700, color: "var(--cc-text)" }}>{formatCurrency(p.proposedRate, p.currency)}</span>
-              <StatusBadge status={p.status} tone={STATUS_TONE[p.status] ?? "neutral"} dot />
+              <StatusBadge status={p.status} tone={STATUS_TONE[p.status] ?? "neutral"} />
               <span style={{ fontSize: 12, color: "var(--cc-text-muted)" }}>{formatDateAbs(p.createdAt)}</span>
             </div>
           ))}

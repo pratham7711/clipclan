@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import ActivationsClient from "./ActivationsClient";
+import { statusDefLabel } from "@/components/campaigns/campaignStatus";
 
 export default async function ActivationsPage() {
   const session = await auth();
@@ -37,7 +38,7 @@ export default async function ActivationsPage() {
         id: a.id,
         status: a.status,
         statusDefId: a.statusDefId,
-        statusDefName: statusDefs.find((d) => d.id === a.statusDefId)?.name ?? null,
+        statusDefName: (() => { const n = statusDefs.find((d) => d.id === a.statusDefId)?.name; return n ? statusDefLabel(n) : null; })(),
         createdAt: a.createdAt.toISOString(),
         // The reference labels this column "Last Status Change". updatedAt is
         // bumped by any edit, notes and posted URL included, so the column is
@@ -49,7 +50,7 @@ export default async function ActivationsPage() {
         campaign: a.campaign,
       }))}
       stats={{ total, active: activeCount }}
-      statusDefs={statusDefs}
+      statusDefs={statusDefs.map((d) => ({ ...d, name: statusDefLabel(d.name) }))}
     />
   );
 }

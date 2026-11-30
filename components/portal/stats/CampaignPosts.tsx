@@ -98,7 +98,7 @@ export default function CampaignPosts({ posts }: { posts: CampaignPost[] }) {
   return (
     <Panel labelledBy={id}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "4px 16px", flexWrap: "wrap", marginBottom: 14 }}>
-        <h2 id={id} style={{ fontSize: 17, fontWeight: 700, color: "var(--cc-text)", margin: 0 }}>
+        <h2 id={id} style={{ fontSize: "var(--cc-t-16)", fontWeight: 700, color: "var(--cc-text)", margin: 0 }}>
           Your campaign posts
         </h2>
         <span style={{ ...NUM, fontSize: 13, color: "var(--cc-text-muted)" }}>

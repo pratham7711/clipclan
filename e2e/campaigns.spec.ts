@@ -29,7 +29,7 @@ test.describe('Campaigns', () => {
 
   test('shows status filter tabs', async ({ page }) => {
     await expect(page.getByText('All').first()).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText('Active').first()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('In progress').first()).toBeVisible({ timeout: 10000 });
     await expect(page.getByText('Complete').first()).toBeVisible({ timeout: 10000 });
   });
 

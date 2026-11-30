@@ -21,7 +21,7 @@ export default function CampaignsLoading() {
         title: "Campaigns",
         subtitle: false,
         actions: [105, 154],
-        tabs: ["All", "Pending", "Active", "Complete", "Canceled"].map((label) => ({ label, icon: true, count: true })),
+        tabs: ["All", "Pending", "In progress", "Complete", "Canceled"].map((label) => ({ label, icon: true, count: true })),
       }}
     />
   );

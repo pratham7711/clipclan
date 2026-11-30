@@ -4,7 +4,7 @@ import { ChevronLeft } from "lucide-react";
 
 export type PageHeaderBack = {
   href: string;
-  /** The parent's name, as the rail and the breadcrumb call it: "Campaigns", "Creator Roster". */
+  /** The parent's name, as the rail and the breadcrumb call it: "Campaigns", "Creator roster". */
   label: string;
 };
 
@@ -84,6 +84,7 @@ export function PageHeader({
         data-parity="page.header-strip"
         data-has-tabs={tabs ? "" : undefined}
         data-has-back={back ? "" : undefined}
+        data-bare={actions || tabs || leading || back ? undefined : ""}
       >
         <div className="cc-page-lead">
           {back ? (

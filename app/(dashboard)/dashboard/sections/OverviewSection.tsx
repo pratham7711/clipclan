@@ -202,7 +202,7 @@ export function OverviewSection({
                a rendering failure rather than as a first reading. Both cases
                get the reading stated plainly and a sentence saying when the
                line starts. */
-            <div className="flex h-[400px] flex-col items-center justify-center gap-3 text-center">
+            <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
               {series.length === 1 ? (
                 <>
                   <p className="text-xs font-medium text-[var(--cc-text-muted)]">

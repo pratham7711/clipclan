@@ -70,8 +70,8 @@ export default async function DataDeletionPage({
           <li>unlink you from every agency roster you were linked to.</li>
         </ul>
         <p>
-          Posts you submitted to a campaign stay with the organisation that ran it, as part of its
-          campaign records; ask that organisation, or us, to remove them.
+          Posts you submitted to a campaign stay with the organization that ran it, as part of its
+          campaign records; ask that organization, or us, to remove them.
         </p>
       </LegalSection>
 
@@ -105,11 +105,11 @@ export default async function DataDeletionPage({
 
       <LegalSection heading="Creators who never signed up">
         <p>
-          If an organisation added you to its roster or tracker, we may hold the numbers your public
+          If an organization added you to its roster or tracker, we may hold the numbers your public
           profile shows to anyone (see the{" "}
           <a href="/privacy#public-lookups">Privacy Policy</a>). Email{" "}
           <a href={`mailto:${LEGAL.privacyEmail}`}>{LEGAL.privacyEmail}</a> with the profile link and
-          we will delete them. You do not need to go through the organisation.
+          we will delete them. You do not need to go through the organization.
         </p>
       </LegalSection>
 

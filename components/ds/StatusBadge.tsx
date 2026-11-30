@@ -41,6 +41,18 @@ const TONE: Record<string, StatusTone> = {
   SCHEDULED: "info",
 };
 
+const TONE_INK: Record<StatusTone, string> = {
+  success: "var(--ui-success)",
+  warning: "var(--cc-warning-fg)",
+  danger: "var(--cc-danger-fg)",
+  info: "var(--cc-text)",
+  neutral: "var(--cc-neutral-fg)",
+};
+
+export function statusToneInk(status: string | null | undefined): string {
+  return TONE_INK[statusTone(status)];
+}
+
 export function statusTone(status: string | null | undefined): StatusTone {
   return TONE[(status ?? "").toUpperCase()] ?? "neutral";
 }
@@ -48,9 +60,7 @@ export function statusTone(status: string | null | undefined): StatusTone {
 /**
  * The one status badge.
  *
- * In a table it is small and has no dot: the column already says it is a
- * status, and a dot per row is noise. On a detail page's header pass `dot`.
- * It hugs its text rather than stretching to the column, so a long column does
+ * One shape everywhere: a dot, the label, and the tone. It hugs its text rather than stretching to the column, so a long column does
  * not draw a long lozenge.
  *
  * Give it a stored `status` and it picks the tone and the wording itself
@@ -60,14 +70,12 @@ export function statusTone(status: string | null | undefined): StatusTone {
 export function StatusBadge({
   status,
   tone,
-  dot = false,
   title,
   className,
   children,
 }: {
   status?: string | null;
   tone?: StatusTone;
-  dot?: boolean;
   /** Extra detail for the tooltip, e.g. "Live · read 15h ago". */
   title?: string;
   className?: string;
@@ -76,7 +84,7 @@ export function StatusBadge({
   const t = tone ?? statusTone(status);
   return (
     <span className={`cc-status-badge${className ? ` ${className}` : ""}`} data-tone={t} title={title}>
-      {dot ? <span className="cc-status-badge-dot" aria-hidden="true" /> : null}
+      <span className="cc-status-badge-dot" aria-hidden="true" />
       {children ?? enumLabel(status)}
     </span>
   );

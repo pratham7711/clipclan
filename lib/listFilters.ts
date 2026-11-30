@@ -392,12 +392,12 @@ export function creatorSourceWhere(source: CreatorSource): Prisma.CreatorWhereIn
 }
 
 /**
- * The roster's tabs. Manual entries lists the creators someone added by hand,
- * and every other tab only the ones who signed up, so a manual entry is never
- * listed outside its own tab. Pickers and /api/creators keep every creator.
+ * The roster's tabs. All is the whole roster, Manual entries lists the creators
+ * someone added by hand, and each platform tab only the ones who signed up.
+ * Pickers and /api/creators keep every creator.
  */
 export function rosterFilters(f: CreatorFilters): CreatorFilters {
-  return f.source ? f : { ...f, source: "signed_up" };
+  return f.source || !f.platform.length ? f : { ...f, source: "signed_up" };
 }
 
 export function countCreatorFilters(f: CreatorFilters): number {

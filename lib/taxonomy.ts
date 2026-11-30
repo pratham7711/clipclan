@@ -116,7 +116,7 @@ export function isTaxonomyKind(value: string): value is TaxonomyKind {
 export const REFERENCE_DEFAULTS = {
   campaignStatuses: [
     { name: "Pending", bucket: "PENDING", sortOrder: 0 },
-    { name: "In-Progress", bucket: "IN_PROGRESS", sortOrder: 1 },
+    { name: "In progress", bucket: "IN_PROGRESS", sortOrder: 1 },
     { name: "Need To Invoice", bucket: "IN_PROGRESS", sortOrder: 2 },
     { name: "Invoiced", bucket: "IN_PROGRESS", sortOrder: 3 },
     { name: "Paid", bucket: "IN_PROGRESS", sortOrder: 4 },
@@ -127,7 +127,7 @@ export const REFERENCE_DEFAULTS = {
   activationStatuses: [
     { name: "Pending", bucket: "AWAITING_DRAFT", sortOrder: 0 },
     { name: "Invited", bucket: "AWAITING_DRAFT", sortOrder: 1 },
-    { name: "In-Progress", bucket: "POSTING", sortOrder: 2 },
+    { name: "In progress", bucket: "POSTING", sortOrder: 2 },
     { name: "Complete — Awaiting Payout", bucket: "POSTED", sortOrder: 3 },
     { name: "Complete — Paid", bucket: "COMPLETE", sortOrder: 4 },
     { name: "Canceled", bucket: "DECLINED", sortOrder: 5 },

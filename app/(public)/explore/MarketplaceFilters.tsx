@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Search } from "lucide-react";
 import { Dropdown } from "@/components/ds";
 import { PlatformGlyph } from "@/components/ui/PlatformGlyph";
@@ -37,12 +37,14 @@ const SORTS = [
 export default function MarketplaceFilters() {
   const router = useRouter();
   const params = useSearchParams();
-  const [q, setQ] = useState(params.get("q") ?? "");
+  const urlQ = params.get("q") ?? "";
+  const [q, setQ] = useState(urlQ);
+  const [shownQ, setShownQ] = useState(urlQ);
+  if (urlQ !== shownQ) {
+    setShownQ(urlQ);
+    setQ(urlQ);
+  }
   const platform = params.get("platform") ?? "";
-
-  useEffect(() => {
-    setQ(params.get("q") ?? "");
-  }, [params]);
 
   const push = useCallback(
     (next: Record<string, string>) => {

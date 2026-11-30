@@ -27,10 +27,10 @@ describe("breakableFigure", () => {
 });
 
 describe("MetricTile counts", () => {
-  it("shows a large count compact, with the exact figure as its tooltip", () => {
+  it("shows a large count in full", () => {
     const { container } = render(<MetricTile label="Total views" value="15,302,857" />);
     const fig = container.querySelector(".cc-metric-value");
-    expect(fig?.textContent).toBe("15.3M");
+    expect(fig?.textContent).toBe("15,302,857");
     expect(fig?.getAttribute("title")).toBe("15,302,857");
   });
   it("leaves a count under 10,000 as it is", () => {

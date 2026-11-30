@@ -298,7 +298,7 @@ export default function MyStatsPage() {
   const otherTrends = stats && insights ? stats.trends.filter((t) => !insights.some((b) => trendForAccount([t], b.platform, b.handle))) : [];
 
   return (
-    <Screen title="My stats" maxWidth={1200}>
+    <Screen title="My stats">
       {failed && <LoadFailed what="your stats" onRetry={load} />}
       {loading && (
         <div aria-hidden="true" style={{ display: "flex", flexDirection: "column", gap: 16 }}>

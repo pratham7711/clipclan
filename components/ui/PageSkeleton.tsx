@@ -329,12 +329,12 @@ export function GenericPageSkeleton() {
   );
 }
 
-/** The Creator Roster: platform tabs, the toolbar, then the card grid. */
+/** The Creator roster: platform tabs, the toolbar, then the card grid. */
 export function CreatorsListSkeleton() {
   return (
     <div className="rsp-page">
       <PageHeaderSkeleton
-        title="Creator Roster"
+        title="Creator roster"
         subtitle={false}
         actions={[100, 139]}
         tabs={["All", "Instagram", "YouTube", "TikTok", "Manual entries"].map((label) => ({ label, count: true }))}

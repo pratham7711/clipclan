@@ -35,7 +35,7 @@ test.describe('Forgot password', () => {
     await settle(page, 'Reset your password');
     await expectNoHorizontalScroll(page, '/forgot-password at 390');
 
-    await page.getByPlaceholder('you@company.com').fill(`e2e-nobody-${Date.now()}@example.com`);
+    await page.getByRole('textbox', { name: 'Email' }).fill(`e2e-nobody-${Date.now()}@example.com`);
     const [res] = await Promise.all([
       page.waitForResponse((r) => r.url().includes('/api/auth/forgot-password') && r.request().method() === 'POST'),
       page.getByRole('button', { name: /send reset link/i }).click(),

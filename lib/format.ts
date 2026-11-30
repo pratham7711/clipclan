@@ -195,7 +195,7 @@ export function platformLabel(platform: string | null | undefined): string {
  * is bucketed by UTC day, so a local-time label would disagree with its own
  * chart.
  */
-const UTC_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
+export const UTC_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
 const UTC_DATE = {
   format: (d: Date) => `${d.getUTCDate()} ${UTC_MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`,
 };

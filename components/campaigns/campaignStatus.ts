@@ -21,6 +21,12 @@ export const CAMPAIGN_STATUS_OPTIONS = ["PENDING", "IN_PROGRESS", "COMPLETE", "C
   label: CAMPAIGN_STATUS_TEXT[value],
 }));
 
+const SEEDED_STATUS_NAMES: Record<string, string> = { "In-Progress": "In progress" };
+
+export function statusDefLabel(name: string): string {
+  return SEEDED_STATUS_NAMES[name] ?? name;
+}
+
 export function campaignStatusText(status: string | null | undefined): string {
   if (!status) return "";
   return CAMPAIGN_STATUS_TEXT[status] ?? status.charAt(0) + status.slice(1).toLowerCase().replace(/_/g, " ");

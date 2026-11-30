@@ -22,12 +22,8 @@ export async function ogFonts() {
   ];
 }
 
-/* Satori has no stylesheet, so the brand is drawn here from the same paths the
-   site's logo uses, with the two colours written out. A deployment that names
-   itself through the env gets its initials in a white square instead. */
 const OURS = BRAND.name === "ClipClan";
 
-/** The tile as it sits on ink. */
 export function OgMark({ size = 64 }: { size?: number }) {
   if (OURS) {
     return (
@@ -44,7 +40,7 @@ export function OgMark({ size = 64 }: { size?: number }) {
         width: size,
         height: size,
         borderRadius: Math.round(size * 0.22),
-        background: "#FFFFFF",
+        background: OG_TILE,
         color: OG_INK,
         display: "flex",
         alignItems: "center",
@@ -70,7 +66,7 @@ export function OgBrandRow({ size = 64, label }: { size?: number; label?: string
           width={Math.round((wordHeight * WORD_BOX.width) / WORD_BOX.height)}
           viewBox={`${WORD_BOX.x} ${WORD_BOX.y} ${WORD_BOX.width} ${WORD_BOX.height}`}
         >
-          <path d={WORD} fill="#FFFFFF" />
+          <path d={WORD} fill={OG_TILE} />
         </svg>
       ) : BRAND.name)}
     </div>

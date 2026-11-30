@@ -201,7 +201,7 @@ export default function ListDetailPage({ params }: { params: Promise<{ id: strin
           list.approval ? (
             /* "Awaiting client" is waiting on someone, which is the warning
                hue; the stored SHARED is not one of the shared status words. */
-            <StatusBadge status={list.approval.status} tone={list.approval.status === "SHARED" ? "warning" : undefined} dot>
+            <StatusBadge status={list.approval.status} tone={list.approval.status === "SHARED" ? "warning" : undefined}>
               {LIST_STATUS_LABELS[list.approval.status]}
             </StatusBadge>
           ) : undefined

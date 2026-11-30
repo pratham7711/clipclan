@@ -3,6 +3,7 @@ import { SETTINGS_NOTIFICATION_EVENTS } from "@/lib/notificationCatalog";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { BRAND } from "@/lib/brand";
 import { hasPermission } from "@/lib/rbac";
 import { createAuditActor, logAudit } from "@/lib/audit";
 import type { Prisma } from "@/lib/generated/prisma";
@@ -163,7 +164,7 @@ export async function POST() {
 
   const result = await postToSlack(
     slack.webhookUrl,
-    "👋 Test from campaign.madeboring.com — this channel will receive your team's campaign notifications."
+    `👋 Test from ${BRAND.name} — this channel will receive your team's campaign notifications.`
   );
   if (!result.ok) {
     return NextResponse.json({ error: `Test failed: ${result.detail}` }, { status: 502 });

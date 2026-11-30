@@ -107,8 +107,8 @@ export function JoinLinkButton() {
 
   return (
     <>
-      <Button variant="secondary" size="sm" iconLeft={<Link2 size={15} />} onClick={() => setOpen(true)} data-testid="join-link-open">
-        Join link
+      <Button variant="secondary" size="sm" className="cc-phone-icon-btn" iconLeft={<Link2 size={15} />} onClick={() => setOpen(true)} data-testid="join-link-open">
+        <span className="cc-btn-label">Join link</span>
       </Button>
       <Modal
         open={open}

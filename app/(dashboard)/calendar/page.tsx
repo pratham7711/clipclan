@@ -7,23 +7,14 @@ import {
   startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval,
   format, isSameMonth, isSameDay, isToday, addMonths, subMonths,
 } from "date-fns";
-import { campaignStatusDot } from "@/lib/statusColors";
+import { statusToneInk } from "@/components/ds/StatusBadge";
 import { enumLabel } from "@/lib/ui/enumLabel";
+import { campaignStatusText } from "@/components/campaigns/campaignStatus";
 import CreatorAvatar from "@/components/creators/CreatorAvatar";
 import CreatorName from "@/components/creators/CreatorName";
 
-/* CreatorCore's calendar starts its week on SATURDAY. MEASURED at
-   desktop-1600, their weekday row reads, left to right:
-
-     SAT 370.8 · SUN 550.4 · MON 730.1 · TUE 913.8 · WED 1092.8 · THU 1275.4 · FRI 1458
-
-   all at 10px/400 in 181.1px columns. date-fns defaults to Sunday, so every
-   one of our columns sat one place left of theirs and all seven weekday labels
-   read as moved. The constant is here rather than inline because
-   startOfWeek/endOfWeek and this array have to agree -- disagree and the grid
-   silently labels Saturday's column "Sun". */
-const WEEK_STARTS_ON = 6;
-const DAYS = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
+const WEEK_STARTS_ON = 1;
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /* The chips below used to build their background by appending hex alpha to
    whatever this map held -- `${color}20`. That works for a hex literal and
@@ -158,8 +149,8 @@ export default function CalendarPage() {
       <div className="cc-cal-legend" style={{ gap: 16, fontSize: "var(--cc-t-12)", color: "var(--cc-text-muted)", flexWrap: "wrap" }}>
         {STATUS_ORDER.map((status) => (
           <div key={status} style={{ display: "flex", alignItems: "center", gap: 4 }}>
-            <div style={{ width: 8, height: 8, borderRadius: "50%", background: campaignStatusDot(status) }} />
-            {enumLabel(status)}
+            <div style={{ width: 8, height: 8, borderRadius: "50%", background: statusToneInk(status) }} />
+            {campaignStatusText(status)}
           </div>
         ))}
         <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
@@ -237,8 +228,8 @@ export default function CalendarPage() {
                              two layers the contrast sweep composites as if the
                              lower one were opaque, scoring the title at 1.13:1
                              on a ground that is really near-white. */
-                          background: `color-mix(in srgb, ${campaignStatusDot(c.status)} 14%, var(--cc-card))`,
-                          borderLeft: `3px solid ${campaignStatusDot(c.status)}`,
+                          background: `color-mix(in srgb, ${statusToneInk(c.status)} 14%, var(--cc-card))`,
+                          borderLeft: `3px solid ${statusToneInk(c.status)}`,
                           color: "var(--cc-text)",
                           overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                         }}>
@@ -265,7 +256,7 @@ export default function CalendarPage() {
                       {(campaignCreated.length > 0 || deliverables.length > 0) && (
                         <div className="cal-marks" aria-hidden="true">
                           {campaignCreated.map((c) => (
-                            <span key={c.id} className="cal-mark" style={{ background: campaignStatusDot(c.status) }} />
+                            <span key={c.id} className="cal-mark" style={{ background: statusToneInk(c.status) }} />
                           ))}
                           {deliverables.map((d) => (
                             <span key={d.id} className="cal-mark" style={{ background: "var(--cc-deliverable)" }} />
@@ -291,7 +282,7 @@ export default function CalendarPage() {
                       <h3 className="cal-agenda-date">{format(day, "EEE d MMM")}</h3>
                       <ul>
                         {created.map((c) => (
-                          <li key={c.id} className="cal-agenda-item" style={{ borderLeftColor: campaignStatusDot(c.status) }}>
+                          <li key={c.id} className="cal-agenda-item" style={{ borderLeftColor: statusToneInk(c.status) }}>
                             <span className="cal-agenda-title">{c.title}</span>
                             <span className="cal-agenda-meta">Campaign created · {enumLabel(c.status)}</span>
                           </li>

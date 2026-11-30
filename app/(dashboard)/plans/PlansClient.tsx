@@ -227,7 +227,7 @@ export default function PlansClient({ plans: initialPlans }: { plans: Plan[] }) 
               >
                 <div style={{ padding: "var(--cc-card-inset)", borderBottom: "1px solid var(--cc-border)" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                    <h2 style={{ margin: 0, fontSize: "var(--cc-t-16)", fontWeight: 600, color: "var(--cc-text)" }}>{plan.name}</h2>
+                    <h2 style={{ margin: 0, fontSize: "var(--cc-t-16)", fontWeight: 700, color: "var(--cc-text)" }}>{plan.name}</h2>
                     <StatusBadge tone={plan.isCustom ? "info" : "neutral"}>{plan.isCustom ? "Custom" : "Default"}</StatusBadge>
                   </div>
                   <p

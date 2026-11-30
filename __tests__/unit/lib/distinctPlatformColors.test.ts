@@ -12,13 +12,17 @@ describe("distinctPlatformColors", () => {
     const colors = distinctPlatformColors(["INSTAGRAM", "SNAPCHAT", "FACEBOOK", "YOUTUBE"]);
     expect(new Set(colors).size).toBe(4);
     expect(colors[0]).toBe(platformColor("INSTAGRAM"));
-    colors.forEach((c) => expect(CATEGORY_COLORS).toContain(c));
+    colors.forEach((c) => expect([...CATEGORY_COLORS, "var(--cc-brand-youtube)"]).toContain(c));
   });
 
   it("draws platforms in the platform hues, not the grey chart ramp", () => {
     // The black-and-white themes' --chart-* are five greys; --cc-cat-* are not.
-    for (const p of ["TIKTOK", "INSTAGRAM", "YOUTUBE", "X", "LINKEDIN", "SOMETHING_NEW"]) {
+    for (const p of ["TIKTOK", "INSTAGRAM", "X", "LINKEDIN", "SOMETHING_NEW"]) {
       expect(platformColor(p)).toMatch(/^var\(--cc-cat-[1-5]\)$/);
     }
+  });
+
+  it("draws YouTube in its brand red", () => {
+    expect(platformColor("YOUTUBE")).toBe("var(--cc-brand-youtube)");
   });
 });

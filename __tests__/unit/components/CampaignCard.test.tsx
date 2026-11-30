@@ -45,7 +45,7 @@ describe('CampaignCard', () => {
   it('shows correct status label for IN_PROGRESS', () => {
     render(<CampaignCard campaign={baseCampaign} />);
     // The reference's spelling, from lib/statusColors CAMPAIGN_STATUS_LABEL.
-    expect(screen.getByText('In-Progress')).toBeInTheDocument();
+    expect(screen.getByText('In progress')).toBeInTheDocument();
   });
 
   it('shows DRAFT status correctly', () => {

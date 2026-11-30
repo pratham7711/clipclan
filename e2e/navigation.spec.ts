@@ -59,7 +59,7 @@ test.describe('Navigation', () => {
   test('sidebar navigation links are present', async ({ page }) => {
     await navigateAndWait(page, '/campaigns');
     const sidebar = page.locator('nav, aside').first();
-    for (const linkText of ['Campaigns', 'Creator Roster', 'Lists', 'Trackers']) {
+    for (const linkText of ['Campaigns', 'Creator roster', 'Lists', 'Trackers']) {
       await expect(sidebar.getByRole('link', { name: new RegExp(linkText, 'i') }).first()).toBeVisible({ timeout: 10000 });
     }
   });

@@ -64,11 +64,10 @@ describe("creatorWhere: who put the creator on the roster", () => {
   });
 });
 
-describe("rosterFilters: only the Manual entries tab lists manual entries", () => {
-  it("narrows All and the platform tabs to creators who signed up", () => {
-    expect(creatorWhere("org-1", rosterFilters(readCreatorFilters({})))).toMatchObject({
-      AND: expect.arrayContaining([{ creatorUserId: { not: null } }]),
-    });
+describe("rosterFilters: All is the whole roster", () => {
+  it("leaves All unnarrowed and narrows the platform tabs to creators who signed up", () => {
+    expect(rosterFilters(readCreatorFilters({})).source).toBeUndefined();
+    expect(JSON.stringify(creatorWhere("org-1", rosterFilters(readCreatorFilters({}))))).not.toContain("creatorUserId");
     expect(rosterFilters(readCreatorFilters({ platform: "TIKTOK" }))).toMatchObject({ platform: ["TIKTOK"], source: "signed_up" });
   });
 

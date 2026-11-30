@@ -779,7 +779,7 @@ export default function CreatorsClient({
   return (
     <div className="rsp-page">
       <PageHeader
-        title="Creator Roster"
+        title="Creator roster"
         /* The platform tabs close the header band, above the toolbar; each
            tab's count says how many creators it holds. */
         tabs={
@@ -805,11 +805,11 @@ export default function CreatorsClient({
                 agency's creators, and the bulk bar below acts on a filter. */}
             <TrackAllButton />
             <JoinLinkButton />
-            <Button variant="secondary" iconLeft={<Upload size={15} />} size="sm" onClick={() => setShowImport(true)} {...action("import-creators")}>
-              Import
+            <Button variant="secondary" className="cc-phone-icon-btn" iconLeft={<Upload size={15} />} size="sm" onClick={() => setShowImport(true)} {...action("import-creators")}>
+              <span className="cc-btn-label">Import</span>
             </Button>
             <Button variant="primary" iconLeft={<Plus size={15} />} size="sm" onClick={() => setShowModal(true)} {...action("new-creator")}>
-              New Creator
+              New creator
             </Button>
           </>
         }

@@ -123,7 +123,8 @@ export function CreatorAudienceCard({ creatorId }: { creatorId: string }) {
 const card = {
   background: "var(--cc-card)",
   border: "1px solid var(--cc-border)",
-  borderRadius: 12,
+  borderRadius: "var(--cc-r-card)",
+  boxShadow: "var(--cc-shadow-card)",
   padding: 24,
   marginTop: 16,
 } as const;

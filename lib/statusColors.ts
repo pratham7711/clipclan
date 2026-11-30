@@ -32,22 +32,13 @@ const SURFACE = "#FFFFFF";
  * that way. So the same campaign changed status-name depending on which screen
  * you were looking at.
  *
- * "In-Progress" and "Canceled" are the reference's spellings, recorded in
- * docs/CREATORCORE_PARITY_PRD.md: the status control on a campaign renders
- * `In-Progress`, and the pills spell it `Canceled` with one L.
- *
- * This is the label for a campaign's own status. The FILTER PILLS on the
- * campaigns list are deliberately not this: the reference labels those
- * `All · Pending · Active · Complete · Canceled`, calling the same state
- * "Active" when it is a thing you filter by and "In-Progress" when it is a
- * thing a campaign is. Both are copied on purpose -- do not "fix" one into the
- * other. The prose further down this file also says "Active" as shorthand for
- * the solid-blue exception; that is a note about colour, not a label.
+ * The prose further down this file says "Active" as shorthand for the
+ * solid-blue exception; that is a note about colour, not a label.
  */
 export const CAMPAIGN_STATUS_LABEL: Record<string, string> = {
   DRAFT: "Draft",
   PENDING: "Pending",
-  IN_PROGRESS: "In-Progress",
+  IN_PROGRESS: "In progress",
   COMPLETE: "Complete",
   CANCELLED: "Canceled",
 };

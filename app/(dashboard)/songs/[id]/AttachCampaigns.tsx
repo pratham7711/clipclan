@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Link2, Unlink } from "lucide-react";
-import { Dropdown } from "@/components/ds";
+import { Button, Dropdown } from "@/components/ds";
 
 export type AttachableCampaign = { id: string; title: string; songId: string | null };
 
@@ -105,20 +105,15 @@ export default function AttachCampaigns({
             ]}
           />
         </div>
-        <button
-          type="button"
+        <Button
+          variant="primary"
+          style={{ height: "var(--cc-control-h)" }}
+          iconLeft={<Link2 size={16} aria-hidden="true" />}
           disabled={!picked || busy !== null}
           onClick={() => picked && setSong(picked, songId)}
-          style={{
-            background: picked ? "var(--cc-primary)" : "var(--cc-border)",
-            color: picked ? "var(--cc-on-primary)" : "var(--cc-text-muted)",
-            border: "none", borderRadius: 8, padding: "8px 14px",
-            fontSize: "var(--cc-t-13)", fontWeight: "var(--cc-fw-strong)", cursor: picked ? "pointer" : "not-allowed",
-            display: "inline-flex", alignItems: "center", gap: 6,
-          }}
         >
-          <Link2 size={14} aria-hidden="true" /> Attach
-        </button>
+          Attach
+        </Button>
       </div>
 
       {error && <p style={{ fontSize: "var(--cc-t-12)", color: "var(--cc-danger-fg)" }}>{error}</p>}

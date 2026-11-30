@@ -229,7 +229,7 @@ export function AccountHero({ block }: { block: PlatformInsights }) {
     <header style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: "16px 20px" }}>
       <AccountAvatar block={block} size={76} />
       <div style={{ flex: "1 1 260px", minWidth: 0 }}>
-        <h2 style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 22, fontWeight: 700, color: "var(--cc-text)", margin: 0, lineHeight: 1.25, overflowWrap: "anywhere" }}>
+        <h2 style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "var(--cc-t-18)", fontWeight: 700, color: "var(--cc-text)", margin: 0, lineHeight: 1.25, overflowWrap: "anywhere" }}>
           {name}
           {block.isVerified && <BadgeCheck size={20} aria-label="Verified" role="img" style={{ color: "var(--cc-info)", flexShrink: 0 }} />}
         </h2>

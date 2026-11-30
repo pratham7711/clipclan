@@ -320,7 +320,6 @@ function TikTokBusinessScreen() {
   return (
     <Screen
       title="TikTok for Business"
-      maxWidth={1080}
       action={
         state.kind === "ready" ? (
           <Button variant="ghost" size="sm" loading={busy} onClick={disconnect}>

@@ -55,11 +55,12 @@ export default async function CreatorsPage({
   // creators rather than the tabs summed -- and it is the caption's number
   // whenever All is the tab in view. The tabs used to leave the search out, so
   // a search listing 341 creators sat under chips still reading 2,569.
-  // The Manual entries tab is the last one and the only one that lists manual
-  // entries; All and the platform tabs count creators who signed up.
+  // All counts the whole roster, the platform tabs the creators who signed up,
+  // and the Manual entries tab, the last one, the creators added by hand.
   const tabCounts = Promise.all([
-    ...[[], ...CREATOR_PLATFORM_TABS.map((p) => [p])].map((platform) =>
-      db.creator.count({ where: creatorWhere(orgId, { ...filters, platform, source: "signed_up" }, { roster }) }),
+    db.creator.count({ where: creatorWhere(orgId, { ...filters, platform: [], source: undefined }, { roster }) }),
+    ...CREATOR_PLATFORM_TABS.map((p) =>
+      db.creator.count({ where: creatorWhere(orgId, { ...filters, platform: [p], source: "signed_up" }, { roster }) }),
     ),
     db.creator.count({ where: creatorWhere(orgId, { ...filters, platform: [], source: "manual" }, { roster }) }),
   ]);

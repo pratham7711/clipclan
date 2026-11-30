@@ -9,7 +9,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Card, Input } from "@pratham7711/ui";
 import type { PlatformStats, TenantRow } from "@/lib/platform/stats";
-import { PageHeader } from "@/components/ds";
+import { Button, MetricTile, PageHeader } from "@/components/ds";
 
 const NUM = new Intl.NumberFormat("en-US");
 const fmt = (n: number) => NUM.format(n);
@@ -48,41 +48,27 @@ function OpenTenant({ orgId, name }: { orgId: string; name: string }) {
 
   return (
     <span style={{ display: "inline-flex", gap: 6, alignItems: "center", justifyContent: "flex-end" }}>
-      <button
-        type="button"
+      <Button
+        variant="secondary"
+        size="sm"
         onClick={() => open("read")}
         disabled={busy !== null}
         aria-label={`Open ${name} read-only`}
-        style={openButtonStyle(false, busy !== null)}
       >
         {busy === "read" ? "Opening…" : "View"}
-      </button>
-      <button
-        type="button"
+      </Button>
+      <Button
+        variant="secondary"
+        size="sm"
         onClick={() => open("full")}
         disabled={busy !== null}
         aria-label={`Open ${name} with full access`}
-        style={openButtonStyle(true, busy !== null)}
       >
         {busy === "full" ? "Opening…" : "Full"}
-      </button>
+      </Button>
       {error && <span style={{ color: "var(--cc-danger)", fontSize: "var(--cc-t-11)" }}>{error}</span>}
     </span>
   );
-}
-
-function openButtonStyle(emphasised: boolean, busy: boolean): React.CSSProperties {
-  return {
-    padding: "4px 10px",
-    borderRadius: 6,
-    border: "1px solid var(--cc-border)",
-    background: emphasised ? "var(--cc-hover-bg)" : "transparent",
-    color: "var(--cc-text)",
-    fontSize: "var(--cc-t-12)",
-    fontWeight: "var(--cc-fw-strong)",
-    cursor: busy ? "default" : "pointer",
-    opacity: busy ? 0.6 : 1,
-  };
 }
 
 /** Tone for a subscription status. Suspended and past-due must not read as fine. */
@@ -102,24 +88,7 @@ function StatCard({
   value: string;
   hint?: string;
 }) {
-  return (
-    <div
-      style={{
-        background: "var(--cc-card)",
-        border: "1px solid var(--cc-border)",
-        borderRadius: 12,
-        padding: "16px 18px",
-      }}
-    >
-      <div style={{ fontSize: "var(--cc-t-12)", color: "var(--cc-text-muted)", marginBottom: 6 }}>{label}</div>
-      <div style={{ fontSize: "var(--cc-t-26)", fontWeight: 700, color: "var(--cc-text)", lineHeight: 1.1 }}>
-        {value}
-      </div>
-      {hint && (
-        <div style={{ fontSize: "var(--cc-t-11)", color: "var(--cc-text-muted)", marginTop: 6 }}>{hint}</div>
-      )}
-    </div>
-  );
+  return <MetricTile label={label} value={value} footer={hint} />;
 }
 
 function Section({
@@ -133,7 +102,7 @@ function Section({
 }) {
   return (
     <section style={{ marginBottom: 32 }}>
-      <h2 style={{ fontSize: "var(--cc-t-16)", fontWeight: 700, color: "var(--cc-text)", marginBottom: 2 }}>
+      <h2 style={{ fontSize: "var(--cc-t-18)", fontWeight: 700, color: "var(--cc-text)", marginBottom: subtitle ? 2 : 12 }}>
         {title}
       </h2>
       {subtitle && (
@@ -225,7 +194,8 @@ function TenantTable({ tenants }: { tenants: TenantRow[] }) {
         style={{
           background: "var(--cc-card)",
           border: "1px solid var(--cc-border)",
-          borderRadius: 12,
+          borderRadius: "var(--cc-r-card)",
+          boxShadow: "var(--cc-shadow-card)",
           overflowX: "auto",
         }}
       >

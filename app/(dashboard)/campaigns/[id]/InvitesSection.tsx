@@ -105,7 +105,7 @@ export default function InvitesSection({ campaignId }: { campaignId: string }) {
   return (
     <div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-        <span className="cc-panel-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <span className="cc-section-card-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <Send size={16} /> Campaign invites
         </span>
         <Button variant="primary" onClick={openCreate}>

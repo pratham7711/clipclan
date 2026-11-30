@@ -885,7 +885,7 @@ export default function CreatorProfilePage({ params }: { params: Promise<{ id: s
           the platform when there are any, so they take the badge's place. */}
       <PageHeader
         title={creator.name}
-        back={{ href: "/creators", label: "Creator Roster" }}
+        back={{ href: "/creators", label: "Creator roster" }}
         leading={<CreatorAvatar id={creator.id} name={creator.name} size="md" />}
         badges={
           creator.profileLinks && creator.profileLinks.length > 0 ? (
@@ -938,7 +938,7 @@ export default function CreatorProfilePage({ params }: { params: Promise<{ id: s
         <MetricTile
           metric="followers"
           icon={Users}
-          value={<MetricFigure value={followers} format={formatNumber} breakable />}
+          value={<MetricFigure value={followers} format={formatNumber} breakable exact />}
           footer={
             followersAt && !isUnknownMetric(followers) ? (
               <>

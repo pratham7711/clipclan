@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { X } from "lucide-react";
+import { X, type LucideIcon } from "lucide-react";
 import { Banner as DsBanner } from "@/components/ds/Banner";
 import { PageHeader, type PageHeaderBack } from "@/components/ds/PageHeader";
 import { Skeleton } from "@/components/ds/Skeleton";
 import { StatusBadge } from "@/components/ds/StatusBadge";
+import { UTC_MONTHS } from "@/lib/format";
 
 /**
  * The creator app's building blocks.
@@ -37,12 +38,9 @@ export function formatDay(iso: string | null | undefined, opts: { utc?: boolean 
   /* `utc` for a stored calendar day (a campaign's launch), so it reads as the
      day the agency picked in every timezone. */
   const year = (x: Date) => (opts.utc ? x.getUTCFullYear() : x.getFullYear());
-  return d.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: year(d) === year(new Date()) ? undefined : "numeric",
-    ...(opts.utc ? { timeZone: "UTC" } : {}),
-  });
+  const day = opts.utc ? d.getUTCDate() : d.getDate();
+  const month = UTC_MONTHS[opts.utc ? d.getUTCMonth() : d.getMonth()];
+  return year(d) === year(new Date()) ? `${day} ${month}` : `${day} ${month} ${year(d)}`;
 }
 
 /** "today", "in 3 days", "2 days ago" -- for the one date a creator acts on. */
@@ -65,7 +63,6 @@ export function Screen({
   badges,
   back,
   children,
-  maxWidth = 760,
   hero,
 }: {
   title: string;
@@ -77,13 +74,11 @@ export function Screen({
   /** A detail screen's way back to its parent. */
   back?: PageHeaderBack;
   children: ReactNode;
-  /** A screen of dashboards (My stats) takes the desktop's width; the rest read as one column. */
-  maxWidth?: number;
   /** Replaces the plain page header with the screen's own (a campaign's cover). */
   hero?: ReactNode;
 }) {
   return (
-    <main style={{ maxWidth, margin: "0 auto", padding: "20px 16px 24px" }}>
+    <main style={{ maxWidth: 1080, margin: "0 auto", padding: "20px 16px 24px" }}>
       {hero ?? <PageHeader title={title} subtitle={subtitle} actions={action} badges={badges} back={back} />}
       {children}
     </main>
@@ -96,6 +91,20 @@ export function Card({ children, style, flush = false }: { children: ReactNode; 
     <section className="cc-portal-card" data-flush={flush || undefined} style={style}>
       {children}
     </section>
+  );
+}
+
+export type ToneName = "violet" | "blue" | "pink" | "green" | "orange";
+
+/* A section title with a small tinted icon tile, so each card reads at a glance. */
+export function IconTitle({ icon: Icon, tone, children }: { icon: LucideIcon; tone: ToneName; children: ReactNode }) {
+  return (
+    <span className="portal-ttl">
+      <span className="portal-ttl-icon" data-hue={tone} aria-hidden="true">
+        <Icon size={15} />
+      </span>
+      {children}
+    </span>
   );
 }
 
@@ -206,7 +215,7 @@ export type Tone = "success" | "warning" | "danger" | "info" | "neutral";
 /** A status chip: the app's StatusBadge, with the dot the creator app's screens all show. */
 export function StatusPill({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
-    <StatusBadge tone={tone} dot>
+    <StatusBadge tone={tone}>
       {children}
     </StatusBadge>
   );

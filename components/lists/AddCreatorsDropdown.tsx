@@ -151,12 +151,12 @@ export default function AddCreatorsDropdown({
       <Button
         variant="primary"
         size="sm"
-        iconRight={<Plus size={14} />}
+        iconLeft={<Plus size={15} />}
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="dialog"
         aria-expanded={open}
       >
-        Add Creators
+        Add creators
       </Button>
 
       {open && (

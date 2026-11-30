@@ -102,8 +102,8 @@ export default function InstagramInsightsPanel({
   if (!title) return <InsightsBody state={state} />;
   if (state.status === "loading") return null;
   return (
-    <section style={{ background: "var(--cc-card)", border: "1px solid var(--cc-border)", borderRadius: 12, padding: 24, marginTop: 16 }}>
-      <h2 style={{ fontSize: 15, fontWeight: 700, color: "var(--cc-text)", margin: 0 }}>{title}</h2>
+    <section style={{ background: "var(--cc-card)", border: "1px solid var(--cc-border)", borderRadius: "var(--cc-r-card)", boxShadow: "var(--cc-shadow-card)", padding: 24, marginTop: 16 }}>
+      <h2 style={{ fontSize: "var(--cc-t-16)", fontWeight: 700, color: "var(--cc-text)", margin: 0 }}>{title}</h2>
       {subtitle && <p style={{ ...muted, fontSize: 12, marginTop: 4 }}>{subtitle}</p>}
       <InsightsBody state={state} />
     </section>

@@ -203,7 +203,7 @@ export async function buildActivityFeed(
           glyph: "💡",
           /* campaignStatusLabel, not humanStatus: title-casing the enum gives
              "In Progress", and the status control on the campaign this feed is
-             attached to says "In-Progress". The feed named a status the page
+             attached to says "In progress". The feed named a status the page
              beside it did not have. Activation statuses above still go through
              humanStatus -- they have no curated map, and title-casing
              AWAITING_DRAFT is exactly right. */
