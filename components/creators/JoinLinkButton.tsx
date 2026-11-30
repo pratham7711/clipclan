@@ -5,6 +5,7 @@ import { Check, Copy, Link2 } from "lucide-react";
 import { Button, useConfirm } from "@/components/ds";
 import { Modal } from "@/components/ds/Modal";
 import { formatDateAbs } from "@/lib/format";
+import { BrandLoader } from "@/components/brand/BrandLogo";
 
 /**
  * The roster's "Join link": the agency's one /join/<code> link. A creator who
@@ -134,7 +135,7 @@ export function JoinLinkButton() {
           </p>
         )}
         {status === null && !error ? (
-          <p style={{ margin: 0, fontSize: "var(--cc-t-13)", color: "var(--cc-text-muted)" }}>Loading…</p>
+          <BrandLoader size={32} label="Loading join link" />
         ) : status && !status.active ? (
           <Button variant="primary" size="sm" iconLeft={<Link2 size={15} />} onClick={() => call("POST")} loading={busy}>
             Make join link

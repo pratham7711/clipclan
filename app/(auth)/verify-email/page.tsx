@@ -9,6 +9,7 @@ import { Input } from "@pratham7711/ui";
 import { Button } from "@/components/ds";
 import { Field } from "@/components/ds/Field";
 import { AuthFrame } from "@/components/auth/AuthShell";
+import { BrandLoader } from "@/components/brand/BrandLogo";
 
 function Shell({ children }: { children: React.ReactNode }) {
   return <AuthFrame>{children}</AuthFrame>;
@@ -213,7 +214,7 @@ export default function VerifyEmailPage() {
     <Suspense
       fallback={
         <Shell>
-          <p style={{ fontSize: 14, color: "var(--cc-text-muted)", margin: 0 }}>Loading…</p>
+          <BrandLoader />
         </Shell>
       }
     >

@@ -8,6 +8,7 @@ import { Button } from "@/components/ds";
 import { AuthForm, AuthFrame, AuthNotice, PasswordField } from "@/components/auth/AuthShell";
 import { Field } from "@/components/ds/Field";
 import { BRAND } from "@/lib/brand";
+import { BrandLoader } from "@/components/brand/BrandLogo";
 
 /**
  * Where an invite link lands.
@@ -193,7 +194,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 export default function AcceptInvitePage() {
   // useSearchParams needs a Suspense boundary in the App Router.
   return (
-    <Suspense fallback={<Shell><p style={P}>Loading…</p></Shell>}>
+    <Suspense fallback={<Shell><BrandLoader /></Shell>}>
       <AcceptInviteForm />
     </Suspense>
   );

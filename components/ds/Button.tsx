@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Button as UIButton } from "@pratham7711/ui";
+import { BrandSpinner } from "@/components/brand/BrandLogo";
 
 /**
  * The library's Button, with the loading state fixed.
@@ -59,14 +60,9 @@ export function Button({ loading, children, style, disabled, ...rest }: ButtonPr
       <span style={{ visibility: "hidden", display: "inline-flex", alignItems: "center", gap: 4 }}>
         {children}
       </span>
-      <span
-        aria-hidden="true"
-        style={{
-          position: "absolute", top: "50%", left: "50%", marginTop: -7, marginLeft: -7,
-          width: 14, height: 14, borderRadius: "50%",
-          border: "2px solid transparent", borderTopColor: "currentColor",
-          animation: "cc-spin 0.7s linear infinite",
-        }}
+      <BrandSpinner
+        size={14}
+        style={{ position: "absolute", top: "50%", left: "50%", marginTop: -7, marginLeft: -7 }}
       />
     </UIButton>
   );

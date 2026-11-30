@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { viewCheckCards, viewCheckSeverity, type ViewCheckFlag } from "@/lib/fraud/flagCopy";
 import { noun } from "@/lib/ui/noun";
 import { isImeConfirm } from "@/lib/ui/ime";
+import { BrandLoader } from "@/components/brand/BrandLogo";
 
 /** Mirrors EXCLUSION_REASON_MAX in lib/posts/annotations (a server module). */
 const REASON_MAX = 200;
@@ -193,7 +194,7 @@ export function ViewCheckDialog({
             Couldn&rsquo;t load the details. Close and try again.
           </ModalNotice>
         )}
-        {!failed && flags === null && <p className="cc-dialog-section__desc" style={{ margin: 0 }}>Loading…</p>}
+        {!failed && flags === null && <BrandLoader size={32} label="Loading details" />}
         {flags?.length === 0 && (
           <ModalNotice tone="neutral" icon={Info}>
             Nothing open on this post any more.

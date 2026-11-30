@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Check, Copy, Plug, Sparkles, Terminal, Unplug } from "lucide-react";
 import { Sticker } from "@/app/LandingSticker";
+import { BrandLoader } from "@/components/brand/BrandLogo";
 
 type Tool = { name: string; label: string; readOnly: boolean };
 type Connection = { clientId: string; name: string; connectedAt: string; lastUsedAt: string | null };
@@ -356,7 +357,7 @@ export function McpConnect({
                 </p>
               )}
               {connections === null ? (
-                <p className="mcp-muted">Loading…</p>
+                <BrandLoader size={32} label="Loading connected apps" />
               ) : connections.length === 0 ? (
                 <p className="mcp-muted">No apps connected yet.</p>
               ) : (
