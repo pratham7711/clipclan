@@ -103,7 +103,7 @@ export default async function ReferralPage({
               <div className={styles.device} aria-label="Live leaderboard, top five">
                 <span className={styles.hinge} aria-hidden />
                 <span className={styles.camera} aria-hidden />
-                <HeroBoard />
+                <HeroBoard status={phase} />
               </div>
             </div>
           </section>

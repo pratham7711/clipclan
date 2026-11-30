@@ -138,15 +138,15 @@ function Rows({ entries, me }: { entries: LeaderboardEntry[]; me: string | null 
 }
 
 /** The top of the race, shown on the prize's screen in the hero. */
-export function HeroBoard() {
+export function HeroBoard({ status }: { status: "soon" | "open" | "closed" }) {
   const { board, mine } = useRace();
   const entries = board?.entries.slice(0, 5) ?? [];
   return (
     <div className={styles.screen}>
       <div className={styles.screenHead}>
-        <span className={styles.live}>
+        <span className={styles.live} data-idle={status === "open" ? undefined : ""}>
           <span className={styles.liveDot} aria-hidden />
-          Live
+          {status === "open" ? "Live" : status === "soon" ? "Soon" : "Final"}
         </span>
         <span className={styles.screenTitle}>Top referrers</span>
       </div>

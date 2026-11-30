@@ -108,15 +108,16 @@
   padding: 3px 10px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--rf-go) 12%, transparent);
-  color: var(--rf-go);
+  color: color-mix(in srgb, var(--rf-go) 70%, var(--rf-ink));
   font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
+.live[data-idle] { background: var(--cc-bg); color: var(--rf-mute); }
 .liveDot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 @media (prefers-reduced-motion: no-preference) {
-  .liveDot { animation: rf-pulse 1.6s ease-in-out infinite; }
+  .live:not([data-idle]) .liveDot { animation: rf-pulse 1.6s ease-in-out infinite; }
 }
 @keyframes rf-pulse {
   0%, 100% { opacity: 1; }
