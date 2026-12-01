@@ -95,6 +95,42 @@ describe("lib/oauth/providers — platform helpers", () => {
   });
 });
 
+describe("the YouTube callback on clipclan.app", () => {
+  /* Google holds only madeboring.com callbacks (its verified authorized
+     domain); madeboring.com 308s to clipclan.app with the path and query. */
+  it("hands Google the madeboring.com callback", () => {
+    process.env.APP_URL = "https://clipclan.app";
+    expect(redirectUri("youtube")).toBe("https://madeboring.com/api/portal/connections/youtube/callback");
+  });
+
+  it("sends the same URI in the token exchange, as Google requires", () => {
+    process.env.APP_URL = "https://clipclan.app";
+    process.env.GOOGLE_CLIENT_ID = "gid";
+    process.env.GOOGLE_CLIENT_SECRET = "gsecret";
+    expect(new URL(buildAuthorizeUrl("youtube", "s1")!).searchParams.get("redirect_uri")).toBe(
+      "https://madeboring.com/api/portal/connections/youtube/callback",
+    );
+    expect(buildTokenRequest("youtube", "c1")!.body.get("redirect_uri")).toBe(
+      "https://madeboring.com/api/portal/connections/youtube/callback",
+    );
+  });
+
+  it.each(["instagram", "instagram-login", "facebook", "threads", "tiktok"] as const)(
+    "leaves %s on clipclan.app",
+    (platform) => {
+      process.env.APP_URL = "https://clipclan.app";
+      expect(redirectUri(platform)).toBe(`https://clipclan.app/api/portal/connections/${platform}/callback`);
+    },
+  );
+
+  it("leaves YouTube on any other host", () => {
+    process.env.APP_URL = "https://campaign.madeboring.com";
+    expect(redirectUri("youtube")).toBe("https://campaign.madeboring.com/api/portal/connections/youtube/callback");
+    process.env.APP_URL = "http://localhost:3009";
+    expect(redirectUri("youtube")).toBe("http://localhost:3009/api/portal/connections/youtube/callback");
+  });
+});
+
 describe("isProviderConfigured", () => {
   it("is false when no credentials are set", () => {
     for (const p of OAUTH_PLATFORMS) expect(isProviderConfigured(p)).toBe(false);

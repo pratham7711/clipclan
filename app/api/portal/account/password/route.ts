@@ -16,9 +16,8 @@ const schema = z.object({
  *
  * Creators had no way to change a password at all. This is the in-session
  * change: it asks for the current password, so a borrowed or left-open session
- * cannot lock the owner out. A forgotten-password reset by email is not offered
- * here, because nothing in the creator app may email a creator; the account
- * screen says to ask the agency instead.
+ * cannot lock the owner out. A forgotten password is reset by email instead
+ * (/api/portal/auth/forgot-password).
  *
  * Every OTHER session of this login is signed out, so a password changed
  * because a device was lost actually locks that device out. The session making

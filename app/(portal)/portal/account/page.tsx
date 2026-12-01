@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { toast } from "sonner";
 import { Input, Textarea } from "@pratham7711/ui";
 import { KeyRound, LogOut, Trash2, UserRound } from "lucide-react";
 import { Button, Field, SectionCard, SettingsForm } from "@/components/ds";
 import { useDirty } from "@/lib/useDirty";
-import { BRAND } from "@/lib/brand";
 import { LoadFailed, Screen, SkeletonBlock } from "@/components/portal/app/ui";
 import { portalSignInHere } from "@/lib/callbackPath";
 
@@ -127,29 +127,14 @@ function PasswordForm() {
 }
 
 function ForgotPassword() {
-  const [open, setOpen] = useState(false);
   return (
-    <div>
-      <button
-        type="button"
-        className="rsp-touch"
-        aria-expanded={open}
-        aria-controls="forgot-password"
-        onClick={() => setOpen((o) => !o)}
-        style={{ padding: 0, border: "none", background: "none", cursor: "pointer", fontSize: 13, fontWeight: 600, color: "var(--cc-primary)" }}
-      >
-        Forgot your password?
-      </button>
-      {open && (
-        <p id="forgot-password" className="cc-form-help" style={{ margin: "6px 0 0" }}>
-          Email{" "}
-          <a href={`mailto:${BRAND.contactEmail}`} style={{ color: "var(--cc-primary)", textDecoration: "underline" }}>
-            {BRAND.contactEmail}
-          </a>{" "}
-          from the address you sign in with.
-        </p>
-      )}
-    </div>
+    <Link
+      href="/portal/forgot-password"
+      className="rsp-touch"
+      style={{ fontSize: 13, fontWeight: 600, color: "var(--cc-primary)" }}
+    >
+      Forgot your password?
+    </Link>
   );
 }
 

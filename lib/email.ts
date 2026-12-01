@@ -95,12 +95,14 @@ async function recordEmail(
 }
 
 function senderAddress(): string {
-  // Must be on a Resend-verified domain. madeboring.com is ours.
+  // Must be on a Resend-verified domain. clipclan.app was verified in Resend on
+  // 2026-12-01; madeboring.com stays verified there for the frozen build that
+  // still serves campaign.madeboring.com and the crons.
   //
   // The display name comes from BRAND rather than a literal: this was still
   // "Outreach AI" long after the rebrand, so every alert and password reset
   // arrived from a product that no longer exists, on the new domain.
-  return process.env.EMAIL_FROM || `${BRAND.name} <alerts@madeboring.com>`;
+  return process.env.EMAIL_FROM || `${BRAND.name} <alerts@clipclan.app>`;
 }
 
 export function emailConfigured(): boolean {

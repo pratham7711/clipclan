@@ -108,6 +108,9 @@ function LoginInner() {
           placeholder="Enter password"
           autoComplete="current-password"
         />
+        <Link href="/portal/forgot-password" className="cc-auth__aside-link">
+          Forgot password?
+        </Link>
         <Button type="submit" variant="primary" fullWidth loading={loading}>
           Sign in
         </Button>

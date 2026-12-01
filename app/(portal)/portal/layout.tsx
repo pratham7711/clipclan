@@ -148,9 +148,18 @@ function PortalNav() {
   );
 }
 
+/* Reached signed out: no nav, and no /api/portal/me call that would bounce the visitor to sign-in. */
+const AUTH_PAGES = new Set([
+  "/portal/login",
+  "/portal/register",
+  "/portal/verify-email",
+  "/portal/forgot-password",
+  "/portal/reset-password",
+]);
+
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isAuthPage = pathname === "/portal/login" || pathname === "/portal/register" || pathname === "/portal/verify-email";
+  const isAuthPage = AUTH_PAGES.has(pathname);
 
   return (
     <ConfirmProvider>

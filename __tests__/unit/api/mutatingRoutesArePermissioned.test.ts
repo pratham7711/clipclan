@@ -110,6 +110,14 @@ const ALLOWLIST: Record<string, Entry> = {
     mustCall: /\brateLimit\s*\(/,
   },
   "portal/auth/logout/route.ts": { reason: "clears the caller's own portal cookie" },
+  "portal/auth/forgot-password/route.ts": {
+    reason: "creator asking for a reset link; nobody is signed in yet, rate limited, answers alike for every address",
+    mustCall: /\brateLimit\s*\(/,
+  },
+  "portal/auth/reset-password/route.ts": {
+    reason: "spends a creator reset link; the single-use hashed token is the credential, rate limited",
+    mustCall: /\brateLimit\s*\(/,
+  },
 };
 
 function routeFiles(dir: string, out: string[] = []): string[] {
