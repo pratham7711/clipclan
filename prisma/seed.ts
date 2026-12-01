@@ -311,12 +311,18 @@ async function main() {
   });
 
   // ─── Campaigns ───
+  // The five are inserted in parallel, so without an explicit stamp their
+  // updatedAt values differ by a few milliseconds in whatever order the inserts
+  // land. "Recent campaigns" (dashboard Activity) shows the five most recently
+  // updated, and camp-mkt below is written after these, so one of the five drops
+  // off at random. Stamp them a second apart instead: camp-1 newest, camp-5 oldest.
+  const campaignStamp = (rank: number) => new Date(SEEDED_AT.getTime() - rank * 1000);
   const campaigns = await Promise.all([
-    prisma.campaign.upsert({ where: { id: "camp-1" }, update: { updatedAt: SEEDED_AT }, create: { id: "camp-1", orgId: org.id, clientId: clients[0].id, createdById: user.id, title: "LEAK IT (BTS)", status: "IN_PROGRESS", budget: 25000, currency: "USD", createdAt: new Date("2026-01-15") } }),
-    prisma.campaign.upsert({ where: { id: "camp-2" }, update: { updatedAt: SEEDED_AT }, create: { id: "camp-2", orgId: org.id, clientId: clients[1].id, createdById: user.id, title: "FUJI KAZE (2ND PHASE)", status: "IN_PROGRESS", budget: 40000, currency: "USD", createdAt: new Date("2026-02-01") } }),
-    prisma.campaign.upsert({ where: { id: "camp-3" }, update: { updatedAt: SEEDED_AT }, create: { id: "camp-3", orgId: org.id, clientId: clients[0].id, createdById: user.id, title: "Blessing Jolie", status: "IN_PROGRESS", budget: 15000, currency: "USD", createdAt: new Date("2026-02-10") } }),
-    prisma.campaign.upsert({ where: { id: "camp-4" }, update: { updatedAt: SEEDED_AT }, create: { id: "camp-4", orgId: org.id, clientId: clients[2].id, createdById: user.id, title: "CRUEL WORLD", status: "COMPLETE", budget: 30000, currency: "USD", createdAt: new Date("2025-12-01") } }),
-    prisma.campaign.upsert({ where: { id: "camp-5" }, update: { updatedAt: SEEDED_AT }, create: { id: "camp-5", orgId: org.id, clientId: clients[1].id, createdById: user.id, title: "American Girls", status: "PENDING", budget: null, currency: "USD", createdAt: new Date("2026-03-01") } }),
+    prisma.campaign.upsert({ where: { id: "camp-1" }, update: { updatedAt: campaignStamp(0) }, create: { id: "camp-1", updatedAt: campaignStamp(0), orgId: org.id, clientId: clients[0].id, createdById: user.id, title: "LEAK IT (BTS)", status: "IN_PROGRESS", budget: 25000, currency: "USD", createdAt: new Date("2026-01-15") } }),
+    prisma.campaign.upsert({ where: { id: "camp-2" }, update: { updatedAt: campaignStamp(1) }, create: { id: "camp-2", updatedAt: campaignStamp(1), orgId: org.id, clientId: clients[1].id, createdById: user.id, title: "FUJI KAZE (2ND PHASE)", status: "IN_PROGRESS", budget: 40000, currency: "USD", createdAt: new Date("2026-02-01") } }),
+    prisma.campaign.upsert({ where: { id: "camp-3" }, update: { updatedAt: campaignStamp(2) }, create: { id: "camp-3", updatedAt: campaignStamp(2), orgId: org.id, clientId: clients[0].id, createdById: user.id, title: "Blessing Jolie", status: "IN_PROGRESS", budget: 15000, currency: "USD", createdAt: new Date("2026-02-10") } }),
+    prisma.campaign.upsert({ where: { id: "camp-4" }, update: { updatedAt: campaignStamp(3) }, create: { id: "camp-4", updatedAt: campaignStamp(3), orgId: org.id, clientId: clients[2].id, createdById: user.id, title: "CRUEL WORLD", status: "COMPLETE", budget: 30000, currency: "USD", createdAt: new Date("2025-12-01") } }),
+    prisma.campaign.upsert({ where: { id: "camp-5" }, update: { updatedAt: campaignStamp(4) }, create: { id: "camp-5", updatedAt: campaignStamp(4), orgId: org.id, clientId: clients[1].id, createdById: user.id, title: "American Girls", status: "PENDING", budget: null, currency: "USD", createdAt: new Date("2026-03-01") } }),
   ]);
 
   // ─── Activations ───
