@@ -19,6 +19,7 @@ import {
   type DataTableColumn,
 } from "@/components/ds";
 import { enumLabel } from "@/lib/ui/enumLabel";
+import { formatDateAbs } from "@/lib/format";
 import { action } from "@/lib/ui/actions";
 
 type User = {
@@ -237,16 +238,10 @@ export default function TeamClient({
     }
   }
 
+  /* The app's one day format ("1 Dec 2026", UTC so the server render and the
+     browser's agree), not the en-US "Dec 1, 2026" this page alone printed. */
   function formatDate(iso: string | null) {
-    if (!iso) return "Never";
-    return new Date(iso).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      // Named, so the server render and the browser's cannot land on different
-      // days for an invite sent near midnight. See lib/format.
-      timeZone: "UTC",
-    });
+    return iso ? formatDateAbs(iso) : "Never";
   }
 
   const seatTitle = seats
