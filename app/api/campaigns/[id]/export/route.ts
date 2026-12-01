@@ -15,7 +15,10 @@ import {
   rollupEngagement,
   unwrittenMetricValue,
 } from "@/lib/metricDisplay";
-import { UNKNOWN } from "@/lib/format";
+import { UNKNOWN, platformLabel } from "@/lib/format";
+import { enumLabel } from "@/lib/ui/enumLabel";
+import { campaignStatusText } from "@/components/campaigns/campaignStatus";
+import { ACTIVATION_STATUS_LABEL } from "@/lib/activationQueues";
 import { asOfCell, dataAsOf } from "@/lib/dataAge";
 import { UNKNOWN_CREATOR_LABEL, isUnattributedCreator } from "@/lib/posts/unattributedName";
 import { postMeasuredAt, postStatus, postStatusSummary } from "@/lib/posts/postStatus";
@@ -25,6 +28,14 @@ type Cell = string | number;
 type Section = { name: string; rows: Cell[][] };
 
 const FORMATS: Format[] = ["xlsx", "csv", "pdf"];
+
+/* A client opens this file: statuses and platforms read as the screens print
+   them ("In progress", "YouTube"), never the enum (IN_PROGRESS, YOUTUBE), and
+   every handle carries one "@" whether or not it was stored with one. */
+function handleCell(handle: string | null | undefined): string {
+  const h = (handle ?? "").trim().replace(/^@+/, "");
+  return h ? `@${h}` : "";
+}
 
 function day(d: Date | null | undefined): string {
   return d ? d.toISOString().split("T")[0] : "";
@@ -148,7 +159,7 @@ export async function GET(
         ["Field", "Value"],
         ["Campaign", campaign.title],
         ["Client", campaign.client?.name ?? ""],
-        ["Status", campaign.status],
+        ["Status", campaignStatusText(campaign.status)],
         ["Created", day(campaign.createdAt)],
         ["Currency", performance.currency],
         ["Budget", campaign.budget ?? ""],
@@ -161,7 +172,7 @@ export async function GET(
         ["Creators", creatorIds.length],
         [],
         ["Platform", "Posts", "Views"],
-        ...performance.platformSplit.map((p) => [p.platform, p.posts, p.views] as Cell[]),
+        ...performance.platformSplit.map((p) => [platformLabel(p.platform), p.posts, p.views] as Cell[]),
       ],
     };
 
@@ -213,9 +224,9 @@ export async function GET(
           return [
             day(p.postedAt),
             isUnattributedCreator(p.creator) ? UNKNOWN_CREATOR_LABEL : p.creator.name,
-            p.creator.handle,
-            p.platform,
-            p.status,
+            handleCell(p.creator.handle),
+            platformLabel(p.platform),
+            enumLabel(p.status),
             p.postUrl,
             // Not "always real": an import carried a views figure lower than
             // the post's likes on 191 TikTok videos, and those are now held as
@@ -249,9 +260,9 @@ export async function GET(
       const { engagements, rate } = rollupEngagement(creatorPosts);
       return [
         meta.name,
-        meta.handle,
-        meta.platform,
-        activation?.status ?? "",
+        handleCell(meta.handle),
+        platformLabel(meta.platform),
+        activation ? ACTIVATION_STATUS_LABEL[activation.status] ?? enumLabel(activation.status) : "",
         day(activation?.deliverableDueDate),
         creatorPosts.length,
         views ?? UNKNOWN,

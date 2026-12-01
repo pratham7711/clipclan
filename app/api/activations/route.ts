@@ -59,7 +59,10 @@ export async function POST(req: NextRequest) {
       action: "activation.create",
       entityType: "activation",
       entityId: activation.id,
-      entityLabel: activation.id,
+      /* The label is what the notification bell and Slack print after "Creator
+         Added", so it names the creator and the campaign rather than the
+         activation's database id. */
+      entityLabel: `${creator.name || `@${creator.handle}`} → ${campaign.title}`,
       ipAddress: getRequestIp(req),
       after: {
         id: activation.id,

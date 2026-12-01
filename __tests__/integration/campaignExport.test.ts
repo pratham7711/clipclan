@@ -108,6 +108,24 @@ it('writes the stored engagement rate as a percent, not a percent x 100', async 
   expect(posts).not.toContain(',430');
 });
 
+it('prints statuses, platforms and handles as the screens do, not as enums', async () => {
+  // QA on clipclan.app 2026-12-01: a client-facing CSV carried IN_PROGRESS,
+  // PENDING_REVIEW, YOUTUBE and handles with and without "@".
+  mockDb.post.findMany.mockResolvedValue([
+    measuredPost(),
+    measuredPost({ creator: { id: 'cr-2', name: 'Bo Yang', handle: '@boyang', platform: 'TIKTOK' } }),
+  ]);
+  const csv = await (await call()).text();
+
+  expect(section(csv, 'Summary')).toContain('Status,In progress');
+  expect(section(csv, 'Summary')).toContain('\nTikTok,1,1000');
+  const posts = section(csv, 'Posts');
+  expect(posts).toContain(',@awxyken,TikTok,');
+  expect(posts).toContain(',@boyang,TikTok,');
+  expect(posts).not.toMatch(/IN_PROGRESS|PENDING_REVIEW|,TIKTOK,|@@/);
+  expect(section(csv, 'Creators')).not.toMatch(/,TIKTOK,|@@/);
+});
+
 it('counts creators the same way in the Summary and the Creators sheet', async () => {
   // An imported campaign: posts from two creators, no activations at all.
   mockDb.post.findMany.mockResolvedValue([
