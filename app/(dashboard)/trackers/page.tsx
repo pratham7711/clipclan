@@ -639,7 +639,7 @@ export default function TrackersPage() {
               disabled={atLimit}
               title={
                 planHasNoTrackers
-                  ? "Your plan does not include sound trackers — upgrade to start tracking"
+                  ? "Your plan does not include trackers"
                   : atLimit
                     ? "You have used every tracker on your plan"
                     : undefined
@@ -732,7 +732,7 @@ export default function TrackersPage() {
           action={<Button variant="primary" onClick={() => refetch()}>Retry</Button>}
         />
       ) : !loading && allSounds.length === 0 ? (
-        <TrackersIntro onAdd={() => setModalOpen(true)} />
+        <TrackersIntro onAdd={() => setModalOpen(true)} notOnPlan={planHasNoTrackers} />
       ) : (
         <>
           <ListToolbar

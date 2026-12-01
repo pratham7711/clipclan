@@ -178,7 +178,7 @@ describe("the limit", () => {
     const body = await (await POST(post({ scope: "all" }))).json();
     expect(body).toMatchObject({ added: 143, skippedForLimit: 716 - 143, roomLeft: 0, limit: 2000 });
     expect(body.limitMessage).toBe(
-      "Your plan includes 2000 trackers and 2000 are in use. Remove one, or ask us to raise the limit."
+      "Your plan includes 2000 trackers and 2000 are in use. Remove one, or write to hello@clipclan.app to raise the limit."
     );
     expect(mockDb.creator.findMany.mock.calls[0][0].take).toBe(143);
   });

@@ -373,7 +373,7 @@ describe("POST /api/trackers/creators is gated by the plan", () => {
 
     const body = await (await POST(req(BASE, "POST", { creatorId: "cr1" }))).json();
 
-    expect(body.error).toBe("Your plan does not include trackers. Upgrade to start tracking creators.");
+    expect(body.error).toBe("Your plan does not include trackers. To start tracking creators, write to hello@clipclan.app.");
     expect(body.error).not.toContain("Remove one");
   });
 

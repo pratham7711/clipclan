@@ -1,6 +1,7 @@
 "use client";
 import { Music, Clock, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ds";
+import { BRAND } from "@/lib/brand";
 
 /**
  * What someone sees before they have tracked anything.
@@ -13,7 +14,10 @@ import { Button } from "@/components/ds";
  *
  * So this is not decoration. Each step exists to pre-empt one wrong conclusion.
  */
-export function TrackersIntro({ onAdd }: { onAdd: () => void }) {
+/* `notOnPlan`: the header says so on a wide screen, but a phone drops page
+   subtitles, so the card that invites the first sound says it too, and its
+   button stops offering a form the server will refuse. */
+export function TrackersIntro({ onAdd, notOnPlan = false }: { onAdd: () => void; notOnPlan?: boolean }) {
   return (
     <div
       style={{
@@ -50,7 +54,17 @@ export function TrackersIntro({ onAdd }: { onAdd: () => void }) {
         />
       </ol>
 
-      <Button variant="primary" onClick={onAdd}>Track your first sound</Button>
+      {notOnPlan ? (
+        <p style={{ fontSize: "var(--cc-t-14)", color: "var(--cc-text)", margin: 0 }}>
+          Trackers are not on your plan. To add them, write to{" "}
+          <a href={`mailto:${BRAND.contactEmail}?subject=${encodeURIComponent("Add trackers to my plan")}`} style={{ color: "var(--cc-primary)", fontWeight: 600 }}>
+            {BRAND.contactEmail}
+          </a>
+          .
+        </p>
+      ) : (
+        <Button variant="primary" onClick={onAdd}>Track your first sound</Button>
+      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { getOrgEntitlements } from "@/lib/entitlements";
+import { BRAND } from "@/lib/brand";
 
 /**
  * One limit, both kinds of tracker.
@@ -58,7 +59,9 @@ export function trackerRoomLeft(usage: TrackerUsage): number {
 export function trackerLimitError(usage: TrackerUsage, noun: string): string | null {
   if (!Number.isFinite(usage.max) || usage.used < usage.max) return null;
   if (usage.max === 0) {
-    return `Your plan does not include trackers. Upgrade to start tracking ${noun}.`;
+    /* There is no upgrade page to send anyone to, so the message names the
+       address that can change the plan. */
+    return `Your plan does not include trackers. To start tracking ${noun}, write to ${BRAND.contactEmail}.`;
   }
-  return `Your plan includes ${usage.max} tracker${usage.max === 1 ? "" : "s"} and ${usage.used} are in use. Remove one, or ask us to raise the limit.`;
+  return `Your plan includes ${usage.max} tracker${usage.max === 1 ? "" : "s"} and ${usage.used} are in use. Remove one, or write to ${BRAND.contactEmail} to raise the limit.`;
 }

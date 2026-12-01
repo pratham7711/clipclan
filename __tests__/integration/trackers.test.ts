@@ -376,7 +376,7 @@ describe("POST /api/trackers", () => {
       const body = await (await postTracker(req)).json();
 
       expect(body.error).toBe(
-        "Your plan does not include trackers. Upgrade to start tracking sounds."
+        "Your plan does not include trackers. To start tracking sounds, write to hello@clipclan.app."
       );
       expect(body.error).not.toContain("Remove one");
       expect(body.trackers).toEqual({ used: 0, max: 0 });
