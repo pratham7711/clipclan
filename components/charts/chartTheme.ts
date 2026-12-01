@@ -39,6 +39,29 @@ export const chartTooltipProps = {
   wrapperStyle: { outline: "none" } as CSSProperties,
 };
 
+/** The client report's tooltip: its own card and ink (--spr-*), so it sits
+ *  with the report's surfaces rather than the app's. */
+export const reportTooltipStyle: CSSProperties = {
+  background: "var(--spr-card)",
+  border: "1px solid var(--spr-hairline)",
+  borderRadius: 12,
+  boxShadow: "0 8px 24px var(--spr-hairline)",
+  padding: "10px 12px",
+  fontSize: 13,
+  color: "var(--spr-ink)",
+};
+
+/* Both sets give the rows and the label the box's own text colour. Recharts'
+   default is a #fff box with each row in its series colour, and a series
+   drawn in --cc-primary is near-white in the dark theme: measured 1.04:1 on
+   clipclan.app (2026-12-01), the Spotify chart LKM hovered and saw nothing. */
+export const reportTooltipProps = {
+  contentStyle: reportTooltipStyle,
+  itemStyle: chartTooltipItemStyle,
+  labelStyle: chartTooltipLabelStyle,
+  wrapperStyle: { outline: "none" } as CSSProperties,
+};
+
 /** Axis tick text: 12px muted. */
 export const chartAxisTick = { fill: "var(--cc-text-muted)", fontSize: 12 } as const;
 
