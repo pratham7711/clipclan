@@ -102,6 +102,16 @@ describe("cronRoute on snapshot-org-views", () => {
     expect(mockDb.$queryRaw).toHaveBeenCalled();
   });
 
+  it("waits for a database that is still waking, then runs the job and records it", async () => {
+    mockDb.$queryRawUnsafe.mockRejectedValueOnce(new Error("Connection terminated due to connection timeout"));
+    const res = await call();
+    expect(res.status).toBe(200);
+    expect(mockDb.$queryRawUnsafe.mock.calls.slice(0, 2).map((c) => c[0])).toEqual(["SELECT 1", "SELECT 1"]);
+    expect(mockDb.$queryRaw).toHaveBeenCalled();
+    expect(mockDb.opsCronHeartbeat.upsert).toHaveBeenCalledTimes(1);
+    expect(mockDb.opsCronHeartbeat.update.mock.calls[0][0].data).toMatchObject({ lastOk: true });
+  });
+
   it("writes no heartbeat for a dry run", async () => {
     await call("?dryRun=1");
     expect(mockDb.opsCronHeartbeat.upsert).not.toHaveBeenCalled();
@@ -111,6 +121,7 @@ describe("cronRoute on snapshot-org-views", () => {
   it("answers 401 without the secret, before reading a switch or writing a heartbeat", async () => {
     const res = await call("", "Bearer wrong");
     expect(res.status).toBe(401);
+    expect(mockDb.$queryRawUnsafe).not.toHaveBeenCalled();
     expect(mockDb.opsKillSwitch.findMany).not.toHaveBeenCalled();
     expect(mockDb.opsCronHeartbeat.upsert).not.toHaveBeenCalled();
   });

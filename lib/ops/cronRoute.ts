@@ -3,6 +3,7 @@ import { createLogger } from "@/lib/observability/logger";
 import type { CronJobName } from "./cronJobs";
 import { recordCronFinish, recordCronStart } from "./heartbeat";
 import { cronKillKey, isKilled } from "./killSwitch";
+import { waitForDatabase } from "./dbWake";
 import { bearerMatches } from "@/lib/http/bearer";
 
 /**
@@ -10,8 +11,12 @@ import { bearerMatches } from "@/lib/http/bearer";
  *
  *   export const GET = cronRoute("sync-posts", run);
  *
- * It does three things around the route's own handler, and nothing to its
+ * It does four things around the route's own handler, and nothing to its
  * response:
+ *   0. it waits for the database to answer (lib/ops/dbWake), so a cron that
+ *      finds the Neon compute asleep and slow to wake runs late instead of
+ *      failing on its first query; if the database still does not answer, the
+ *      handler runs anyway and reports the failure as it always has;
  *   1. a killed job ("cron:<job>" off on /platform/ops) answers
  *      200 {ok:true, skipped:"killed"} without running;
  *   2. a start heartbeat before the handler and a finish heartbeat after it --
@@ -46,6 +51,24 @@ export function cronRoute(
 ): (request: NextRequest) => Promise<Response> {
   return async function cronGuarded(request: NextRequest): Promise<Response> {
     if (!authorized(request)) return handler(request);
+
+    if (process.env.DATABASE_URL) {
+      const wake = await waitForDatabase();
+      if (!wake.ok) {
+        createLogger({ context: { route: `cron/${job}` } }).error("database did not answer; running the job anyway", {
+          job,
+          attempts: wake.attempts,
+          waitedMs: wake.waitedMs,
+          error: wake.error,
+        });
+      } else if (wake.attempts > 1) {
+        createLogger({ context: { route: `cron/${job}` } }).warn("database was waking; the job waited for it", {
+          job,
+          attempts: wake.attempts,
+          waitedMs: wake.waitedMs,
+        });
+      }
+    }
 
     if (await isKilled(cronKillKey(job))) {
       createLogger({ context: { route: `cron/${job}` } }).warn("cron skipped: kill switch is on", { job });
