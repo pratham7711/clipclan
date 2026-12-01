@@ -28,15 +28,23 @@ export function CampaignMoreMenu({
   const router = useRouter();
   const confirm = useConfirm();
   const [source, setSource] = useState<SetupSourceResponse | null>(null);
+  /* Whether the setup read has answered. Until it has, the menu stays away: a
+     menu opened inside that second listed Delete alone, and Save as template
+     appeared only on reopening it (measured on prod, 2026-12-01). */
+  const [settled, setSettled] = useState(false);
   const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
-    void fetchSetupSource("campaign", campaignId).then((read) => {
-      if (live && read.ok) setSource(read.source);
-    });
+    void fetchSetupSource("campaign", campaignId)
+      .then((read) => {
+        if (live && read.ok) setSource(read.source);
+      })
+      .finally(() => {
+        if (live) setSettled(true);
+      });
     return () => {
       live = false;
     };
@@ -67,7 +75,7 @@ export function CampaignMoreMenu({
   }
 
   const canSave = Boolean(source?.canSave);
-  if (!canSave && !canDelete) return null;
+  if (!settled || (!canSave && !canDelete)) return null;
 
   return (
     <span className="cc-page-more" data-action-group="campaign-more">
