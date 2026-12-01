@@ -5,6 +5,7 @@ import { LegalShell, LegalSection, LEGAL } from "@/components/LegalShell";
 import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "About",
   description: `What ${LEGAL.name} is, who uses it, what it reads from a connected account, and how to reach us.`,
 };

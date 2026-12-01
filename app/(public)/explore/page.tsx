@@ -35,6 +35,7 @@ const PITCH = SHOW_MONEY
     };
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/explore" },
   title: `Creator Marketplace — ${PITCH.tagline} | ${BRAND.name}`,
   description: PITCH.description,
   openGraph: {

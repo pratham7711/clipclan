@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { BRAND } from "@/lib/brand";
+import { clipclanStructuredData, jsonLd } from "@/lib/seo/structuredData";
 import { LandingBoard } from "./LandingBoard";
 import { LandingHeroVisual } from "./LandingHeroVisual";
 import { Ledger } from "./LandingLedger";
@@ -20,10 +21,13 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
+  alternates: { canonical: "/" },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
     type: "website",
+    url: "/",
+    siteName: BRAND.name,
     images: [{ url: "/landing/og.jpg", width: 1200, height: 630, alt: BRAND.name }],
   },
   twitter: {
@@ -66,6 +70,8 @@ export default function Home() {
       <a href="#content" className="lp-skip">
         Skip to content
       </a>
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(clipclanStructuredData(DESCRIPTION)) }} />
 
       <SiteHeader onHome />
 

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { LegalShell, LegalSection, LEGAL } from "@/components/LegalShell";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms" },
   title: "Terms of Service",
   description: `The terms that govern use of ${LEGAL.name}.`,
 };

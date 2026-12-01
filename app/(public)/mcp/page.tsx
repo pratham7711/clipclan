@@ -16,6 +16,7 @@ const TITLE = `${BRAND.name} MCP — your campaigns in Claude`;
 const DESCRIPTION = `Connect ${BRAND.name} to Claude and ask about campaigns, posts and creators in plain words. Sign in once; no keys to copy.`;
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/mcp" },
   title: TITLE,
   description: DESCRIPTION,
   openGraph: { title: TITLE, description: DESCRIPTION, type: "website", images: [{ url: "/landing/og.jpg", width: 1200, height: 630, alt: BRAND.name }] },

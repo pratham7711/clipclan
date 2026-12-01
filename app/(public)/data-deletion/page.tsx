@@ -4,6 +4,7 @@ import { LegalShell, LegalSection, LEGAL } from "@/components/LegalShell";
 import { metaDeletionStatus } from "@/lib/oauth/metaDeletionStatus";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/data-deletion" },
   title: "Data deletion",
   description: `How to delete the data ${LEGAL.name} holds about you: disconnect an account, delete your creator account, remove the app from Meta, or email us.`,
 };

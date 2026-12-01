@@ -262,18 +262,8 @@ export function appBaseUrl(): string {
   return base.replace(/\/+$/, "");
 }
 
-/* Google accepts a redirect URI only on the consent screen's authorized domain,
-   madeboring.com, whose branding is verified. Adding clipclan.app there would
-   put that branding back into review, so on clipclan.app Google is handed the
-   madeboring.com callback instead: madeboring.com answers it with a 308 to
-   clipclan.app, path and query kept, and the callback runs here with this
-   host's state cookie. The token exchange sends the same URI. */
-const GOOGLE_CALLBACK_BASE: Record<string, string> = { "https://clipclan.app": "https://madeboring.com" };
-
 export function redirectUri(platform: OAuthPlatform): string {
-  const base = appBaseUrl();
-  const host = platform === "youtube" ? GOOGLE_CALLBACK_BASE[base] ?? base : base;
-  return `${host}/api/portal/connections/${platform}/callback`;
+  return `${appBaseUrl()}/api/portal/connections/${platform}/callback`;
 }
 
 function flagOn(name: string | undefined): boolean {

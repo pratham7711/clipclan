@@ -5,6 +5,7 @@ import { LegalShell, LegalSection, LegalPlatform, LEGAL } from "@/components/Leg
 import { PlatformTile } from "@/components/ui/PlatformTile";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy Policy",
   description: `How ${LEGAL.name} collects, uses, and protects your data, including data from connected TikTok, Instagram, YouTube, Facebook Page and Threads accounts, and public profile lookups.`,
 };
