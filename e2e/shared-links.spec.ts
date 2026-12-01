@@ -207,3 +207,36 @@ test.describe('Signed out, on a phone', () => {
     await context.close();
   });
 });
+
+test.describe('A campaign report link', () => {
+  /* QA on clipclan.app, 2026-12-01: a deleted campaign's /share link kept
+     serving the whole report to anyone holding it. The campaign is made here,
+     not taken from the fixture, because the invite test still needs that one. */
+  test('stops serving the report once its campaign is deleted', async ({ browser }) => {
+    const api = session.request;
+    const title = `E2E Deleted Report ${Date.now()}`;
+    const campaign = await json<{ id: string }>(
+      await api.post('/api/campaigns', { data: { title, status: 'IN_PROGRESS' } }),
+      'create campaign',
+    );
+    const { link } = await json<{ link: { token: string; path: string } }>(
+      await api.post(`/api/campaigns/${campaign.id}/share`),
+      'share campaign',
+    );
+
+    const context = await signedOut(browser);
+    const page = await context.newPage();
+    await page.goto(link.path);
+    await expect(page.getByText(title).first()).toBeVisible({ timeout: 30000 });
+    expect((await context.request.get(`/api/share/${link.token}/export`)).status()).toBe(200);
+
+    const deleted = await api.delete(`/api/campaigns/${campaign.id}`);
+    expect(deleted.ok(), await deleted.text()).toBe(true);
+
+    await page.goto(link.path);
+    await expect(page.getByText('This report link is no longer active')).toBeVisible({ timeout: 30000 });
+    await expect(page.getByText(title)).toHaveCount(0);
+    expect((await context.request.get(`/api/share/${link.token}/export`)).status()).toBe(404);
+    await context.close();
+  });
+});

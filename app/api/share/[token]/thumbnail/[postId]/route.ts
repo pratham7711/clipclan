@@ -5,6 +5,7 @@ import { readStoredThumbnail } from "@/lib/posts/thumbnailStore";
 import { NOT_REMOVED } from "@/lib/posts/removed";
 import { serveThumbnail } from "@/lib/posts/thumbnailResponse";
 import { parseShareVisibility } from "@/lib/reports/shareVisibility";
+import { liveShareWhere } from "@/lib/reports/liveShareLink";
 
 export const runtime = "nodejs";
 
@@ -45,7 +46,7 @@ function shareLink(token: string): Promise<Link> {
 
 async function lookUp(token: string): Promise<Link> {
   const link = await db.report.findUnique({
-    where: { shareToken: token },
+    where: liveShareWhere(token),
     select: { isPublic: true, config: true, orgId: true, campaignId: true },
   });
   const config = (link?.config as { kind?: string } | null) ?? {};

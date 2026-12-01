@@ -5,6 +5,7 @@ import { imageDimension, resizeImage } from "@/lib/media/proxyImage";
 import { readStoredAvatar } from "@/lib/creators/avatarStore";
 import { serveAvatar } from "@/lib/creators/avatarResponse";
 import { parseShareVisibility } from "@/lib/reports/shareVisibility";
+import { liveShareWhere } from "@/lib/reports/liveShareLink";
 
 export const runtime = "nodejs";
 
@@ -38,7 +39,7 @@ function creatorsOnLink(token: string): Promise<Creators> {
 
 async function lookUp(token: string): Promise<Creators> {
   const link = await db.report.findUnique({
-    where: { shareToken: token },
+    where: liveShareWhere(token),
     select: { isPublic: true, config: true, orgId: true, campaignId: true },
   });
   const config = (link?.config as { kind?: string } | null) ?? {};

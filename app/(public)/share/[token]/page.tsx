@@ -13,6 +13,7 @@ import { readSongSoundIds } from "@/lib/songs/songSounds";
 import { shareArtworkPath, shareSoundCoverPath } from "@/lib/postMedia";
 import { storedCampaignThumbnails } from "@/lib/campaigns/thumbnailCopy";
 import { loadCampaignRules } from "@/lib/campaigns/rules";
+import { liveShareWhere } from "@/lib/reports/liveShareLink";
 
 const SHARE_KIND = "campaign-performance";
 
@@ -24,7 +25,7 @@ const SHARE_KIND = "campaign-performance";
  */
 const loadShareLink = cache((token: string) =>
   db.report.findUnique({
-    where: { shareToken: token },
+    where: liveShareWhere(token),
     include: {
       campaign: {
         select: {

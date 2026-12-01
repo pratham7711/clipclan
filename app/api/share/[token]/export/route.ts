@@ -13,6 +13,7 @@ import { postMeasuredAt, postStatus } from "@/lib/posts/postStatus";
 // spreadsheet would run rather than read -- a creator display name is user text
 // and this file is opened in Excel more often than anywhere else.
 import { csvCell } from "@/lib/csv";
+import { liveShareWhere } from "@/lib/reports/liveShareLink";
 
 /**
  * GET /api/share/[token]/export — the post list behind a shared report, as CSV.
@@ -61,7 +62,7 @@ export async function GET(
   }
 
   const link = await db.report.findUnique({
-    where: { shareToken: token },
+    where: liveShareWhere(token),
     select: {
       isPublic: true,
       config: true,

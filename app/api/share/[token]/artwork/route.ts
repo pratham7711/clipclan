@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { imageDimension, resizeImage } from "@/lib/media/proxyImage";
 import { serveThumbnail } from "@/lib/posts/thumbnailResponse";
 import { readStoredCampaignThumbnail } from "@/lib/campaigns/thumbnailCopy";
+import { liveShareWhere } from "@/lib/reports/liveShareLink";
 
 export const runtime = "nodejs";
 
@@ -18,7 +19,7 @@ const SHARE_KIND = "campaign-performance";
 export async function GET(req: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const link = await db.report.findUnique({
-    where: { shareToken: token },
+    where: liveShareWhere(token),
     select: { isPublic: true, config: true, orgId: true, campaignId: true, campaign: { select: { orgId: true } } },
   });
   const config = (link?.config as { kind?: string } | null) ?? {};

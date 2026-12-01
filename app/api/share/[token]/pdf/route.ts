@@ -7,6 +7,7 @@ import { CampaignPerformancePDF } from "@/lib/reports/CampaignPerformancePDF";
 import { parseShareVisibility } from "@/lib/reports/shareVisibility";
 import { rateLimit } from "@/lib/rateLimit";
 import { getRequestIp } from "@/lib/request";
+import { liveShareWhere } from "@/lib/reports/liveShareLink";
 
 const SHARE_KIND = "campaign-performance";
 
@@ -42,7 +43,7 @@ export async function GET(
   }
 
   const link = await db.report.findUnique({
-    where: { shareToken: token },
+    where: liveShareWhere(token),
     include: {
       campaign: { select: { id: true, orgId: true, title: true, budget: true, currency: true } },
     },

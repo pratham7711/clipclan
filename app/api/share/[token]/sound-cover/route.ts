@@ -4,6 +4,7 @@ import { imageDimension, resizeImage } from "@/lib/media/proxyImage";
 import { serveThumbnail } from "@/lib/posts/thumbnailResponse";
 import { readStoredSoundCover } from "@/lib/sounds/coverStore";
 import { readSongSoundIds } from "@/lib/songs/songSounds";
+import { liveShareWhere } from "@/lib/reports/liveShareLink";
 
 export const runtime = "nodejs";
 
@@ -25,7 +26,7 @@ const SHARE_KIND = "campaign-performance";
 export async function GET(req: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const link = await db.report.findUnique({
-    where: { shareToken: token },
+    where: liveShareWhere(token),
     select: {
       isPublic: true,
       config: true,

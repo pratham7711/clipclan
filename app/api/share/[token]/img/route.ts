@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { imageDimension, proxyImage } from "@/lib/media/proxyImage";
+import { liveShareWhere } from "@/lib/reports/liveShareLink";
 
 /**
  * GET /api/share/[token]/img?u=… — the image proxy, for the one page with no session.
@@ -44,7 +45,7 @@ async function linkIsLive(token: string): Promise<boolean> {
   if (seen && now - seen.at < TTL_MS) return seen.ok;
 
   const link = await db.report.findUnique({
-    where: { shareToken: token },
+    where: liveShareWhere(token),
     select: { isPublic: true, config: true },
   });
   const config = (link?.config as { kind?: string } | null) ?? {};
