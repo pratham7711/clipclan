@@ -193,7 +193,7 @@ export default function SharedListView({
           {matches.slice(0, shown).map((c) => (
             <li key={c.id} className="cc-sl-card">
               <div className="cc-sl-card-head">
-                <CreatorAvatar id={c.id} name={c.name} size="lg" src={avatarSrc(c.id)} />
+                <CreatorAvatar id={c.id} name={c.name} size="lg" src={c.avatarVersion ? `${avatarSrc(c.id)}&v=${encodeURIComponent(c.avatarVersion)}` : undefined} version={c.avatarVersion} />
                 <div className="cc-sl-card-name">
                   <p title={c.name}>{c.name}</p>
                   <p>@{c.handle}</p>

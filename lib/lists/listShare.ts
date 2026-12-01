@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { rosterTablesReady } from "@/lib/creators/rosterTables";
+import { storedAvatarVersions } from "@/lib/creators/avatarStore";
 
 /**
  * A creator list shared as a public, read-only page (/l/<token>).
@@ -48,6 +49,9 @@ export type SharedCreator = {
   tags: string[];
   audienceCountry: string | null;
   rate: number | null;
+  /** When the stored picture was taken (base 36), or null when none is
+   *  stored: the page then shows initials and asks for nothing. */
+  avatarVersion: string | null;
 };
 
 export type SharedList = {
@@ -137,7 +141,7 @@ export async function sharedListCreators(share: SharedList): Promise<SharedCreat
     },
   });
   const ids = items.map((i) => i.creator.id);
-  const [links, details] = await Promise.all([
+  const [links, details, stored] = await Promise.all([
     db.creatorProfileLink.findMany({
       where: { orgId: share.orgId, creatorId: { in: ids } },
       orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
@@ -146,6 +150,7 @@ export async function sharedListCreators(share: SharedList): Promise<SharedCreat
     fields.audienceCountry
       ? db.creatorDetail.findMany({ where: { orgId: share.orgId, creatorId: { in: ids } }, select: { creatorId: true, audienceCountry: true } })
       : Promise.resolve([] as { creatorId: string; audienceCountry: string | null }[]),
+    storedAvatarVersions(ids, share.orgId),
   ]);
   const linksBy = new Map<string, typeof links>();
   for (const l of links) linksBy.set(l.creatorId, [...(linksBy.get(l.creatorId) ?? []), l]);
@@ -167,6 +172,7 @@ export async function sharedListCreators(share: SharedList): Promise<SharedCreat
       tags: fields.tags ? c.tagLinks.map((t) => t.tag.name).sort((a, b) => a.localeCompare(b)) : [],
       audienceCountry: fields.audienceCountry ? (audienceBy.get(c.id) ?? null) : null,
       rate: fields.price ? c.rate : null,
+      avatarVersion: stored.has(c.id) ? stored.get(c.id)!.toString(36) : null,
     };
   });
 }

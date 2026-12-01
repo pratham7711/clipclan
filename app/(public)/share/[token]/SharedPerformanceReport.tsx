@@ -244,9 +244,9 @@ export default function SharedPerformanceReport({
      lands before onError is attached, and the row keeps a broken image. */
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => setHydrated(true), []);
-  const avatarSources = (row: { creatorId: string; avatarUrl?: string | null }) =>
+  const avatarSources = (row: { creatorId: string; avatarUrl?: string | null; avatarStored?: boolean }) =>
     !hydrated ? [] : [
-      `/api/share/${encodeURIComponent(token)}/avatar/${encodeURIComponent(row.creatorId)}?w=64`,
+      row.avatarStored === false ? null : `/api/share/${encodeURIComponent(token)}/avatar/${encodeURIComponent(row.creatorId)}?w=64`,
       shareImgSrc(token, row.avatarUrl ?? null, 56),
     ].filter((u): u is string => Boolean(u));
   /* How many header pictures have failed so far: the audio's cover, then the

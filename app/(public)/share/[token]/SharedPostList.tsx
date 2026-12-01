@@ -232,7 +232,7 @@ export default function SharedPostList({
                   stop still named "@handle". */}
               <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
                 {showCreators && post.creator?.id && (
-                  <SharedCreatorAvatar token={token} creatorId={post.creator.id} avatarUrl={post.creator.avatarUrl ?? null} />
+                  <SharedCreatorAvatar token={token} creatorId={post.creator.id} avatarUrl={post.creator.avatarUrl ?? null} stored={post.creator.avatarStored} />
                 )}
               {post.postUrl ? (
                 <a
@@ -374,14 +374,14 @@ function SharedPostTable({ rows, showCreators }: { rows: Row[]; showCreators: bo
 /* A 20px picture beside the handle: the stored copy first, the creator's own
    CDN link through the share proxy second, and nothing at all after that --
    the handle beside it already names the creator. */
-function SharedCreatorAvatar({ token, creatorId, avatarUrl }: { token: string; creatorId: string; avatarUrl: string | null }) {
+function SharedCreatorAvatar({ token, creatorId, avatarUrl, stored }: { token: string; creatorId: string; avatarUrl: string | null; stored?: boolean }) {
   const [miss, setMiss] = useState(0);
   /* Not rendered server-side: a 404 there arrives before onError is attached. */
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => setHydrated(true), []);
   if (!hydrated) return null;
   const sources = [
-    `/api/share/${encodeURIComponent(token)}/avatar/${encodeURIComponent(creatorId)}?w=64`,
+    stored === false ? null : `/api/share/${encodeURIComponent(token)}/avatar/${encodeURIComponent(creatorId)}?w=64`,
     shareImgSrc(token, avatarUrl, 64),
   ].filter((u): u is string => Boolean(u));
   const src = sources[miss];

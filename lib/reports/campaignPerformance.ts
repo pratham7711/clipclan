@@ -21,6 +21,7 @@ import { isMissingSongStreamTable } from "@/lib/songs/streamSnapshotDdl";
 import { isMissingSongLinkColumn } from "@/lib/songs/songLinkDdl";
 import { readSongSounds, type SongSoundRow } from "@/lib/songs/songSounds";
 import type { ActivationStatus } from "@/lib/generated/prisma/client";
+import { storedAvatarVersions } from "@/lib/creators/avatarStore";
 
 /**
  * The rest of the cache key says which data the entry holds. This says which
@@ -113,6 +114,9 @@ export type CampaignPerformance = {
     name: string;
     handle: string | null;
     avatarUrl: string | null;
+    /** Whether a picture is stored for the creator, so a report asks the stored
+     *  route only when it will answer. Absent on payloads built before it. */
+    avatarStored?: boolean;
     posts: number;
     /** Null when none of the creator's posts had its views read -- see knownViews. */
     views: number | null;
@@ -192,7 +196,7 @@ export type SharedPostRow = {
   lastSyncedAt: string | null;
   /** Null when the link hides creators, exactly as the leaderboard is withheld,
    *  and on a post nobody could attribute (see `unattributed`). */
-  creator: { id: string; name: string; handle: string | null; avatarUrl: string | null } | null;
+  creator: { id: string; name: string; handle: string | null; avatarUrl: string | null; avatarStored?: boolean } | null;
   /**
    * Filed under the org's Unattributed row: the link named nobody and the
    * platform would not say. The row's reserved name is a filing label of ours,
@@ -678,6 +682,13 @@ async function computeCampaignPerformanceUncached(
   ]);
 
   const statusByCreator = new Map(activations.map((a) => [a.creatorId, a.status]));
+  /* The creators with a stored picture. The public report asked the stored
+     route for every creator and logged a 404 for each one without (QA,
+     2026-12-01); it now asks only for these. */
+  const storedAvatars = await storedAvatarVersions([...new Set(posts.map((p) => p.creator.id))], campaign.orgId).catch(
+    () => null,
+  );
+  const avatarStored = (creatorId: string) => (storedAvatars ? storedAvatars.has(creatorId) : undefined);
 
   const views = posts.reduce((s, p) => s + (p.viewsCount ?? 0), 0);
 
@@ -809,6 +820,7 @@ async function computeCampaignPerformanceUncached(
         name: creator.name,
         handle: creator.handle ?? null,
         avatarUrl: creator.avatarUrl,
+        avatarStored: avatarStored(creator.id),
         posts: creatorPosts.length,
         views: knownViews(creatorPosts),
         engagements: creatorEngagements,
@@ -861,6 +873,7 @@ async function computeCampaignPerformanceUncached(
               name: p.creator.name,
               handle: p.creator.handle,
               avatarUrl: p.creator.avatarUrl,
+              avatarStored: avatarStored(p.creator.id),
             },
         unattributed: isUnattributedCreator(p.creator),
         views,

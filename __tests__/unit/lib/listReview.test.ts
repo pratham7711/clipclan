@@ -42,6 +42,7 @@ const creator = (id: string, rate: number | null = null): SharedCreator => ({
   tags: [],
   audienceCountry: null,
   rate,
+  avatarVersion: null,
 });
 const detail = (itemId: string, over: Partial<ItemDetail> & Record<string, unknown>) => ({
   itemId,

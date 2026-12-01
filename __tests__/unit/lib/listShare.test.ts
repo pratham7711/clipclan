@@ -7,6 +7,7 @@ jest.mock("@/lib/db", () => ({
     creatorListItem: { findMany: jest.fn() },
     creatorProfileLink: { findMany: jest.fn() },
     creatorDetail: { findMany: jest.fn() },
+    creatorAvatar: { findMany: jest.fn().mockResolvedValue([]) },
   },
 }));
 jest.mock("@/lib/creators/rosterTables", () => ({ rosterTablesReady: jest.fn().mockResolvedValue(true) }));
@@ -127,7 +128,16 @@ describe("sharedListCreators", () => {
       tags: ["Anime", "Motivation"],
       audienceCountry: "Brazil",
       rate: null,
+      avatarVersion: null,
     });
+  });
+
+  /* QA, 2026-12-01: the shared page asked the avatar route for every creator
+     and logged a 404 for each one with no stored picture. */
+  it("names a stored picture by when it was taken, and has none to name otherwise", async () => {
+    mdb.creatorAvatar.findMany.mockResolvedValueOnce([{ creatorId: "c1", fetchedAt: new Date(36 ** 3) }]);
+    expect((await sharedListCreators(share()))[0].avatarVersion).toBe("1000");
+    expect((await sharedListCreators(share()))[0].avatarVersion).toBeNull();
   });
 
   it("leaves out each field that is switched off", async () => {

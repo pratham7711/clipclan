@@ -21,6 +21,7 @@ jest.mock("@/lib/db", () => ({
     // The audio curve is bucketed to the org's chart granularity; none set
     // means the default, daily.
     organization: { findUnique: jest.fn().mockResolvedValue(null) },
+    creatorAvatar: { findMany: jest.fn().mockResolvedValue([]) },
     // The cache key is a stamp read off the campaign's own state.
     $queryRaw: jest.fn(),
   },
@@ -125,6 +126,22 @@ describe("computeCampaignPerformance leaves removed posts out", () => {
 });
 
 describe("computeCampaignPerformance engagement provenance", () => {
+  /* QA, 2026-12-01: the public report asked the stored-avatar route for every
+     creator and logged a 404 for each one with no stored picture. */
+  it("says which creators have a stored picture, on the leaderboard and on each post", async () => {
+    mockDb.post.findMany.mockResolvedValue([post()]);
+    (db as unknown as { creatorAvatar: { findMany: jest.Mock } }).creatorAvatar.findMany.mockResolvedValueOnce([
+      { creatorId: "creator-1", fetchedAt: new Date("2026-11-30") },
+    ]);
+    const stored = await computeCampaignPerformance(campaign);
+    expect(stored.leaderboard[0].avatarStored).toBe(true);
+    expect(stored.posts[0].creator?.avatarStored).toBe(true);
+
+    const none = await computeCampaignPerformance(campaign);
+    expect(none.leaderboard[0].avatarStored).toBe(false);
+    expect(none.posts[0].creator?.avatarStored).toBe(false);
+  });
+
   it("reports no engagement figures when nothing was ever fetched", async () => {
     mockDb.post.findMany.mockResolvedValue([post()]);
 
