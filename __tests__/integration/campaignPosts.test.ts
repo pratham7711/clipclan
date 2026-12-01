@@ -8,7 +8,7 @@ import { PATCH } from '@/app/api/campaigns/[id]/posts/[postId]/route';
 jest.mock('@/lib/db', () => ({
   db: {
     campaign: { findFirst: jest.fn() },
-    creator: { findFirst: jest.fn(), create: jest.fn() },
+    creator: { findFirst: jest.fn(), create: jest.fn(), deleteMany: jest.fn().mockResolvedValue({ count: 1 }) },
     $transaction: jest.fn(),
     $queryRaw: jest.fn(),
     creatorSocialAccount: { findFirst: jest.fn() },
@@ -435,6 +435,88 @@ describe('POST /api/campaigns/[id]/posts', () => {
     expect(mockDb.creator.create).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ handle: 'newface', orgId: 'org-1' }) })
     );
+  });
+
+  /* Prod, 2026-12-01: a made-up TikTok link was saved as a post that read
+     "Not synced yet", with a creator named after the link, and only a manual
+     refresh then heard TikTok say there was no such post. */
+  it('refuses a link the platform says has no post, and drops the creator it made for it', async () => {
+    mockDb.creator.findFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValue({ id: 'c-new', orgId: 'org-1', handle: 'nobody', deletedAt: null });
+    mockDb.creator.create.mockResolvedValue({ id: 'c-new', name: 'nobody', handle: 'nobody' });
+    (fetchPostMetrics as jest.Mock).mockResolvedValueOnce({
+      platform: 'TIKTOK',
+      platformPostId: '7000000000000000001',
+      viewsCount: 0,
+      likesCount: 0,
+      commentsCount: 0,
+      engagementRate: 0,
+      fetchReason: 'post-deleted',
+    });
+
+    const req = makeRequest('http://localhost/api/campaigns/camp-1/posts', {
+      method: 'POST',
+      body: JSON.stringify({ postUrl: 'https://www.tiktok.com/@nobody/video/7000000000000000001' }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const res = await POST(req, makeParams('camp-1'));
+    const body = await res.json();
+
+    expect(res.status).toBe(422);
+    expect(body.error).toBe('post_not_found');
+    expect(body.message).toBe('TikTok has no post at this link. Check the link and add it again.');
+    expect(mockDb.post.create).not.toHaveBeenCalled();
+    expect(mockDb.creator.deleteMany).toHaveBeenCalledWith({
+      where: { id: 'c-new', orgId: 'org-1', posts: { none: {} } },
+    });
+  });
+
+  it('refuses a dead link for a creator already on the roster without touching them', async () => {
+    (fetchPostMetrics as jest.Mock).mockResolvedValueOnce({
+      platform: 'YOUTUBE',
+      platformPostId: 'gone12345ab',
+      viewsCount: 0,
+      likesCount: 0,
+      commentsCount: 0,
+      engagementRate: 0,
+      fetchReason: 'post-deleted',
+    });
+
+    const req = makeRequest('http://localhost/api/campaigns/camp-1/posts', {
+      method: 'POST',
+      body: JSON.stringify({ postUrl: 'https://youtube.com/watch?v=gone12345ab', creatorId: 'c1' }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const res = await POST(req, makeParams('camp-1'));
+
+    expect(res.status).toBe(422);
+    expect((await res.json()).message).toBe('YouTube has no post at this link. Check the link and add it again.');
+    expect(mockDb.post.create).not.toHaveBeenCalled();
+    expect(mockDb.creator.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it('still saves a post whose read failed for any other reason', async () => {
+    (fetchPostMetrics as jest.Mock).mockResolvedValueOnce({
+      platform: 'TIKTOK',
+      platformPostId: '7684142520015621384',
+      viewsCount: 0,
+      likesCount: 0,
+      commentsCount: 0,
+      engagementRate: 0,
+      fetchReason: 'platform-refused',
+    });
+    mockDb.post.create.mockResolvedValue({ id: 'post-new', creator: { id: 'c1', handle: '@jane' } });
+
+    const req = makeRequest('http://localhost/api/campaigns/camp-1/posts', {
+      method: 'POST',
+      body: JSON.stringify({ postUrl: 'https://www.tiktok.com/@jane/video/7684142520015621384', creatorId: 'c1' }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const res = await POST(req, makeParams('camp-1'));
+
+    expect(res.status).toBe(201);
+    expect(mockDb.post.create).toHaveBeenCalled();
   });
 
   /* The defect this guards, as it happened: ten Instagram reels by

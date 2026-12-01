@@ -501,6 +501,28 @@ export async function POST(
       await tiktokSandbox?.close().catch(() => {});
     }
 
+    /* The platform answered that no post exists at this link. Nothing has been
+       tracked yet, so this is a mistyped or dead link, and saving it left a
+       card that read "Not synced yet" until a refresh, with a creator named
+       after the link on the roster. The two-check rule in lib/posts/postStatus
+       guards posts that were once read live; this one never was. The creator
+       made for it by this request goes too, unless a post of another request
+       already joined it (a creator holding posts cannot be deleted). */
+    if (metrics?.fetchReason === "post-deleted") {
+      if (addedCreator) {
+        await db.creator
+          .deleteMany({ where: { id: addedCreator.id, orgId, posts: { none: {} } } })
+          .catch(() => undefined);
+      }
+      return NextResponse.json(
+        {
+          error: "post_not_found",
+          message: `${platformLabel(metrics.platform ?? detectedPlatform) || "The platform"} has no post at this link. Check the link and add it again.`,
+        },
+        { status: 422 },
+      );
+    }
+
     const initialStatus: PostStatus = campaign.postApprovalMode === "AUTO_APPROVED" ? "APPROVED" : "PENDING_REVIEW";
     /* hasMetricCounts (inside measuredForNewPost, with the shared validation
        gate) also refuses a reading with more likes than views, and the counts
