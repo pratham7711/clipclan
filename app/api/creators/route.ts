@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { db } from "@/lib/db";
 import { authenticateRequest, getAuditActor } from "@/lib/authenticate";
 import { requirePermission } from "@/lib/authz";
@@ -12,6 +12,8 @@ import { DEFAULT_CREATOR_SORT } from "@/lib/listParams";
 import { rosterTablesReady } from "@/lib/creators/rosterTables";
 import { lookupNewCreatorViaAgency } from "@/lib/creators/agencyLookup";
 import { creatorsByProfileLink } from "@/lib/creators/linkLookup";
+import { normalizeHandle, profileUrl } from "@/lib/creators/importParse";
+import { refreshRosterProfiles } from "@/lib/creators/profileRefresh";
 
 const listCreatorsQuerySchema = creatorFilterSchema.extend({
   page: pageParam,
@@ -181,6 +183,23 @@ export async function POST(request: NextRequest) {
       handle: creator.handle,
     }).catch(() => null);
 
+    /* The account as the creator's primary profile link: the row the hourly
+       roster read (lib/creators/profileRefresh) selects on. Import writes it;
+       this route did not, so a creator added here was never read and showed
+       dashes on the roster and on every shortlist (QA, 2026-12-01). The
+       Instagram lookup above writes its own when it answered.
+
+       YouTube is read once more right after the response: its API answers
+       from here. TikTok and Instagram wait for the hourly run, which has the
+       egress and quota guards those need; a failed read here would stamp the
+       link and hold it back a day. */
+    if (!lookup?.ok) {
+      const link = await addPrimaryLink(orgId, creator.id, creator.platform, creator.handle);
+      if (link && creator.platform === "YOUTUBE") {
+        after(() => refreshRosterProfiles({ linkIds: [link], limit: 1, deadlineMs: 30_000 }).then(() => undefined).catch(() => undefined));
+      }
+    }
+
     return NextResponse.json(lookup ? { ...creator, lookup } : creator, { status: 201 });
   } catch (error) {
     console.error("Failed to create creator:", error);
@@ -188,5 +207,21 @@ export async function POST(request: NextRequest) {
       { error: "Failed to create creator" },
       { status: 500 }
     );
+  }
+}
+
+async function addPrimaryLink(orgId: string, creatorId: string, platform: string, rawHandle: string): Promise<string | null> {
+  if (!(platform === "TIKTOK" || platform === "INSTAGRAM" || platform === "YOUTUBE" || platform === "TWITTER")) return null;
+  const handle = normalizeHandle(platform, rawHandle);
+  if (!handle || !(await rosterTablesReady())) return null;
+  try {
+    const link = await db.creatorProfileLink.create({
+      data: { creatorId, orgId, platform, handle, url: profileUrl(platform, handle), isPrimary: true },
+      select: { id: true },
+    });
+    return link.id;
+  } catch {
+    // Already held (the unique org/platform/handle), or the table is mid-migration.
+    return null;
   }
 }

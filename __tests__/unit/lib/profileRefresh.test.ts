@@ -59,6 +59,15 @@ describe("refreshRosterProfiles", () => {
     expect(args.where.creator).toEqual({ deletedAt: null });
     expect(args.orderBy[0]).toEqual({ refreshedAt: { sort: "asc", nulls: "first" } });
     expect(args.take).toBe(40);
+    expect(args.where.id).toBeUndefined();
+  });
+
+  it("reads only the links it is given, still only when due (Add creator's one new link)", async () => {
+    mockDb.creatorProfileLink.findMany.mockResolvedValue([]);
+    await refreshRosterProfiles({ nowMs: NOW, linkIds: ["link-new"], limit: 1 });
+    const args = mockDb.creatorProfileLink.findMany.mock.calls[0][0];
+    expect(args.where.id).toEqual({ in: ["link-new"] });
+    expect(args.where.OR[0]).toEqual({ refreshedAt: null });
   });
 
   it("writes the primary account's figures onto the creator and stores its picture", async () => {

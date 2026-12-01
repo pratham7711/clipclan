@@ -57,7 +57,10 @@ export async function refreshRosterProfiles({
   readTikTokProfileRemote,
   readTikTokEmbedHtml,
   nowMs = Date.now(),
+  linkIds,
 }: {
+  /** Only these links, when given: Add creator reads the one it just made. */
+  linkIds?: string[];
   limit?: number;
   deadlineMs?: number;
   readTikTokProfileRemote?: (handle: string) => Promise<CreatorReadResult>;
@@ -75,6 +78,7 @@ export async function refreshRosterProfiles({
   const deadline = Date.now() + deadlineMs;
   const due = await db.creatorProfileLink.findMany({
     where: {
+      ...(linkIds ? { id: { in: linkIds } } : {}),
       platform: { in: READABLE },
       creator: { deletedAt: null },
       /* An account the platform says is gone waits a week, not a day (see
