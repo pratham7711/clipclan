@@ -9,13 +9,22 @@ import type { ActivityEvent, Campaign, PerformanceData } from "./types";
 import { PageHeader, Button as DsButton, Dropdown, LoadError, StatusTabs } from "@/components/ds";
 import { action } from "@/lib/ui/actions";
 
-const DATE_PRESETS = [
+/* days: null is "All": every post the org holds, whenever it was published.
+   The widest range used to be a year, so a campaign of older posts could never
+   add up to its own page's totals here (QA, 2026-12-01: 2 posts and 1.93B
+   views on the campaign, 1 post and 88M on the dashboard at 6M and at 1Y).
+   Analytics already offers All. */
+const DATE_PRESETS: { label: string; days: number | null }[] = [
   { label: "7D", days: 7 },
   { label: "30D", days: 30 },
   { label: "90D", days: 90 },
   { label: "6M", days: 180 },
   { label: "1Y", days: 365 },
+  { label: "All", days: null },
 ];
+/* The start of "All". Sent rather than left out, because the route reads a
+   missing from as six months; no platform this app reads predates it. */
+const ALL_FROM = "2000-01-01T00:00:00.000Z";
 
 const GRANULARITIES = [
   { value: "daily", label: "Daily" },
@@ -57,12 +66,13 @@ export default function DashboardClient(props: Props) {
   const [previous, setPrevious] = useState<PerformanceData | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [activeDays, setActiveDays] = useState(180);
+  const [activeDays, setActiveDays] = useState<number | null>(180);
   const [granularity, setGranularity] = useState<"daily" | "weekly" | "monthly">("monthly");
   const [section, setSection] = useState<"overview" | "performance" | "activity">("overview");
 
   const rangeParams = useCallback(() => {
     const to = new Date();
+    if (activeDays === null) return { from: ALL_FROM, to: to.toISOString() };
     const from = new Date();
     from.setDate(from.getDate() - activeDays);
     return { from: from.toISOString(), to: to.toISOString() };
@@ -71,10 +81,19 @@ export default function DashboardClient(props: Props) {
   const fetchFinancials = useCallback(async () => {
     setLoading(true);
     const { from, to } = rangeParams();
-    const prevFrom = new Date(new Date(from).getTime() - activeDays * 86_400_000).toISOString();
-    const prevReq = fetch(`/api/dashboard/financials?${new URLSearchParams({ from: prevFrom, to: from, granularity })}`)
-      .then((r) => (r.ok ? (r.json() as Promise<PerformanceData>) : null))
-      .catch(() => null);
+    /* All has no window before it, so no change pills. */
+    const prevReq =
+      activeDays === null
+        ? Promise.resolve(null)
+        : fetch(
+            `/api/dashboard/financials?${new URLSearchParams({
+              from: new Date(new Date(from).getTime() - activeDays * 86_400_000).toISOString(),
+              to: from,
+              granularity,
+            })}`,
+          )
+            .then((r) => (r.ok ? (r.json() as Promise<PerformanceData>) : null))
+            .catch(() => null);
     try {
       const res = await fetch(
         `/api/dashboard/financials?${new URLSearchParams({ from, to, granularity })}`
@@ -176,7 +195,7 @@ export default function DashboardClient(props: Props) {
           <OverviewSection
             financials={financials}
             previous={previous}
-            periodDays={activeDays}
+            periodDays={activeDays ?? undefined}
             loading={loading}
             widgets={widgets}
             fallbackCampaignCount={props.campaignCount}

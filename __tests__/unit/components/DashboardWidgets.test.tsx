@@ -170,3 +170,20 @@ describe("DashboardClient — changing the range", () => {
     expect(grid().getAttribute("aria-busy")).toBe("false");
   });
 });
+
+describe("DashboardClient — the All range", () => {
+  it("asks for every post since 2000 and no previous window", async () => {
+    stubRollup(measuredFinancials);
+    render(<DashboardClient {...baseProps} dashboardWidgets={["kpi_grid"]} />);
+    await screen.findByText("4");
+
+    stubRollup(measuredFinancials);
+    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    await screen.findByText("4");
+
+    const calls = (global.fetch as jest.Mock).mock.calls.map((c) => new URL(String(c[0]), "http://x"));
+    const financials = calls.filter((u) => u.pathname === "/api/dashboard/financials");
+    expect(financials).toHaveLength(1);
+    expect(financials[0].searchParams.get("from")).toBe("2000-01-01T00:00:00.000Z");
+  });
+});
