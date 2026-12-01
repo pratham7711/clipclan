@@ -8,6 +8,7 @@ jest.mock("@/lib/db", () => ({
     creatorProfileLink: { findMany: jest.fn() },
     creatorDetail: { findMany: jest.fn() },
     creatorAvatar: { findMany: jest.fn().mockResolvedValue([]) },
+    post: { groupBy: jest.fn().mockResolvedValue([]) },
   },
 }));
 jest.mock("@/lib/creators/rosterTables", () => ({ rosterTablesReady: jest.fn().mockResolvedValue(true) }));
@@ -63,6 +64,7 @@ beforeEach(() => {
     { creatorId: "c1", platform: "INSTAGRAM", handle: "mira.ig", url: "https://instagram.com/mira.ig", followersCount: 0, averageViews: null },
   ]);
   mdb.creatorDetail.findMany.mockResolvedValue([{ creatorId: "c1", audienceCountry: "Brazil" }]);
+  mdb.post.groupBy.mockResolvedValue([]);
 });
 
 describe("parseShareFields", () => {
@@ -148,6 +150,28 @@ describe("sharedListCreators", () => {
     expect(c.tags).toEqual([]);
     expect(c.audienceCountry).toBeNull();
     expect(mdb.creatorDetail.findMany).not.toHaveBeenCalled();
+  });
+
+  /* QA, 2026-12-02: the agency's list page showed each creator's average from
+     their posts while the client's link printed the stored column, which is 0
+     for nearly every creator -- so the client saw a dash where the agency saw a
+     number. */
+  it("shows the average measured from the posts, the figure the agency's list shows", async () => {
+    mdb.post.groupBy.mockResolvedValue([{ creatorId: "c1", _avg: { viewsCount: 225000.4 } }]);
+    const [c] = await sharedListCreators(share());
+    expect(c.averageViews).toBe(225000);
+    expect(mdb.post.groupBy.mock.calls[0][0].where.creatorId).toEqual({ in: ["c1"] });
+  });
+
+  it("falls back to the stored average only when no post has views, and prints nothing for a stored 0", async () => {
+    expect((await sharedListCreators(share()))[0].averageViews).toBe(9000);
+    mdb.creatorListItem.findMany.mockResolvedValue([{ creator: { ...creator, averageViews: 0 } }]);
+    expect((await sharedListCreators(share()))[0].averageViews).toBeNull();
+  });
+
+  it("does not read the posts when stats are switched off", async () => {
+    await sharedListCreators(share({ stats: false }));
+    expect(mdb.post.groupBy).not.toHaveBeenCalled();
   });
 
   it("shows price only when it is switched on", async () => {

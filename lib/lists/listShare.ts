@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { rosterTablesReady } from "@/lib/creators/rosterTables";
 import { storedAvatarVersions } from "@/lib/creators/avatarStore";
+import { deriveAverageViews } from "@/lib/creatorMetrics";
 
 /**
  * A creator list shared as a public, read-only page (/l/<token>).
@@ -141,7 +142,7 @@ export async function sharedListCreators(share: SharedList): Promise<SharedCreat
     },
   });
   const ids = items.map((i) => i.creator.id);
-  const [links, details, stored] = await Promise.all([
+  const [links, details, stored, measured] = await Promise.all([
     db.creatorProfileLink.findMany({
       where: { orgId: share.orgId, creatorId: { in: ids } },
       orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
@@ -151,6 +152,10 @@ export async function sharedListCreators(share: SharedList): Promise<SharedCreat
       ? db.creatorDetail.findMany({ where: { orgId: share.orgId, creatorId: { in: ids } }, select: { creatorId: true, audienceCountry: true } })
       : Promise.resolve([] as { creatorId: string; audienceCountry: string | null }[]),
     storedAvatarVersions(ids, share.orgId),
+    // The agency's own list page shows the average measured from the posts, with
+    // the stored column only as a fallback; the client must see the same figure,
+    // not the stored column alone (which reads 0 for nearly every creator).
+    fields.stats ? deriveAverageViews(ids) : Promise.resolve(new Map<string, number>()),
   ]);
   const linksBy = new Map<string, typeof links>();
   for (const l of links) linksBy.set(l.creatorId, [...(linksBy.get(l.creatorId) ?? []), l]);
@@ -168,7 +173,7 @@ export async function sharedListCreators(share: SharedList): Promise<SharedCreat
       handle: c.handle.replace(/^@+/, ""),
       accounts,
       followersCount: stat(c.followersCount),
-      averageViews: stat(c.averageViews),
+      averageViews: stat(measured.get(c.id) ?? c.averageViews),
       tags: fields.tags ? c.tagLinks.map((t) => t.tag.name).sort((a, b) => a.localeCompare(b)) : [],
       audienceCountry: fields.audienceCountry ? (audienceBy.get(c.id) ?? null) : null,
       rate: fields.price ? c.rate : null,
