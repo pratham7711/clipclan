@@ -43,6 +43,19 @@ export function formatDay(iso: string | null | undefined, opts: { utc?: boolean 
   return year(d) === year(new Date()) ? `${day} ${month}` : `${day} ${month} ${year(d)}`;
 }
 
+/** The viewer's calendar day for a timestamp, as YYYY-MM-DD. A chart that
+    groups posts by day must key on this, not on the ISO string's first ten
+    characters: those are the UTC day, so a reel posted at 01:00 in India sat
+    under the previous day's bar while formatDay printed "Posted" with the real
+    one. `timeZone` defaults to the viewer's own. */
+export function localDay(iso: string, timeZone?: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
 /** "today", "in 3 days", "2 days ago" -- for the one date a creator acts on. */
 export function relativeDay(iso: string | null | undefined, now: Date = new Date()): string {
   if (!iso) return "";

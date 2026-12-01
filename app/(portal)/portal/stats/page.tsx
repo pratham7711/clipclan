@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { PlatformInsights } from "@/lib/portal/creatorInsights";
 import { medianEngagementPerView, timesMedian, trendForAccount, type Trend } from "@/lib/portal/statsMath";
-import { ButtonLink, EmptyState, LoadFailed, Screen, SkeletonBlock, SourceLabel, formatDay, platformLabel } from "@/components/portal/app/ui";
+import { ButtonLink, EmptyState, LoadFailed, Screen, SkeletonBlock, SourceLabel, formatDay, localDay, platformLabel } from "@/components/portal/app/ui";
 import { portalSignInHere } from "@/lib/callbackPath";
 import { FigureStrip, Panel, SectionHeading, formatPercent, formatTimes, listWords, muted, type Figure } from "@/components/insights/parts";
 import {
@@ -212,7 +212,7 @@ function PostViews({ block }: { block: PlatformInsights }) {
   const posts = block.posts
     .filter((p): p is typeof p & { views: number } => typeof p.views === "number")
     .sort((a, b) => a.postedAt.localeCompare(b.postedAt))
-    .map((p) => ({ id: p.id, label: (p.caption ?? "Post").slice(0, 40), day: p.postedAt.slice(0, 10), value: p.views }));
+    .map((p) => ({ id: p.id, label: (p.caption ?? "Post").slice(0, 40), day: localDay(p.postedAt), value: p.views }));
   if (posts.length < 3) return null;
   const above = block.medianViews === null ? null : posts.filter((p) => p.value >= block.medianViews!).length;
   return (
