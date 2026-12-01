@@ -12577,7 +12577,9 @@ a.cc-platform-chip[data-problem]:hover {
   .cc-dt[data-phone-list] > tbody > tr:hover > td {
     background: none;
   }
-  .cc-dt[data-phone-list] > tbody > tr > td:not([data-lead], [data-phone]) {
+  /* Not the empty row's one cell: that is the message saying the list is
+     empty, and hiding it left a new org's Campaigns page a blank bar. */
+  .cc-dt[data-phone-list] > tbody > tr:not(.cc-dt-empty) > td:not([data-lead], [data-phone]) {
     display: none;
   }
   .cc-dt[data-phone-list] > tbody > tr > td[data-lead] {
@@ -12626,7 +12628,7 @@ a.cc-platform-chip[data-problem]:hover {
     grid-template-columns: minmax(0, 1fr) auto auto;
     padding-inline-end: var(--cc-sp-7);
   }
-  .cc-dt[data-phone-list][data-phone-actions] > tbody > tr > td:not([data-label], [data-lead]):last-child {
+  .cc-dt[data-phone-list][data-phone-actions] > tbody > tr:not(.cc-dt-empty) > td:not([data-label], [data-lead]):last-child {
     display: block;
     position: static;
     grid-column: 3;

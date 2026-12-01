@@ -206,6 +206,35 @@ test.describe('Responsive A — dashboard + campaigns surfaces', () => {
     });
   });
 
+  /* A list whose rows open a page becomes a one-line list on a phone, and the
+     rule that hid every cell but the name and the figure also hid the empty
+     row's message: a new org's Campaigns page was a blank bar at 390px
+     (clipclan.app, 2026-12-01). A search that matches nothing reaches the
+     same row in the seeded org. */
+  test('at 375 an empty campaign list still says it is empty', async () => {
+    const page = await context.newPage();
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/campaigns?status=ALL&q=zz-no-such-campaign-zz', { waitUntil: 'domcontentloaded' });
+
+    let ok = await hydrated(page, 'h1');
+    if (!ok) {
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      ok = await hydrated(page, 'h1');
+    }
+    if (!ok) {
+      await page.close();
+      test.fixme(true, 'empty-list@375: campaigns did not hydrate under dev server (Turbopack HMR artifact)');
+      return;
+    }
+
+    const message = page.locator('.cc-dt-empty > td');
+    await expect(message).toBeVisible({ timeout: 20000 });
+    await expect(message).toContainText('No campaigns match');
+    const box = await message.boundingBox();
+    expect(box?.height ?? 0, 'the empty message has height on a phone').toBeGreaterThan(60);
+    await page.close();
+  });
+
   test('at 375 the hamburger opens the sidebar drawer and a nav link navigates', async () => {
     const page = await context.newPage();
     await page.setViewportSize({ width: 375, height: 812 });
