@@ -6752,7 +6752,7 @@ button.cc-page-thumb {
   width: var(--cc-control-h);
   padding-inline: 0;
 }
-/* The campaign header's own overflow (SaveAsTemplateAction) is a MenuButton
+/* The campaign header's own overflow (CampaignMoreMenu) is a MenuButton
    around a .cc-icon-btn. Same box and the secondary button's colours, so the
    two kinds of overflow menu read as one control. */
 .cc-page-actions .cc-page-more .cc-icon-btn {
@@ -9512,6 +9512,20 @@ label.cc-dialog-option[data-disabled]:hover { background: transparent; }
   color: var(--spr-tile-ink-dim);
 }
 .spr-post-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* A landscape picture (a YouTube video, a Facebook clip) in this near-square
+   card lost close to half its width to the crop: "RICK ASTLEY" printed as
+   "CK STLEY". It is shown whole instead, over a blurred copy of itself so the
+   card keeps its colour rather than gaining two flat bars. */
+.spr-post-thumb[data-fit="contain"] { overflow: hidden; }
+.spr-post-thumb[data-fit="contain"] img { position: relative; object-fit: contain; }
+.spr-post-thumb-fill {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(14px) brightness(0.7);
+  transform: scale(1.15);
+}
 .spr-post-body {
   display: flex;
   flex-direction: column;
@@ -9681,6 +9695,10 @@ label.cc-dialog-option[data-disabled]:hover { background: transparent; }
     row-gap: 14px;
   }
   .spr-cover { grid-area: cover; }
+  .spr-head[data-cover="none"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "facts";
+  }
   .spr-head-body { display: contents; }
   .spr-title { grid-area: title; align-self: center; }
   /* Side by side on a phone, not stacked. Measured on a fresh 390px load of the

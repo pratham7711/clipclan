@@ -29,7 +29,7 @@ import { CampaignAudioSetup } from "@/components/campaigns/CampaignAudioSetup";
 import { CampaignSwitchesCard } from "./CampaignSwitchesCard";
 import { CampaignPictureCard } from "@/components/campaigns/CampaignPictureCard";
 import { CAMPAIGN_HEADER_ACTIONS_ID } from "@/components/campaigns/CampaignHeaderActions";
-import { SaveAsTemplateAction } from "@/components/campaigns/templates/SaveAsTemplateAction";
+import { CampaignMoreMenu } from "@/components/campaigns/CampaignMoreMenu";
 import { CampaignShareButton } from "@/components/campaigns/CampaignShareButton";
 import { NotFoundState } from "@/components/errors/NotFoundState";
 import { useCampaignListHref } from "@/lib/campaigns/listReturn";
@@ -167,6 +167,8 @@ type Campaign = {
   roster: RosterRow[];
   /** The Overview and Analytics figures, over every post on the campaign. */
   summary: CampaignPostSummary;
+  /* What this viewer's role may do on the page (the campaign read answers it). */
+  viewer?: { canDelete: boolean };
   brief: { content: string } | null;
   /** The rollups the reference computes per campaign, shown on Financials. */
   creatorRateTotals?: number | null;
@@ -742,7 +744,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
           <>
             <CampaignShareButton campaignId={id} campaignTitle={campaign.title} />
             <span id={CAMPAIGN_HEADER_ACTIONS_ID} className="cc-header-portal" />
-            <SaveAsTemplateAction campaignId={id} campaignTitle={campaign.title} />
+            <CampaignMoreMenu campaignId={id} campaignTitle={campaign.title} canDelete={campaign.viewer?.canDelete === true} />
           </>
         }
       />

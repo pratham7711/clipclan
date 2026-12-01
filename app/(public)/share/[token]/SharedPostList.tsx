@@ -85,6 +85,13 @@ export default function SharedPostList({
   // A thumbnail that fails to load leaves a blank rectangle with no way back, so
   // the failures are tracked and the card falls through to the placeholder.
   const [broken, setBroken] = useState<Set<string>>(new Set());
+  /* Posts whose picture is landscape, shown whole rather than cropped to the
+     card (see .spr-post-thumb[data-fit]). Learned from the picture itself, not
+     the platform: a YouTube Short is portrait and a Facebook clip may not be. */
+  const [wide, setWide] = useState<Set<string>>(new Set());
+  const markWide = (id: string, img: HTMLImageElement | null) => {
+    if (img && img.naturalWidth > img.naturalHeight * 1.2) setWide((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
+  };
   /* Clipster's report lets a brand find its own post among hundreds; the grid
      alone made that a scroll. Search, platform, sort, a table for scanning
      numbers, and pages -- all on the rows already in the payload, so a hidden-
@@ -184,20 +191,29 @@ export default function SharedPostList({
 
         return (
           <article key={post.id} className="spr-post">
-            <div className="spr-post-thumb">
+            <div className="spr-post-thumb" data-fit={wide.has(post.id) ? "contain" : undefined}>
               {thumb && !broken.has(post.id) ? (
-                <img
-                  src={thumb}
-                  alt={post.caption ? post.caption.slice(0, 60) : "Post thumbnail"}
-                  loading="lazy"
-                  decoding="async"
-                  onError={() => setBroken((prev) => new Set(prev).add(post.id))}
-                  /* Catches an error that fired before hydration attached
-                     onError, which otherwise left the browser's broken glyph. */
-                  ref={(img) => {
-                    if (img?.complete && img.naturalWidth === 0) setBroken((prev) => new Set(prev).add(post.id));
-                  }}
-                />
+                <>
+                  {wide.has(post.id) && (
+                    <span className="spr-post-thumb-fill" aria-hidden="true" style={{ backgroundImage: `url("${thumb}")` }} />
+                  )}
+                  <img
+                    src={thumb}
+                    alt={post.caption ? post.caption.slice(0, 60) : "Post thumbnail"}
+                    loading="lazy"
+                    decoding="async"
+                    onLoad={(e) => markWide(post.id, e.currentTarget)}
+                    onError={() => setBroken((prev) => new Set(prev).add(post.id))}
+                    /* Catches a load or an error that fired before hydration
+                       attached the handlers, which otherwise left the browser's
+                       broken glyph or a cropped landscape picture. */
+                    ref={(img) => {
+                      if (!img?.complete) return;
+                      if (img.naturalWidth === 0) setBroken((prev) => (prev.has(post.id) ? prev : new Set(prev).add(post.id)));
+                      else markWide(post.id, img);
+                    }}
+                  />
+                </>
               ) : (
                 <ImageOff size={22} aria-hidden="true" />
               )}

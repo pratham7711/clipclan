@@ -218,6 +218,11 @@ export async function GET(
         return at ? { ...r, followersAt: at } : r;
       }),
       summary: summarizeCampaignPosts(posts),
+      /* What the signed-in viewer may do here, so the page offers only the
+         actions its role carries (DELETE checks the same permission). */
+      viewer: {
+        canDelete: result.actorType === "api_key" || (result.role != null && hasPermission(result.role, "campaigns:delete")),
+      },
     });
   } catch (error) {
     console.error("Failed to fetch campaign:", error);

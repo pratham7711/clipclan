@@ -340,12 +340,16 @@ export default function SharedPerformanceReport({
   const audios = [data.audio, data.instagramAudio, data.youtubeAudio].filter((a): a is CampaignAudio => Boolean(a));
   const firstAudio = audios[0] ?? null;
   const laterAudios = audios.slice(1);
-  const coverSources = !hydrated
-    ? []
-    : [...new Set([firstAudio?.coverUrl, artworkUrl].map((u) => shareImgSrc(token, u ?? null, 302)))].filter(
-        (u): u is string => Boolean(u)
-      );
+  const coverCandidates = [...new Set([firstAudio?.coverUrl, artworkUrl].map((u) => shareImgSrc(token, u ?? null, 302)))].filter(
+    (u): u is string => Boolean(u)
+  );
+  const coverSources = hydrated ? coverCandidates : [];
   const cover = coverSources[coverMisses] ?? null;
+  /* A campaign with no picture, or whose every picture failed, gets no tile at
+     all: a grey music note in a client's report read as unfinished. Before
+     hydration a campaign that has one keeps the tile's space, so the picture
+     does not shove the title sideways when it arrives. */
+  const coverSlot = coverMisses < coverCandidates.length;
   const hasSplit = platformSplit.some((p) => p.views > 0);
   const slices = platformSplit.filter((p) => p.views > 0);
   const dates = dateFormatsFor(timeSeries);
@@ -368,7 +372,7 @@ export default function SharedPerformanceReport({
       </header>
 
       <main className="spr-wrap spr-main">
-        <section className="spr-card spr-head">
+        <section className="spr-card spr-head" data-cover={coverSlot ? undefined : "none"}>
           {cover ? (
             <img
               className="spr-cover"
@@ -377,11 +381,11 @@ export default function SharedPerformanceReport({
               key={cover}
               onError={() => setCoverMisses((n) => n + 1)}
             />
-          ) : (
+          ) : coverSlot ? (
             <div className="spr-cover spr-cover-fallback" aria-hidden="true">
               <Music2 size={40} />
             </div>
-          )}
+          ) : null}
           <div className="spr-head-body">
             <h1 className="spr-title">{campaignTitle}</h1>
             <div className="spr-facts">

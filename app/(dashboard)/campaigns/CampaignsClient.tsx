@@ -25,6 +25,7 @@ import { action } from "@/lib/ui/actions";
 import { countDelta } from "@/lib/analytics/periodGrowth";
 import { Sparkline } from "@/components/ds/Sparkline";
 import { prefetchStartFromSources } from "@/components/campaigns/templates/useStartFromSources";
+import { CAMPAIGN_DELETE_DESCRIPTION } from "@/lib/campaigns/deleteCopy";
 
 type Campaign = {
   id: string;
@@ -363,13 +364,10 @@ function CampaignRowMenu({ id, title, canDelete }: { id: string; title: string; 
   const [error, setError] = useState<string | null>(null);
 
   async function remove() {
-    /* The shared delete wording, except the body: the route soft-deletes, so
-       the default "This can't be undone." would be untrue here. */
     const ok = await confirm({
       verb: "delete",
       subject: title,
-      description:
-        "The campaign stops appearing in lists and reports. Its posts, creators and share links are kept, so an admin can restore it.",
+      description: CAMPAIGN_DELETE_DESCRIPTION,
       confirmLabel: "Delete campaign",
     });
     if (!ok) return;

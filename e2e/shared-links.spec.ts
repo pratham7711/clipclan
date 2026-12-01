@@ -229,6 +229,9 @@ test.describe('A campaign report link', () => {
     await page.goto(link.path);
     await expect(page.getByText(title).first()).toBeVisible({ timeout: 30000 });
     expect((await context.request.get(`/api/share/${link.token}/export`)).status()).toBe(200);
+    /* A campaign with no picture gets no grey music-note tile in the header. */
+    await expect(page.locator('.spr-head')).toHaveAttribute('data-cover', 'none');
+    await expect(page.locator('.spr-cover')).toHaveCount(0);
 
     const deleted = await api.delete(`/api/campaigns/${campaign.id}`);
     expect(deleted.ok(), await deleted.text()).toBe(true);
@@ -238,5 +241,24 @@ test.describe('A campaign report link', () => {
     await expect(page.getByText(title)).toHaveCount(0);
     expect((await context.request.get(`/api/share/${link.token}/export`)).status()).toBe(404);
     await context.close();
+  });
+
+  /* QA, 2026-12-01: delete lived only in the campaigns list's row menu; the
+     campaign's own page offered no way to do it. */
+  test('can be deleted from its own page', async () => {
+    const api = session.request;
+    const title = `E2E Page Delete ${Date.now()}`;
+    const campaign = await json<{ id: string }>(
+      await api.post('/api/campaigns', { data: { title, status: 'IN_PROGRESS' } }),
+      'create campaign',
+    );
+    const page = await session.newPage();
+    await page.goto(`/campaigns/${campaign.id}`);
+    await page.getByRole('button', { name: 'More campaign actions' }).click({ timeout: 30000 });
+    await page.getByRole('menuitem', { name: 'Delete campaign' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete campaign' }).click();
+    await page.waitForURL((u) => u.pathname === '/campaigns', { timeout: 30000 });
+    expect((await api.get(`/api/campaigns/${campaign.id}`)).status()).toBe(404);
+    await page.close();
   });
 });
