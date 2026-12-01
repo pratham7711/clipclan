@@ -10,6 +10,7 @@ import { imgSrc, shareImgSrc } from "@/lib/postMedia";
 import type { CampaignAudio } from "@/lib/reports/campaignPerformance";
 import { velocityBars } from "@/app/(dashboard)/trackers/SoundCharts";
 import { rangeStartMs, type ChartRange } from "@/lib/charts/seriesMode";
+import { chartTooltipProps, reportTooltipProps } from "@/components/charts/chartTheme";
 import { launchLabel, launchShortDay, type CampaignLaunch } from "@/lib/campaigns/launch";
 import { soundAtLaunch } from "@/lib/sounds/soundAtLaunch";
 
@@ -121,8 +122,7 @@ function AddedBars({
             "Videos added",
           ]}
           labelFormatter={(v) => readingInstant(v as number)}
-          labelStyle={{ fontSize: "var(--cc-t-12)" }}
-          contentStyle={{ fontSize: "var(--cc-t-12)", borderRadius: 8 }}
+          {...(report ? reportTooltipProps : chartTooltipProps)}
         />
         <Bar dataKey="delta" isAnimationActive={false} radius={[2, 2, 0, 0]}>
           {bars.map((b, i) => (
@@ -496,8 +496,7 @@ export function AudioCard({
                 <Tooltip
                   formatter={usageTooltipValue(view === "velocity" ? "velocity" : "usage")}
                   labelFormatter={(v) => readingInstant(v as number)}
-                  labelStyle={{ fontSize: "var(--cc-t-12)"}}
-                  contentStyle={{ fontSize: "var(--cc-t-12)", borderRadius: 8 }}
+                  {...chartTooltipProps}
                 />
                 <Area
                   isAnimationActive={false}
@@ -743,8 +742,7 @@ function ReportAudio({
                 <Tooltip
                   formatter={usageTooltipValue(view === "velocity" ? "velocity" : "usage")}
                   labelFormatter={(v) => readingInstant(v as number)}
-                  labelStyle={{ fontSize: "var(--cc-t-12)"}}
-                  contentStyle={{ fontSize: "var(--cc-t-12)", borderRadius: 8 }}
+                  {...reportTooltipProps}
                 />
                 {/* Flat fill, no gradient and no opacity: the reference's area is
                     a solid mid grey meeting a black line, and a translucent fill

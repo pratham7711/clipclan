@@ -23,6 +23,7 @@ import { asOfCaption } from "@/lib/dataAge";
 import { CHART_RANGES, nextPeriodBy, toChanges, withinRange, type ChartRange, type SeriesMode } from "@/lib/charts/seriesMode";
 import { viewGoalProgress } from "@/lib/campaigns/rulesShape";
 import { formatTick, niceAxis, stackExtent } from "@/lib/charts/axisTicks";
+import { reportTooltipStyle } from "@/components/charts/chartTheme";
 
 /** The campaign's checklist and view goal, when the link is allowed to show them. */
 export type SharedBrief = { dos: string[]; donts: string[]; examples: string[]; viewGoal: number | null };
@@ -42,16 +43,9 @@ function seriesFor(platforms: string[], colorOf: (platform: string) => string): 
 }
 
 /* Recharts inks each tooltip row in its series colour, which for a brand
-   colour on white is under 4.5:1; the swatch carries the colour. */
-const TOOLTIP_STYLE: React.CSSProperties = {
-  background: "var(--spr-card)",
-  border: "1px solid var(--spr-hairline)",
-  borderRadius: 12,
-  boxShadow: "0 8px 24px var(--spr-hairline)",
-  padding: "10px 12px",
-  fontSize: 13,
-  color: "var(--spr-ink)",
-};
+   colour on white is under 4.5:1; the swatch carries the colour. The box is
+   the one the report's audio charts use too (chartTheme). */
+const TOOLTIP_STYLE = reportTooltipStyle;
 const TOOLTIP_ITEM_STYLE = { color: "var(--spr-ink)" };
 /* Axes sit back: no axis line, no tick marks, and a hairline grid at the round
    steps from lib/charts/axisTicks, so the bands are the loudest thing here. */

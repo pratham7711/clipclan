@@ -7,6 +7,7 @@ import { formatFull, fitFigureSize } from "@/lib/format";
 import { useAxisFigure } from "@/components/ds/ExactFigures";
 import type { CampaignStreams } from "@/lib/songs/streams";
 import { SeriesModeToggle } from "@/components/charts/SeriesModeToggle";
+import { chartTooltipProps, reportTooltipProps } from "@/components/charts/chartTheme";
 import { fillUtcDays, rangeStartDay, type ChartRange, type SeriesMode } from "@/lib/charts/seriesMode";
 import { launchLabel, launchShortDay, type CampaignLaunch } from "@/lib/campaigns/launch";
 import { LIFT_MIN_DAYS, streamLift } from "@/lib/songs/streamLift";
@@ -181,7 +182,7 @@ function DailyBars({ daily, report, launch }: { daily: CampaignStreams["daily"];
   const days = withMissedDays(daily);
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={days} margin={{ top: 4, right: report ? 30 : 8, left: report ? 0 : -12, bottom: 0 }}>
+      <BarChart data={days} margin={{ top: 4, right: report ? 30 : 8, left: 0, bottom: 0 }}>
         {launchMarks(days, launch, report)}
         <XAxis dataKey="day" tick={tick} tickLine={false} axisLine={false} tickFormatter={shortDay} minTickGap={24} />
         <YAxis
@@ -195,8 +196,7 @@ function DailyBars({ daily, report, launch }: { daily: CampaignStreams["daily"];
         <Tooltip
           formatter={(v: unknown) => [v === null || v === undefined ? "Not read" : formatFull(Number(v)), "Streams"]}
           labelFormatter={(v) => `${shortDay(String(v))} (UTC)`}
-          labelStyle={{ fontSize: "var(--cc-t-12)" }}
-          contentStyle={{ fontSize: "var(--cc-t-12)", borderRadius: 8 }}
+          {...(report ? reportTooltipProps : chartTooltipProps)}
         />
         <Bar
           isAnimationActive={false}
@@ -220,7 +220,7 @@ function TotalLine({ plays, report, launch }: { plays: CampaignStreams["plays"];
   const days = fillUtcDays<{ day: string; count: number | null }>(plays, (p) => p.day, (day) => ({ day, count: null }));
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <LineChart data={days} margin={{ top: 4, right: report ? 30 : 8, left: report ? 0 : -12, bottom: 0 }}>
+      <LineChart data={days} margin={{ top: 4, right: report ? 30 : 8, left: 0, bottom: 0 }}>
         {launchMarks(days, launch, report)}
         <XAxis dataKey="day" tick={tick} tickLine={false} axisLine={false} tickFormatter={shortDay} minTickGap={24} />
         <YAxis
@@ -234,8 +234,7 @@ function TotalLine({ plays, report, launch }: { plays: CampaignStreams["plays"];
         <Tooltip
           formatter={(v: unknown) => [v === null || v === undefined ? "Not read" : formatFull(Number(v)), "Total plays"]}
           labelFormatter={(v) => `${shortDay(String(v))} (UTC)`}
-          labelStyle={{ fontSize: "var(--cc-t-12)" }}
-          contentStyle={{ fontSize: "var(--cc-t-12)", borderRadius: 8 }}
+          {...(report ? reportTooltipProps : chartTooltipProps)}
         />
         <Line
           isAnimationActive={false}
