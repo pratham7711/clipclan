@@ -179,3 +179,28 @@ export function carryForwardViewsByDay<G extends string>(input: {
 
   return rows;
 }
+
+/**
+ * How many days the stacked total of `keys` moved on, the first row counting
+ * when it opens above zero. A views line needs two. With one, the chart is a
+ * post entering at the level it has now and carried flat to today: a single
+ * 2009 video with no readings yet drew a 17-year block on a report shared the
+ * day it was set up (prod QA, 2026-12-01).
+ */
+export function daysTotalMoved(
+  rows: readonly Record<string, unknown>[],
+  keys: readonly string[],
+): number {
+  let moved = 0;
+  let previous = 0;
+  for (const row of rows) {
+    let total = 0;
+    for (const key of keys) {
+      const v = Number(row[key] ?? 0);
+      if (Number.isFinite(v)) total += v;
+    }
+    if (total !== previous) moved += 1;
+    previous = total;
+  }
+  return moved;
+}

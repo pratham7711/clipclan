@@ -23,6 +23,7 @@ import { asOfCaption } from "@/lib/dataAge";
 import { CHART_RANGES, nextPeriodBy, toChanges, withinRange, type ChartRange, type SeriesMode } from "@/lib/charts/seriesMode";
 import { viewGoalProgress } from "@/lib/campaigns/rulesShape";
 import { formatTick, niceAxis, stackExtent } from "@/lib/charts/axisTicks";
+import { daysTotalMoved } from "@/lib/analytics/viewsSeries";
 import { reportTooltipStyle } from "@/components/charts/chartTheme";
 
 /** The campaign's checklist and view goal, when the link is allowed to show them. */
@@ -277,6 +278,8 @@ export default function SharedPerformanceReport({
   );
   const seriesKeys = activeSeries.map((s) => s.key);
   const bands: ViewsSeries[] = activeSeries.map((s) => ({ ...s, fill: fillOf(s.key) }));
+  /* Drawn only when the total moved on two days or more; see daysTotalMoved. */
+  const charted = timeSeries.length >= 3 && daysTotalMoved(timeSeries, seriesKeys) >= 2;
   const cumulativeRows = withinRange(timeSeries, (r) => String(r.date), range);
   const dailyRows = withinRange(toChanges(timeSeries, seriesKeys, nextPeriodBy((r) => String(r.date))), (r) => String(r.date), range);
   const numberOrNull = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -423,7 +426,7 @@ export default function SharedPerformanceReport({
           </section>
         ) : (
           <>
-            {timeSeries.length >= 3 || data.streams || firstAudio ? (
+            {charted || data.streams || firstAudio ? (
               /* The report's own plain-text switch (the audio card's), so the
                  range reads as part of this document rather than the app. */
               <div className="spr-audio-toggle spr-range-toggle" role="group" aria-label="Chart range">
@@ -465,7 +468,7 @@ export default function SharedPerformanceReport({
                     <StatTile value={formatCompact(kpis.engagements)} label="Total Eng." />
                   )}
                 </div>
-                {timeSeries.length >= 3 ? (
+                {charted ? (
                   /* The audio card's toggle, for the same reader: plain text
                      above the title, the active one underlined. */
                   <div className="spr-audio-toggle" role="group" aria-label="Views chart view">
@@ -483,10 +486,10 @@ export default function SharedPerformanceReport({
                   </div>
                 ) : null}
                 <h3 className="spr-subhead">{viewsMode === "daily" ? "Views Gained per Day" : "Views Over Time"}</h3>
-                {timeSeries.length >= 3 && bands.length > 0 ? (
+                {charted && bands.length > 0 ? (
                   <ViewsKey series={bands} values={viewsMode === "daily" ? gainedByBand : latestByBand} signed={viewsMode === "daily"} />
                 ) : null}
-                {timeSeries.length >= 3 && viewsMode === "daily" ? (
+                {charted && viewsMode === "daily" ? (
                   <ChartFrame height={250}>
                     <BarChart data={dailyRows} stackOffset="sign" margin={CHART_MARGIN}>
                       <CartesianGrid vertical={false} stroke="var(--spr-grid)" />
@@ -513,7 +516,7 @@ export default function SharedPerformanceReport({
                       </BarStack>
                     </BarChart>
                   </ChartFrame>
-                ) : timeSeries.length >= 3 ? (
+                ) : charted ? (
                   /* 250, the reference canvas's own height. Ticks are round
                      steps from lib/charts/axisTicks, with a hairline grid on
                      them. Each band is a lightened fill under a 2px edge in

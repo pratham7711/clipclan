@@ -7,7 +7,7 @@
  * while lib/reports/campaignPerformance carried forward the latest reading per
  * post per day. Same chart title, two answers. This is the one implementation.
  */
-import { carryForwardViewsByDay } from "@/lib/analytics/viewsSeries";
+import { carryForwardViewsByDay, daysTotalMoved } from "@/lib/analytics/viewsSeries";
 
 const at = (iso: string) => new Date(iso);
 
@@ -367,5 +367,30 @@ describe("carryForwardViewsByDay at campaign scale", () => {
     const expectedEnd = posts.reduce((s, p) => s + (lastLevel.get(p.id) ?? p.viewsCount), 0);
     const last = rows.at(-1)!;
     expect(groups.reduce((s, g) => s + last.totals[g], 0)).toBe(expectedEnd);
+  });
+});
+
+describe("daysTotalMoved", () => {
+  const keys = ["YOUTUBE", "TIKTOK"];
+
+  it("counts one move for a post carried flat from its posting day", () => {
+    const rows = Array.from({ length: 6000 }, (_, i) => ({ date: `d${i}`, YOUTUBE: 1_842_822_080, TIKTOK: 0 }));
+    expect(daysTotalMoved(rows, keys)).toBe(1);
+  });
+
+  it("counts every day the stacked total changed", () => {
+    const rows = [
+      { date: "a", YOUTUBE: 0, TIKTOK: 0 },
+      { date: "b", YOUTUBE: 100, TIKTOK: 0 },
+      { date: "c", YOUTUBE: 100, TIKTOK: 0 },
+      { date: "d", YOUTUBE: 100, TIKTOK: 50 },
+      { date: "e", YOUTUBE: 180, TIKTOK: 50 },
+    ];
+    expect(daysTotalMoved(rows, keys)).toBe(3);
+  });
+
+  it("reads missing and non-numeric cells as zero", () => {
+    expect(daysTotalMoved([{ date: "a" }, { date: "b", YOUTUBE: "x" }, { date: "c", TIKTOK: 5 }], keys)).toBe(1);
+    expect(daysTotalMoved([], keys)).toBe(0);
   });
 });

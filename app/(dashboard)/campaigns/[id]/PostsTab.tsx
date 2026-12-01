@@ -2823,14 +2823,17 @@ export default function PostsTab({
                             .
                           </p>
                         )}
-                        {row.check?.willBeUnattributed && (
+                        {/* Both notes say what adding the post will do, so a row
+                            the add refused (a link with no post behind it) drops
+                            them rather than promising a creator that never comes. */}
+                        {row.check?.willBeUnattributed && row.state !== "failed" && (
                           <p style={{ fontSize: "var(--cc-t-12)", color: "var(--cc-text-muted)", margin: 0 }}>
                             <strong style={{ color: "var(--cc-text)" }}>{unknownCreatorReason(row.check.platform)}.</strong>{" "}
                             It is added and tracked anyway. We look for the creator automatically on every refresh and fill
                             them in, with the post’s views, as soon as we find them.
                           </p>
                         )}
-                        {row.check?.creatorWillBeAdded && (
+                        {row.check?.creatorWillBeAdded && row.state !== "failed" && (
                           <p style={{ fontSize: "var(--cc-t-12)", color: "var(--cc-text-muted)", margin: 0 }}>
                             <strong style={{ color: "var(--cc-text)" }}>@{row.check.handle}</strong>
                             {row.check.handleSource === "platform" ? " — read off the post itself — " : " "}
