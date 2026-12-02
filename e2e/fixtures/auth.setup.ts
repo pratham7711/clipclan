@@ -9,7 +9,10 @@ setup('authenticate as admin', async () => {
   // This bypasses the DB-dependent login flow (Supabase may be paused on free tier).
   const { encode } = await import('next-auth/jwt');
 
-  const secret = process.env.NEXTAUTH_SECRET ?? '4Ngtr3WB/HGm9bJ2K8GkcuWjAIt8sQB6zpt60AL2lFU=';
+  /* No fallback: the old literal here was the secret production ended up running on, and the repo is public.
+     playwright.config loads .env.local and CI generates a throwaway secret, so a missing value is a setup error. */
+  const secret = process.env.NEXTAUTH_SECRET;
+  if (!secret) throw new Error('NEXTAUTH_SECRET is not set: add it to .env.local (playwright.config loads it) or export it');
   const cookieName = 'authjs.session-token';
 
   const token = await encode({

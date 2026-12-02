@@ -6,6 +6,8 @@ const CREATOR_COUNTER = 200;
 
 async function orgAdminToken() {
   const { encode } = await import('next-auth/jwt');
+  const secret = process.env.NEXTAUTH_SECRET;
+  if (!secret) throw new Error('NEXTAUTH_SECRET is not set: add it to .env.local (playwright.config loads it) or export it');
   return encode({
     token: {
       sub: 'cmnbxspfv00016vfdz6yuds55',
@@ -15,7 +17,7 @@ async function orgAdminToken() {
       orgId: 'cmnbxsoos00006vfd7jhdvusb',
       role: 'OWNER',
     },
-    secret: process.env.NEXTAUTH_SECRET ?? '4Ngtr3WB/HGm9bJ2K8GkcuWjAIt8sQB6zpt60AL2lFU=',
+    secret,
     salt: 'authjs.session-token',
   });
 }
