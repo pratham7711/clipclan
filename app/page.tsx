@@ -14,9 +14,9 @@ import { PortalDemo } from "./LandingPortal";
 import { MotionRoot } from "./LandingMotion";
 import { Sticker } from "./LandingSticker";
 
-const TITLE = `${BRAND.name} — creator campaigns from pitch to payout`;
+const TITLE = `${BRAND.name} — creator campaigns from pitch to client report`;
 const DESCRIPTION =
-  "Creator campaigns for agencies, labels and the creators they work with. Brief creators, track the posts they publish, pay on verified numbers.";
+  "Creator campaigns for agencies, labels and the creators they work with. Brief creators, track the posts they publish and send the client one report link.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -83,12 +83,12 @@ export default function Home() {
               <h1 id="hero-title" className="mb-display mb-rise">
                 Run creator campaigns from <Sticker hue="amber">pitch</Sticker> to{" "}
                 <Sticker hue="cyan" tilt="right">
-                  payout.
+                  report.
                 </Sticker>
               </h1>
               <p className="mb-hero-lead mb-rise mb-rise-2">
-                Agencies and labels brief creators, track every post and pay on verified numbers.
-                Creators get the brief, post, and see what they are paid.
+                Agencies and labels brief creators, track every post and send the client one report link.
+                Creators get the brief, post, and see their views.
               </p>
               <div className="mb-actions mb-rise mb-rise-3">
                 <Link href="/signup" className="mb-btn mb-btn-ink">
@@ -118,7 +118,7 @@ export default function Home() {
                 One campaign, seen from <Sticker hue="pink">both sides.</Sticker>
               </h2>
               <p className="mb-lead">
-                Five stages. The agency works from its board, the creator from their phone.
+                Five stages. The agency works from its board, the creator from their phone, the client from one link.
               </p>
             </div>
             <LandingStages />
@@ -137,7 +137,7 @@ export default function Home() {
                 </h2>
                 <p className="mb-lead">
                   Every post a creator publishes becomes a row: the views its platform reports, the fee
-                  you agreed and whether it is paid.
+                  you agreed and whether it is live.
                 </p>
                 <div className="mb-actions">
                   <Link href="/signup" className="mb-btn mb-btn-ink">
@@ -173,7 +173,7 @@ export default function Home() {
                   <h2 id="creators-title" className="mb-h2">
                     Get the brief. Post.{" "}
                     <Sticker hue="paper" tilt="right">
-                      Get paid.
+                      See your views.
                     </Sticker>
                   </h2>
                 </>
@@ -234,7 +234,7 @@ export default function Home() {
             <div className="mb-doors">
               <div className="mb-door" data-hue="violet">
                 <h3>Agencies and labels</h3>
-                <p>Brief creators, track every post, pay on verified numbers.</p>
+                <p>Brief creators, track every post, send the client one report link.</p>
                 <div className="mb-actions">
                   <Link href="/signup" className="mb-btn mb-btn-ink">
                     Create an agency account
@@ -247,7 +247,7 @@ export default function Home() {
               </div>
               <div className="mb-door" data-hue="amber">
                 <h3>Creators</h3>
-                <p>Find open campaigns, send your rate, see what you are paid.</p>
+                <p>Find open campaigns, send your rate, see your views.</p>
                 <div className="mb-actions">
                   <Link href="/portal/register" className="mb-btn mb-btn-ink">
                     Join as a creator

@@ -30,10 +30,10 @@ export const CREATOR_SIGN_IN: AuthPitch = {
   eyebrow: "For creators",
   title: (
     <>
-      Turn your edits into <Sticker hue="paper">income.</Sticker>
+      Every edit, <Sticker hue="paper">counted.</Sticker>
     </>
   ),
-  steps: ["Join a campaign", "Post your edit", "Submit the link", "Get paid"],
+  steps: ["Join a campaign", "Post your edit", "Submit the link", "See your views"],
 };
 
 export const CREATOR_SIGN_UP: AuthPitch = {
@@ -41,8 +41,8 @@ export const CREATOR_SIGN_UP: AuthPitch = {
   eyebrow: "For creators",
   title: (
     <>
-      Get paid for your <Sticker hue="paper">edits.</Sticker>
+      Join campaigns with your <Sticker hue="paper">edits.</Sticker>
     </>
   ),
-  steps: ["Create your account", "Join a campaign", "Post your edit", "Get paid"],
+  steps: ["Create your account", "Join a campaign", "Post your edit", "See your views"],
 };

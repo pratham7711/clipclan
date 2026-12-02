@@ -20,7 +20,7 @@ export default function AboutPage() {
     <LegalShell
       title={`About ${LEGAL.name}`}
       dated={false}
-      intro={`${LEGAL.name} is campaign management software for talent agencies and record labels. Agencies brief creators, track the posts those creators publish, and reconcile payouts against verified performance, in one place instead of a spreadsheet and a folder of screenshots.`}
+      intro={`${LEGAL.name} is campaign management software for talent agencies and record labels. Agencies brief creators, track the posts those creators publish, and send their clients one report on those posts, in one place instead of a spreadsheet and a folder of screenshots.`}
     >
       <LegalSection heading="Who uses it">
         <p>

@@ -5,9 +5,9 @@ import { CalendarDays, Check, IndianRupee } from "lucide-react";
 import { Button } from "@/components/ds/Button";
 import { StatusBadge } from "@/components/ds/StatusBadge";
 import { PlatformGlyph } from "@/components/ui/PlatformGlyph";
-import { formatFullCurrency } from "@/lib/format";
+import { formatFull, formatFullCurrency } from "@/lib/format";
 
-type Tab = "discover" | "offers" | "earnings";
+type Tab = "discover" | "offers" | "posts";
 
 const TABS: { key: Tab; label: string; line: string }[] = [
   {
@@ -17,9 +17,9 @@ const TABS: { key: Tab; label: string; line: string }[] = [
   },
   { key: "offers", label: "Offers", line: "Accept the terms or counter." },
   {
-    key: "earnings",
-    label: "Earnings",
-    line: "What is paid and what is pending.",
+    key: "posts",
+    label: "Posts",
+    line: "The views on every post you made.",
   },
 ];
 
@@ -46,16 +46,13 @@ const OPEN: {
   },
 ];
 
-const EARNED: { name: string; fee: number; paid: boolean }[] = [
-  { name: "Night Shift · launch week", fee: 12_000, paid: true },
-  { name: "Summer single launch", fee: 8_000, paid: false },
+const POSTED: { name: string; views: number | null; live: boolean }[] = [
+  { name: "Night Shift · launch week", views: 1_204_300, live: true },
+  { name: "Summer single launch", views: null, live: false },
 ];
 
 const inr = (n: number) => formatFullCurrency(n, "INR");
-const paidTotal = EARNED.filter((e) => e.paid).reduce(
-  (sum, e) => sum + e.fee,
-  0,
-);
+const viewsTotal = POSTED.reduce((sum, p) => sum + (p.views ?? 0), 0);
 
 export function PortalDemo({
   intro,
@@ -160,19 +157,19 @@ export function PortalDemo({
               </div>
             )}
 
-            {tab === "earnings" && (
+            {tab === "posts" && (
               <>
                 <div className="mb-phone-card">
-                  <p className="mb-phone-label">Paid to date</p>
-                  <p className="mb-phone-figure">{inr(paidTotal)}</p>
+                  <p className="mb-phone-label">Views to date</p>
+                  <p className="mb-phone-figure">{formatFull(viewsTotal)}</p>
                 </div>
                 <div className="mb-phone-card">
-                  {EARNED.map((e) => (
-                    <p key={e.name} className="mb-earned">
-                      <span>{e.name}</span>
-                      <b>{inr(e.fee)}</b>
-                      <StatusBadge tone={e.paid ? "success" : "warning"}>
-                        {e.paid ? "Paid" : "Pending"}
+                  {POSTED.map((p) => (
+                    <p key={p.name} className="mb-earned">
+                      <span>{p.name}</span>
+                      <b>{p.views == null ? "—" : formatFull(p.views)}</b>
+                      <StatusBadge tone={p.live ? "success" : "warning"}>
+                        {p.live ? "Live" : "Not posted"}
                       </StatusBadge>
                     </p>
                   ))}

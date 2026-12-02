@@ -31,7 +31,7 @@ const lexend = Lexend_Deca({
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.url),
   title: BRAND.name,
-  description: "Run creator campaigns from pitch to payout — discovery, activations, deliverables and payouts in one place.",
+  description: "Run creator campaigns from pitch to client report: briefs, posts, views and one report link for the client.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

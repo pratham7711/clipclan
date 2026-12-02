@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useEffect, useState, type ReactNode } from "react";
 import { animate, m, useMotionValue, useTransform } from "framer-motion";
-import { Banknote, CalendarDays, Check, IndianRupee, Play, Send, type LucideIcon } from "lucide-react";
+import { CalendarDays, Check, IndianRupee, Link2, Play, Send, type LucideIcon } from "lucide-react";
 import { Sparkline } from "@/components/ds/Sparkline";
 import { StatusBadge, type StatusTone } from "@/components/ds/StatusBadge";
 import { PlatformGlyph } from "@/components/ui/PlatformGlyph";
@@ -11,7 +11,7 @@ import { clipById, type ClipHue } from "./landingClips";
 import { ClipCard } from "./LandingClip";
 import { CountUp, useRun } from "./LandingMotion";
 
-type StageKey = "pitch" | "brief" | "live" | "track" | "pay";
+type StageKey = "pitch" | "brief" | "live" | "track" | "report";
 
 type Handoff = { at: number; id: string; label: string; icon: LucideIcon };
 
@@ -66,13 +66,13 @@ const STAGES: Stage[] = [
     handoffs: [],
   },
   {
-    key: "pay",
-    name: "Pay",
-    lead: "One approval from the agency. Every creator sees it on their own screen.",
+    key: "report",
+    name: "Report",
+    lead: "The client gets one link. They open the report on their phone, with no login.",
     hue: "cyan",
     last: 2,
     stepMs: 1200,
-    handoffs: [{ at: 1, id: "pay", label: "Paid · ₹12,000", icon: Banknote }],
+    handoffs: [{ at: 1, id: "report", label: "Report link", icon: Link2 }],
   },
 ];
 
@@ -95,6 +95,13 @@ const TD: Person = { initials: "TD", handle: "@test.dances", hue: "pink" };
 const SS: Person = { initials: "SS", handle: "@sample.sounds", hue: "coral" };
 const DC: Person = { initials: "DC", handle: "@demo.creator", hue: "amber" };
 const FR: Person = { initials: "FR", handle: "@front.row.fan", hue: "cyan" };
+
+const REPORT_ROWS = [
+  { who: TD, sub: "TikTok · 18 Nov", views: 2_412_800 },
+  { who: DC, sub: "TikTok · 18 Nov", views: 1_204_300 },
+  { who: FR, sub: "TikTok · 19 Nov", views: 912_500 },
+];
+const REPORT_VIEWS = REPORT_ROWS.reduce((sum, r) => sum + r.views, 0);
 
 type RowProps = {
   who: Person;
@@ -142,11 +149,11 @@ function Desk({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Phone({ title, children }: { title: string; children: ReactNode }) {
+function Phone({ title, who = "Creator", children }: { title: string; who?: string; children: ReactNode }) {
   return (
     <div className="mb-screen" data-side="creator">
       <span className="mb-who" data-side="creator">
-        Creator
+        {who}
       </span>
       <div className="mb-phone">
         <div className="mb-phone-screen">
@@ -366,45 +373,40 @@ function TrackScreens({ step }: { step: number }) {
   );
 }
 
-function PayScreens({ step }: { step: number }) {
-  const paid = step >= 1;
-  const badge = paid ? "Paid" : "Pending";
-  const tone: StatusTone = paid ? "success" : "warning";
+function ReportScreens({ step }: { step: number }) {
+  const shared = step >= 1;
+  const opened = step >= 2;
   return (
     <>
-      <Desk title="Payouts">
-        <ul className="mb-mini mb-mini-stagger">
-          <Row who={TD} sub="TikTok · 2.4M views" figure={inr(18_000)} badge={badge} tone={tone} changed={paid} />
-          <Row who={DC} sub="TikTok · 1.2M views" figure={inr(12_000)} badge={badge} tone={tone} changed={paid} />
-          <Row who={FR} sub="TikTok · 912K views" figure={inr(10_000)} badge={badge} tone={tone} changed={paid} />
+      <Desk title="Night Shift · launch week">
+        <ul className="mb-mini">
+          {REPORT_ROWS.map((r) => (
+            <Row key={r.who.handle} who={r.who} sub={r.sub} figure={formatFull(r.views)} badge="Live" tone="success" />
+          ))}
         </ul>
-        <div className="mb-swap" data-from="pay">
-          <span className="mb-fake-btn" data-on={on(!paid)}>
-            Approve 3 payouts
+        <div className="mb-swap" data-from="report">
+          <span className="mb-fake-btn" data-on={on(!shared)}>
+            Copy client link
           </span>
-          <p className="mb-tally-line" data-on={on(paid)}>
-            <b>
-              <CountUp value={paid ? 40_000 : 0} format={inr} duration={1} />
-            </b>{" "}
-            paid
-          </p>
+          <span data-on={on(shared)}>
+            <StatusBadge tone="success">Link copied</StatusBadge>
+          </span>
         </div>
       </Desk>
-      <Phone title="Earnings">
-        <div className="mb-phone-card" data-to="pay">
-          <p className="mb-phone-label">Night Shift · launch week</p>
-          <p className="mb-phone-figure">{inr(12_000)}</p>
-          <StatusBadge
-            key={step >= 2 ? "paid" : "pending"}
-            tone={step >= 2 ? "success" : "warning"}
-            className={step >= 2 ? "mb-pop" : undefined}
-          >
-            {step >= 2 ? "Paid" : "Pending"}
-          </StatusBadge>
+      <Phone title="Report" who="Client">
+        <div className="mb-phone-card" data-to="report">
+          <p className="mb-phone-label">Views to date</p>
+          <p className="mb-phone-figure">
+            <CountUp value={opened ? REPORT_VIEWS : 0} format={formatFull} duration={1.2} />
+          </p>
+          <p className="mb-field">
+            <span>Posts</span>
+            <b>{REPORT_ROWS.length}</b>
+          </p>
         </div>
-        <p className="mb-phone-toast" data-wait={on(step < 2)}>
+        <p className="mb-phone-toast" data-wait={on(!opened)}>
           <Check size={14} strokeWidth={2.5} />
-          Payout approved
+          Opened without a login
         </p>
       </Phone>
     </>
@@ -416,7 +418,7 @@ function Screens({ stage, step }: { stage: StageKey; step: number }) {
   if (stage === "brief") return <BriefScreens step={step} />;
   if (stage === "live") return <LiveScreens step={step} />;
   if (stage === "track") return <TrackScreens step={step} />;
-  return <PayScreens step={step} />;
+  return <ReportScreens step={step} />;
 }
 
 type Flight = { key: number; label: string; icon: LucideIcon; from: Point; to: Point };

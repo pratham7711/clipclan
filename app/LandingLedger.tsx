@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { m, type Transition, type Variants } from "framer-motion";
-import { Receipt } from "lucide-react";
+import { LayoutList } from "lucide-react";
 import { StatusBadge, type StatusTone } from "@/components/ds/StatusBadge";
 import { PlatformGlyph } from "@/components/ui/PlatformGlyph";
 import { formatFull, formatFullCurrency } from "@/lib/format";
@@ -16,7 +16,6 @@ const TONE: Record<ClipStatus, StatusTone> = {
   live: "success",
   review: "warning",
   changes: "danger",
-  paid: "success",
 };
 
 const VIEWPORT = { once: true, amount: 0.35 };
@@ -32,8 +31,8 @@ const STAMP_TRANSITION: Transition = { delay: 1.1, duration: 0.42, ease: EASE_OU
 type Row = Pick<Clip, "handle" | "platform" | "status"> & { label: string; posted: string | null; views: number | null; fee: number };
 
 const ROWS: Row[] = [
-  { handle: "@test.dances", platform: "TIKTOK", label: "TikTok", posted: "18 Nov", views: 2_412_800, fee: 18_000, status: "paid" },
-  { handle: "@demo.creator", platform: "TIKTOK", label: "TikTok", posted: "18 Nov", views: 1_204_300, fee: 12_000, status: "paid" },
+  { handle: "@test.dances", platform: "TIKTOK", label: "TikTok", posted: "18 Nov", views: 2_412_800, fee: 18_000, status: "live" },
+  { handle: "@demo.creator", platform: "TIKTOK", label: "TikTok", posted: "18 Nov", views: 1_204_300, fee: 12_000, status: "live" },
   { handle: "@front.row.fan", platform: "TIKTOK", label: "TikTok", posted: "19 Nov", views: 912_500, fee: 10_000, status: "live" },
   { handle: "@sample.sounds", platform: "INSTAGRAM", label: "Instagram", posted: "19 Nov", views: 486_200, fee: 8_000, status: "live" },
   { handle: "@night.owl.edits", platform: "TIKTOK", label: "TikTok", posted: "20 Nov", views: 731_900, fee: 10_000, status: "review" },
@@ -43,11 +42,11 @@ const ROWS: Row[] = [
 const inr = (n: number) => formatFullCurrency(n, "INR");
 const totalViews = ROWS.reduce((s, r) => s + (r.views ?? 0), 0);
 const totalFees = ROWS.reduce((s, r) => s + r.fee, 0);
-const paid = ROWS.filter((r) => r.status === "paid").reduce((s, r) => s + r.fee, 0);
+const live = ROWS.filter((r) => r.status === "live").length;
 
 function Status({ status }: { status: ClipStatus }) {
   const badge = <StatusBadge tone={TONE[status]}>{CLIP_STATUS[status]}</StatusBadge>;
-  if (status !== "paid") return badge;
+  if (status !== "live") return badge;
   return (
     <m.span className="mb-ledger-stamp" variants={STAMP_VARIANTS} transition={STAMP_TRANSITION}>
       {badge}
@@ -61,7 +60,7 @@ export function Ledger() {
     <figure className="cc-section-card mb-app-card mb-ledger">
       <div className="cc-section-card-head">
         <div className="cc-section-card-heading">
-          <Receipt aria-hidden="true" className="cc-section-card-icon" strokeWidth={2} />
+          <LayoutList aria-hidden="true" className="cc-section-card-icon" strokeWidth={2} />
           <div className="cc-section-card-headtext">
             <p className="cc-section-card-title">Night Shift · launch week</p>
             <p className="cc-section-card-desc">{ROWS.length} creators · one sound</p>
@@ -118,7 +117,7 @@ export function Ledger() {
               <CountUp value={arrived ? totalFees : 0} format={inr} duration={TOTALS_DURATION} />
             </td>
             <td data-label="Status">
-              <CountUp value={arrived ? paid : 0} format={inr} duration={TOTALS_DURATION} /> paid
+              <CountUp value={arrived ? live : 0} format={String} duration={TOTALS_DURATION} /> live
             </td>
           </tr>
         </tfoot>

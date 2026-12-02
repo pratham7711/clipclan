@@ -5,20 +5,20 @@ import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { Check, Pause, Play } from "lucide-react";
 import { StatusBadge } from "@/components/ds/StatusBadge";
 import { PlatformGlyph } from "@/components/ui/PlatformGlyph";
-import { formatCompact, formatFull, formatFullCurrency } from "@/lib/format";
+import { formatCompact, formatFull } from "@/lib/format";
 import { clipById, type ClipStatus } from "./landingClips";
 import { ClipCard } from "./LandingClip";
 import { CountUp } from "./LandingMotion";
 
-const STAGES = ["Pitch", "Brief", "Live", "Track", "Pay"];
+const STAGES = ["Pitch", "Brief", "Live", "Track", "Report"];
 const STAGE_HUES = ["amber", "coral", "pink", "violet", "cyan"];
 const BOARD = ["demo-drop", "test-dances", "night-owl", "sample-hook"].map(clipById);
 const CREATOR = "demo-drop";
 const POSTS = 6;
 const POSTS_OFF_BOARD_LIVE = 1;
 const VIEWS_OFF_BOARD = 912_500;
-const PAID_BEFORE = 18_000;
-const FEE = 12_000;
+const LIKES_PER_VIEW = 0.08;
+const COMMENTS_PER_VIEW = 0.0026;
 
 const TICK_MS = 2200;
 const NOTE_MS = 2600;
@@ -31,16 +31,16 @@ type Note = { text: string; stage: number; platform?: string };
 
 const NOTES: Note[] = [
   { text: "@night.owl.edits is live", stage: 2, platform: "TIKTOK" },
-  { text: `${formatFullCurrency(FEE, "INR")} paid to @demo.creator`, stage: 4 },
+  { text: "Client report updated", stage: 4 },
   { text: "Proposal from @placeholder.vlogs", stage: 0, platform: "YOUTUBE" },
   { text: "Offer sent to @studio.takes", stage: 1, platform: "INSTAGRAM" },
   { text: "@front.row.fan passed 900K views", stage: 3, platform: "TIKTOK" },
 ];
-const AMBIENT = [2, 3, 4];
+const AMBIENT = [2, 3, 4, 1];
 
-const FLIPS: { id: string; to: ClipStatus; note: number }[] = [
-  { id: "night-owl", to: "live", note: 0 },
-  { id: CREATOR, to: "paid", note: 1 },
+const BEATS: { note: number; flip?: { id: string; to: ClipStatus } }[] = [
+  { note: 0, flip: { id: "night-owl", to: "live" } },
+  { note: 1 },
 ];
 
 type Card = { views: number; status: ClipStatus; moved: boolean; flipped: boolean };
@@ -70,13 +70,14 @@ const INITIAL: BoardState = {
 
 function advance(state: BoardState): BoardState {
   if (state.step >= LAST_STEP) return state;
-  const flip = FLIPS[state.step];
-  if (!flip) return { ...state, step: state.step + 1 };
+  const beat = BEATS[state.step];
+  if (!beat) return { ...state, step: state.step + 1 };
+  const { flip } = beat;
   return {
     ...state,
-    cards: { ...state.cards, [flip.id]: { ...state.cards[flip.id], status: flip.to, flipped: true } },
+    cards: flip ? { ...state.cards, [flip.id]: { ...state.cards[flip.id], status: flip.to, flipped: true } } : state.cards,
     step: state.step + 1,
-    note: flip.note,
+    note: beat.note,
     noteId: state.noteId + 1,
   };
 }
@@ -110,8 +111,6 @@ function growthFactors(): Record<string, number> {
     BOARD.map((clip) => [clip.id, GROWTH_MIN + Math.random() * (GROWTH_MAX - GROWTH_MIN)]),
   );
 }
-
-const inr = (n: number) => formatFullCurrency(n, "INR");
 
 export function LandingBoard() {
   const [paused, setPaused] = useState(false);
@@ -171,8 +170,9 @@ export function LandingBoard() {
 
   const cards = Object.values(state.cards);
   const views = VIEWS_OFF_BOARD + cards.reduce((sum, c) => sum + c.views, 0);
-  const live = POSTS_OFF_BOARD_LIVE + cards.filter((c) => c.status === "live" || c.status === "paid").length;
-  const paid = PAID_BEFORE + (state.step >= 2 ? FEE : 0);
+  const live = POSTS_OFF_BOARD_LIVE + cards.filter((c) => c.status === "live").length;
+  const avg = Math.round(views / live);
+  const mine = state.cards[CREATOR].views;
 
   return (
     <div ref={root} className="mb-set">
@@ -216,9 +216,9 @@ export function LandingBoard() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="cc-metric-label">Paid out</dt>
+                  <dt className="cc-metric-label">Avg. views</dt>
                   <dd className="mb-kpi-value">
-                    <CountUp value={paid} format={inr} />
+                    <CountUp value={avg} format={formatFull} />
                   </dd>
                 </div>
               </dl>
@@ -264,24 +264,23 @@ export function LandingBoard() {
               <div className="mb-phone-card">
                 <p className="mb-phone-label">Views</p>
                 <p className="mb-phone-figure">
-                  <CountUp value={state.cards[CREATOR].views} format={formatFull} />
+                  <CountUp value={mine} format={formatFull} />
                 </p>
               </div>
               <div className="mb-phone-card">
-                <p className="mb-phone-label">Your fee</p>
-                <p className="mb-phone-figure">{inr(FEE)}</p>
-                <StatusBadge
-                  key={landed ? "paid" : "due"}
-                  tone={landed ? "success" : "warning"}
-                  className={landed ? "mb-pop" : undefined}
-                >
-                  {landed ? "Paid" : "Awaiting approval"}
-                </StatusBadge>
+                <p className="mb-field">
+                  <span>Likes</span>
+                  <b>
+                    <CountUp value={Math.round(mine * LIKES_PER_VIEW)} format={formatFull} />
+                  </b>
+                </p>
+                <p className="mb-field">
+                  <span>Comments</span>
+                  <b>
+                    <CountUp value={Math.round(mine * COMMENTS_PER_VIEW)} format={formatFull} />
+                  </b>
+                </p>
               </div>
-              <p className="mb-phone-toast" data-wait={landed ? undefined : ""}>
-                <Check size={14} strokeWidth={2.5} />
-                Payout approved
-              </p>
             </div>
           </div>
         </div>
@@ -313,8 +312,8 @@ export function LandingBoard() {
       </div>
 
       <p className="sr-only">
-        Demo: an agency&apos;s campaign board with views, live posts and payouts, beside the creator&apos;s phone
-        showing the same campaign, its views and the fee once it is paid.
+        Demo: an agency&apos;s campaign board with views and live posts, beside the creator&apos;s phone showing
+        the same campaign and the views, likes and comments on their post.
       </p>
 
       <button type="button" className="mb-motion-toggle" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
