@@ -846,3 +846,43 @@ describe("applyPostMetrics — the post keeps the sound its page named", () => {
     expect(postWriteData().platformMetrics.__sound).toEqual(sound);
   });
 });
+
+describe("applyPostMetrics — a read with no counts still fixes a placeholder date", () => {
+  const created = new Date("2026-12-02T04:10:00.000Z");
+  const placeholder = { ...post, postedAt: new Date(created.getTime() + 10), createdAt: created, platformMetrics: {} };
+  const printedDay = new Date(Date.UTC(2025, 9, 22, 12));
+
+  it("writes the printed day over the placeholder", async () => {
+    const outcome = await applyPostMetrics(placeholder, metrics({ postedAt: printedDay, fetchReason: "backing-off" }));
+    expect(outcome.status).toBe("no-metrics");
+    const data = postWriteData();
+    expect(data.postedAt).toEqual(printedDay);
+    expect(data).not.toHaveProperty("lastSyncedAt");
+  });
+
+  it("leaves a real stored date alone", async () => {
+    const dated = { ...placeholder, postedAt: new Date("2025-10-20T20:35:00.000Z") };
+    await applyPostMetrics(dated, metrics({ postedAt: printedDay, fetchReason: "backing-off" }));
+    expect(postWriteData()).not.toHaveProperty("postedAt");
+  });
+
+  it("writes nothing when the caller did not load both dates", async () => {
+    await applyPostMetrics({ ...post, platformMetrics: {} }, metrics({ postedAt: printedDay, fetchReason: "backing-off" }));
+    expect(postWriteData()).not.toHaveProperty("postedAt");
+  });
+
+  it("takes no date from a reading the gate refused", async () => {
+    const stored = { ...placeholder, platform: "TIKTOK", viewsCount: 52000, likesCount: 3900 };
+    const outcome = await applyPostMetrics(
+      stored,
+      metrics({ platform: "TIKTOK", viewsCount: 1406, likesCount: 5083, postedAt: printedDay }),
+    );
+    expect(outcome).toMatchObject({ status: "no-metrics", reason: "counts-inconsistent" });
+    expect(postWriteData()).not.toHaveProperty("postedAt");
+  });
+
+  it("writes nothing when the read found no date", async () => {
+    await applyPostMetrics(placeholder, metrics({ fetchReason: "backing-off" }));
+    expect(postWriteData()).not.toHaveProperty("postedAt");
+  });
+});

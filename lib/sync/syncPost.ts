@@ -358,6 +358,16 @@ async function recordUnread(
     data: {
       thumbnailUrl: metrics.thumbnailUrl ?? post.thumbnailUrl,
       caption: metrics.caption ?? post.caption,
+      /* The day the post went up, when the read found one and the stored date
+         is still the create route's placeholder. An Instagram post page can
+         print the date and no counts, and that read lands here, so without
+         this the post kept showing the day it was added (measured 2026-12-02:
+         two posts printed a date, no counts). Only over a placeholder: a real
+         stored date is left to the measured branch. Not from a reading the
+         gate refused, which may be another post's page. */
+      ...(metrics.postedAt && reason !== "counts-inconsistent" && !hasRealPostedAt(post)
+        ? { postedAt: metrics.postedAt }
+        : {}),
       /* UNAVAILABLE on exactly two reasons, and never on the others.
          "post-deleted" and "post-hidden" are the platform stating positively
          that the public cannot see the post; every other failure here is us
