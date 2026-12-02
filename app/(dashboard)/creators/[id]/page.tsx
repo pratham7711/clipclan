@@ -58,6 +58,7 @@ import { CreatorAudienceCard } from "@/components/audience/CreatorAudienceCard";
 import { AgeLabel } from "@/components/ds/AgeLabel";
 import PostStatusChip from "@/components/posts/PostStatusChip";
 import { postAgeContext, postMeasuredAt, postStatus } from "@/lib/posts/postStatus";
+import { isPlaceholderPostedAt } from "@/lib/posts/postedAtPlaceholder";
 import { dataAsOf } from "@/lib/dataAge";
 import type { FigureTimeDto } from "@/lib/creators/figureTime";
 import { responsiveStyles } from "./creatorDetailStyles";
@@ -112,6 +113,8 @@ type Post = {
   postUrl: string;
   caption: string | null;
   postedAt: string;
+  /** With postedAt: tells a real date from the create route's placeholder. */
+  createdAt?: string;
   viewsCount: number;
   likesCount: number;
   commentsCount: number;
@@ -449,7 +452,7 @@ const POST_COLUMNS: DataTableColumn<Post>[] = [
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
         <span className="cc-dt-sub" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
-          {formatDateAbs(post.postedAt)}
+          {isPlaceholderPostedAt(post.postedAt, post.createdAt) ? "\u2014" : formatDateAbs(post.postedAt)}
           <PostAge post={post} />
         </span>
       </>

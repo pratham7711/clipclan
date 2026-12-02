@@ -5,6 +5,7 @@ import { getCreatorSession } from "@/lib/creator-auth";
 import { findLinkedCreatorsForHandle } from "@/lib/portal/creatorLink";
 import { fieldMetricValue } from "@/lib/metricDisplay";
 import { stripAt } from "@/lib/format";
+import { isPlaceholderPostedAt } from "@/lib/posts/postedAtPlaceholder";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +68,7 @@ export async function GET() {
           caption: true,
           thumbnailUrl: true,
           postedAt: true,
+          createdAt: true,
           viewsCount: true,
           likesCount: true,
           commentsCount: true,
@@ -122,6 +124,7 @@ export async function GET() {
         caption: p.caption,
         thumbnailUrl: p.thumbnailUrl,
         postedAt: p.postedAt.toISOString(),
+        ...(isPlaceholderPostedAt(p.postedAt, p.createdAt) ? { postedAtUnknown: true } : {}),
         campaignTitle: p.campaign.title,
         views: field(p.viewsCount, "views"),
         likes: field(p.likesCount, "likes"),

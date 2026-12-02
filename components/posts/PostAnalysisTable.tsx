@@ -19,6 +19,8 @@ export type AnalysisPost = {
   platform: string;
   postUrl: string;
   postedAt: string;
+  /** The stored date is the day the link was added, not the day it went up. */
+  postedAtUnknown?: boolean;
   viewsCount: number;
   /** False when the 0 in viewsCount is a views figure nobody measured. */
   viewsKnown?: boolean;
@@ -210,7 +212,7 @@ export function PostAnalysisTable({
                     <Badge variant="neutral" size="sm">{platformLabel(p.platform)}</Badge>
                   </td>
                   <td style={{ padding: "12px 24px", fontSize: "var(--cc-t-13)", color: "var(--cc-text)" }}>
-                    {formatDateTimeAbs(p.postedAt)}
+                    {p.postedAtUnknown ? UNKNOWN : formatDateTimeAbs(p.postedAt)}
                     <div style={{ fontSize: "var(--cc-t-11)", color: "var(--cc-text-muted)" }}>
                       synced {p.lastSyncedAt ? timeAgo(p.lastSyncedAt) : "never"}
                     </div>

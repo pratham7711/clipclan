@@ -10,6 +10,7 @@ import { viewTotals } from "@/lib/posts/viewTotals";
 import { getRequestIp } from "@/lib/request";
 import { requirePermission } from "@/lib/authz";
 import { httpUrlMax } from "@/lib/validation/url";
+import { isPlaceholderPostedAt } from "@/lib/posts/postedAtPlaceholder";
 
 /**
  * Everything the song dashboard renders, in one round trip.
@@ -58,6 +59,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
               thumbnailUrl: true,
               caption: true,
               postedAt: true,
+              createdAt: true,
               viewsCount: true,
               likesCount: true,
               commentsCount: true,
@@ -175,6 +177,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
       thumbnailUrl: p.thumbnailUrl,
       caption: p.caption,
       postedAt: p.postedAt,
+      ...(isPlaceholderPostedAt(p.postedAt, p.createdAt) ? { postedAtUnknown: true } : {}),
       viewsCount: p.viewsCount,
       viewsKnown: fieldMetricValue(p.viewsCount, p.lastSyncedAt, p.platformMetrics, "views") !== null,
       likesCount: p.likesCount,

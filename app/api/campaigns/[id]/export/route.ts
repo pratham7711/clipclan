@@ -22,6 +22,7 @@ import { ACTIVATION_STATUS_LABEL } from "@/lib/activationQueues";
 import { asOfCell, dataAsOf } from "@/lib/dataAge";
 import { UNKNOWN_CREATOR_LABEL, isUnattributedCreator } from "@/lib/posts/unattributedName";
 import { postMeasuredAt, postStatus, postStatusSummary } from "@/lib/posts/postStatus";
+import { isPlaceholderPostedAt } from "@/lib/posts/postedAtPlaceholder";
 
 type Format = "xlsx" | "csv" | "pdf";
 type Cell = string | number;
@@ -101,6 +102,9 @@ export async function GET(
           platform: true,
           postUrl: true,
           postedAt: true,
+          /* With postedAt: whether that date is still the create route's
+             placeholder, which the sheet leaves blank, as the share CSV does. */
+          createdAt: true,
           status: true,
           viewsCount: true,
           likesCount: true,
@@ -222,7 +226,7 @@ export async function GET(
           const rate = postEngagementPercent(p);
           const measured = postMeasuredAt(p);
           return [
-            day(p.postedAt),
+            isPlaceholderPostedAt(p.postedAt, p.createdAt) ? "" : day(p.postedAt),
             isUnattributedCreator(p.creator) ? UNKNOWN_CREATOR_LABEL : p.creator.name,
             handleCell(p.creator.handle),
             platformLabel(p.platform),

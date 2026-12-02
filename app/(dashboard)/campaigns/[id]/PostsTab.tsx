@@ -32,6 +32,7 @@ import { TileGridSkeleton, ListToolbarSkeleton } from "@/components/ui/PageSkele
 import type { MetricKey } from "@/lib/metric-definitions";
 import { Grid3X3, List, ListPlus, Plus, Check, X, XCircle, TrendingUp, BarChart3, Flag, Video, AlertTriangle, RefreshCw, Info, Radio, ExternalLink, MoreHorizontal } from "lucide-react";
 import { stripAt, formatDateAbs, formatFull } from "@/lib/format";
+import { isPlaceholderPostedAt } from "@/lib/posts/postedAtPlaceholder";
 import type { ComplianceFlag } from "@/lib/compliance/postCompliance";
 import PostMedia from "@/components/PostMedia";
 import { unwrittenMetricValue, fieldMetricValue, summarizePostMetrics, sharesUnknownReason, type MetricField } from "@/lib/metricDisplay";
@@ -1904,7 +1905,11 @@ export default function PostsTab({
       header: "Posted",
       width: 104,
       sortKey: "posted",
-      render: (post) => <span className="cc-poststab-muted">{formatDateAbs(post.postedAt)}</span>,
+      render: (post) => (
+        <span className="cc-poststab-muted">
+          {isPlaceholderPostedAt(post.postedAt, post.createdAt) ? "\u2014" : formatDateAbs(post.postedAt)}
+        </span>
+      ),
     },
     {
       key: "views",

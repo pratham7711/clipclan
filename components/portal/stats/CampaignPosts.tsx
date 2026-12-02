@@ -14,6 +14,8 @@ export type CampaignPost = {
   caption: string | null;
   thumbnailUrl?: string | null;
   postedAt: string;
+  /** The stored date is the day the link was added, not the day it went up. */
+  postedAtUnknown?: boolean;
   campaignTitle: string;
   views: number | null;
   likes: number | null;
@@ -51,7 +53,8 @@ function PostCell({ p }: { p: CampaignPost }) {
           <span aria-hidden="true" style={{ display: "inline-flex", color: hue(p.platform), fontSize: 13 }}>
             <PlatformGlyph platform={p.platform} size="1em" />
           </span>
-          {platformLabel(p.platform)} · {formatDay(p.postedAt)}
+          {platformLabel(p.platform)}
+          {p.postedAtUnknown ? null : ` · ${formatDay(p.postedAt)}`}
         </span>
       </div>
     </div>

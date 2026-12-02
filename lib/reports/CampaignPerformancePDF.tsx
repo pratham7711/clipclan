@@ -1,7 +1,7 @@
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 import type { SharedReportData } from "@/lib/reports/campaignPerformance";
 import { DEFAULT_SHARE_VISIBILITY, type ShareVisibility } from "@/lib/reports/shareVisibility";
-import { formatFull } from "@/lib/format";
+import { formatFull, formatDateAbs, platformLabel } from "@/lib/format";
 import { creatorNameText } from "@/lib/creators/creatorName";
 import { UNKNOWN_CREATOR_LABEL } from "@/lib/posts/unattributedName";
 import { ACTIVATION_STATUS_LABEL } from "@/lib/activationQueues";
@@ -139,13 +139,39 @@ function fmtMaybe(n: number | null): string {
   return n === null ? "—" : formatFull(n);
 }
 
-function fmtPostedAt(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
+/* The posts table's column widths, shared by the header, the rows and
+   creatorFontSize, which needs the creator column's width in points. */
+const POST_FLEX = { creator: 1.6, platform: 1.1, posted: 1.2, count: 1, read: 1.2, status: 1.4 };
+/* A4 width, less the body padding, the row padding and the table border. */
+const POST_ROW_WIDTH = 595.28 - 2 * 28 - 2 * 12 - 2;
+
+/* Helvetica's advance widths, per 1000 units of font size, for the characters
+   handles are made of. Anything else is counted as wide. */
+const HELVETICA: Record<string, number> = {
+  a: 556, b: 556, c: 500, d: 556, e: 556, f: 278, g: 556, h: 556, i: 222, j: 222, k: 500, l: 222, m: 833,
+  n: 556, o: 556, p: 556, q: 556, r: 333, s: 500, t: 278, u: 556, v: 500, w: 722, x: 500, y: 500, z: 500,
+  ".": 278, _: 556, "@": 1015, "(": 333, ")": 333, "-": 333, "'": 191,
+};
+const WIDE = 722;
+
+function emWidth(word: string): number {
+  let units = 0;
+  for (const ch of word) units += HELVETICA[ch] ?? (/[0-9]/.test(ch) ? 556 : WIDE);
+  return units / 1000;
+}
+
+/**
+ * The size at which the creator cell's longest word fits its column.
+ *
+ * react-pdf breaks a word that does not fit at any letter and prints a hyphen
+ * there, so a long handle came out as "@lit-" over "tle.munchkin_world" -- a
+ * handle the creator does not have. Names still wrap at their spaces; only a
+ * single word too wide for the column is set smaller, never below 6 pt.
+ */
+export function creatorFontSize(text: string, columnWidth: number): number {
+  const widest = Math.max(0, ...text.split(/\s+/).map(emWidth));
+  if (widest === 0) return 10;
+  return Math.max(6, Math.min(10, Math.floor((columnWidth / widest) * 2) / 2));
 }
 
 /**
@@ -194,6 +220,16 @@ export function CampaignPerformancePDF({
   /* Post status rides only on what redactForShare left in: every post on the
      dashboard's own export, only the flagged ones on a link that marks them. */
   const showPostStatus = posts.some((p) => p.status && p.status.kind !== "live");
+  const postFlexTotal =
+    (showPostCreators ? POST_FLEX.creator : 0) +
+    POST_FLEX.platform +
+    POST_FLEX.posted +
+    3 * POST_FLEX.count +
+    POST_FLEX.read +
+    (showPostStatus ? POST_FLEX.status : 0);
+  /* Less a gutter: the cells carry no padding, so a handle sized to the full
+     column would touch the platform beside it. */
+  const creatorColumnWidth = (POST_ROW_WIDTH * POST_FLEX.creator) / postFlexTotal - 8;
 
   // Engagement is unknown for posts we never fetched, so those cells are left
   // out of the report rather than printed as a zero or a dash.
@@ -249,7 +285,7 @@ export function CampaignPerformancePDF({
               </View>
               {platformSplit.map((row) => (
                 <View key={row.platform} style={styles.tableRow}>
-                  <Text style={[styles.tableCell, { flex: 2 }]}>{row.platform}</Text>
+                  <Text style={[styles.tableCell, { flex: 2 }]}>{platformLabel(row.platform)}</Text>
                   <Text style={[styles.tableCell, { flex: 1 }]}>{row.posts}</Text>
                   <Text style={[styles.tableCell, { flex: 1 }]}>{fmtNumber(row.views)}</Text>
                 </View>
@@ -302,38 +338,54 @@ export function CampaignPerformancePDF({
             <View style={styles.postsTable}>
               <View style={styles.tableHeader} fixed>
                 {showPostCreators && (
-                  <Text style={[styles.tableHeaderCell, { flex: 1.6 }]}>Creator</Text>
+                  <Text style={[styles.tableHeaderCell, { flex: POST_FLEX.creator }]}>Creator</Text>
                 )}
-                <Text style={[styles.tableHeaderCell, { flex: 1.1 }]}>Platform</Text>
-                <Text style={[styles.tableHeaderCell, { flex: 1.2 }]}>Posted</Text>
-                <Text style={[styles.tableHeaderCell, { flex: 1 }]}>Views</Text>
-                <Text style={[styles.tableHeaderCell, { flex: 1 }]}>Likes</Text>
-                <Text style={[styles.tableHeaderCell, { flex: 1 }]}>Comments</Text>
-                <Text style={[styles.tableHeaderCell, { flex: 1.2 }]}>Read</Text>
-                {showPostStatus && <Text style={[styles.tableHeaderCell, { flex: 1.4 }]}>Status</Text>}
+                <Text style={[styles.tableHeaderCell, { flex: POST_FLEX.platform }]}>Platform</Text>
+                <Text style={[styles.tableHeaderCell, { flex: POST_FLEX.posted }]}>Posted</Text>
+                <Text style={[styles.tableHeaderCell, { flex: POST_FLEX.count }]}>Views</Text>
+                <Text style={[styles.tableHeaderCell, { flex: POST_FLEX.count }]}>Likes</Text>
+                <Text style={[styles.tableHeaderCell, { flex: POST_FLEX.count }]}>Comments</Text>
+                <Text style={[styles.tableHeaderCell, { flex: POST_FLEX.read }]}>Read</Text>
+                {showPostStatus && <Text style={[styles.tableHeaderCell, { flex: POST_FLEX.status }]}>Status</Text>}
               </View>
-              {postRows.map((row) => (
+              {postRows.map((row) => {
+                const creator = row.creator
+                  ? creatorNameText(row.creator.name, row.creator.handle)
+                  : row.unattributed
+                    ? UNKNOWN_CREATOR_LABEL
+                    : "—";
+                return (
                 <View key={row.id} style={styles.tableRow} wrap={false}>
                   {showPostCreators && (
-                    <Text style={[styles.tableCell, { flex: 1.6 }]}>
-                      {row.creator ? creatorNameText(row.creator.name, row.creator.handle) : row.unattributed ? UNKNOWN_CREATOR_LABEL : "—"}
+                    <Text
+                      style={[
+                        styles.tableCell,
+                        { flex: POST_FLEX.creator, fontSize: creatorFontSize(creator, creatorColumnWidth) },
+                      ]}
+                    >
+                      {creator}
                     </Text>
                   )}
-                  <Text style={[styles.tableCell, { flex: 1.1 }]}>{row.platform}</Text>
-                  <Text style={[styles.tableCell, { flex: 1.2 }]}>{fmtPostedAt(row.postedAt)}</Text>
-                  <Text style={[styles.tableCell, { flex: 1 }]}>{fmtMaybe(row.views)}</Text>
-                  <Text style={[styles.tableCell, { flex: 1 }]}>{fmtMaybe(row.likes)}</Text>
-                  <Text style={[styles.tableCell, { flex: 1 }]}>{fmtMaybe(row.comments)}</Text>
+                  <Text style={[styles.tableCell, { flex: POST_FLEX.platform }]}>{platformLabel(row.platform)}</Text>
+                  {/* A dash, not the day the link was added, while the date is
+                      still the create route's placeholder; same as the web report. */}
+                  <Text style={[styles.tableCell, { flex: POST_FLEX.posted }]}>
+                    {row.postedAtUnknown ? "—" : formatDateAbs(row.postedAt)}
+                  </Text>
+                  <Text style={[styles.tableCell, { flex: POST_FLEX.count }]}>{fmtMaybe(row.views)}</Text>
+                  <Text style={[styles.tableCell, { flex: POST_FLEX.count }]}>{fmtMaybe(row.likes)}</Text>
+                  <Text style={[styles.tableCell, { flex: POST_FLEX.count }]}>{fmtMaybe(row.comments)}</Text>
                   {/* When these figures were read; words, not a dash, so a
                       never-read row is not mistaken for a missing counter. */}
-                  <Text style={[styles.tableCell, { flex: 1.2 }]}>
-                    {row.lastSyncedAt ? fmtPostedAt(row.lastSyncedAt) : "Not read"}
+                  <Text style={[styles.tableCell, { flex: POST_FLEX.read }]}>
+                    {row.lastSyncedAt ? formatDateAbs(row.lastSyncedAt) : "Not read"}
                   </Text>
                   {showPostStatus && (
-                    <Text style={[styles.tableCell, { flex: 1.4 }]}>{row.status?.label ?? ""}</Text>
+                    <Text style={[styles.tableCell, { flex: POST_FLEX.status }]}>{row.status?.label ?? ""}</Text>
                   )}
                 </View>
-              ))}
+                );
+              })}
             </View>
           ) : (
             <Text style={styles.emptyText}>No posts yet.</Text>

@@ -264,3 +264,16 @@ describe('age, source and post status', () => {
     expect(row.endsWith(',2026-07-20T00:00:00.000Z,CreatorCore import,Live')).toBe(true);
   });
 });
+
+it('leaves Posted At blank while the date is still the placeholder the add wrote', async () => {
+  const added = new Date('2026-12-02T04:10:00.000Z');
+  mockDb.post.findMany.mockResolvedValue([
+    measuredPost({ postedAt: new Date(added.getTime() + 10), createdAt: added }),
+    measuredPost({ createdAt: added, creator: { id: 'cr-2', name: 'Bo Yang', handle: 'boyang', platform: 'TIKTOK' } }),
+  ]);
+  const posts = section(await (await call()).text(), 'Posts');
+
+  expect(posts).not.toContain('2026-12-02,Awx Yken');
+  expect(posts).toMatch(/\n,Awx Yken,/);
+  expect(posts).toContain('2026-08-01,Bo Yang');
+});
