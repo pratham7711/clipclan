@@ -379,7 +379,7 @@ function BriefFold({ children, after }: { children: React.ReactNode; after?: Rea
   }, []);
   return (
     <Card>
-      <div ref={bodyRef} className="portal-brief-body" data-folded={open ? undefined : ""}>
+      <div ref={bodyRef} className="portal-brief-body" data-folded={open ? undefined : ""} data-overflows={overflows ? "" : undefined}>
         {children}
       </div>
       {(overflows || open) && (

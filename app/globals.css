@@ -3686,6 +3686,8 @@ h1, h2, h3, h4, h5, h6 {
   .portal-brief-body[data-folded] {
     max-height: 150px;
     overflow: hidden;
+  }
+  .portal-brief-body[data-folded][data-overflows] {
     mask-image: linear-gradient(to bottom, black 55%, transparent);
   }
   .portal-brief-more {
