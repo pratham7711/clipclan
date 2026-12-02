@@ -23,6 +23,7 @@ const DESCRIPTION =
   "The creator who brings the most creators to ClipClan by 31 December wins an iPhone Duo 256GB. Live leaderboard.";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/referral" },
   title: TITLE,
   description: DESCRIPTION,
   openGraph: { title: "Bring your creator friends. Win an iPhone Duo.", description: DESCRIPTION, type: "website" },
