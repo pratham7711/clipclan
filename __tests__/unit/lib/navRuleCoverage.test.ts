@@ -99,6 +99,7 @@ describe("every dashboard route is accounted for", () => {
     "/platform/feedback": "operator-only, exempt from per-org entitlements",
     "/platform/ops": "operator-only, exempt from per-org entitlements",
     "/platform/trackers": "operator-only, exempt from per-org entitlements",
+    "/platform/signups": "operator-only, exempt from per-org entitlements",
     // A second way to create a campaign, linked from the /campaigns header.
     "/campaigns/self-serve": "deep link from /campaigns, not a nav destination",
     // The create form for /plans, which has a rule of its own.

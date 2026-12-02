@@ -13,7 +13,8 @@ import {
   LayoutDashboard, Megaphone, Calendar, Users, Users2, LineChart,
   List, CreditCard, Shield, UserSearch,
   ChevronDown, ChevronLeft, Settings, LogOut, Menu, X, Key, BarChart2, Activity, Music, Tags,
-  Globe, MessageSquareWarning, Building2, Bell, Plug, Wallet, Inbox, UserCheck,
+  Globe, MessageSquareWarning,
+  UserPlus, Building2, Bell, Plug, Wallet, Inbox, UserCheck,
 } from "lucide-react";
 import { PAYOUTS_ENABLED } from "@/lib/payouts/switch";
 import { mediaUrl } from "@/lib/postMedia";
@@ -123,6 +124,7 @@ const PLATFORM_SECTION = {
     /* "inbox", not "Feedback": the top bar's Feedback button already has that
        name, and this is where reports are read, not sent. */
     { href: "/platform/feedback", icon: MessageSquareWarning, label: "Feedback inbox" },
+    { href: "/platform/signups", icon: UserPlus, label: "Creator sign-ups" },
   ],
 };
 
