@@ -5,7 +5,8 @@ import { parseShareVisibility } from "@/lib/reports/shareVisibility";
 import { rateLimit } from "@/lib/rateLimit";
 import { getRequestIp } from "@/lib/request";
 import { fieldMetricValue, unwrittenMetricValue } from "@/lib/metricDisplay";
-import { UNKNOWN } from "@/lib/format";
+import { UNKNOWN, platformLabel } from "@/lib/format";
+import { UNKNOWN_CREATOR_LABEL, isUnattributedCreator } from "@/lib/posts/unattributedName";
 import { asOfCell } from "@/lib/dataAge";
 import { isPostRemoved } from "@/lib/postRemoval";
 import { postMeasuredAt, postStatus } from "@/lib/posts/postStatus";
@@ -142,8 +143,15 @@ export async function GET(
   const rows: (string | number | null)[][] = [
     header,
     ...posts.map((p) => [
-      ...(visibility.showCreators ? [p.creator.name, p.creator.handle ? `@${p.creator.handle.replace(/^@/, "")}` : ""] : []),
-      p.platform,
+      /* As the report page and the PDF print them: "Creator unknown" for the
+         holding row, not its internal name, and "Instagram", not the enum. */
+      ...(visibility.showCreators
+        ? [
+            isUnattributedCreator(p.creator) ? UNKNOWN_CREATOR_LABEL : p.creator.name,
+            p.creator.handle ? `@${p.creator.handle.replace(/^@/, "")}` : "",
+          ]
+        : []),
+      platformLabel(p.platform),
       p.postedAt && !isPlaceholderPostedAt(p.postedAt, p.createdAt) ? p.postedAt.toISOString().slice(0, 10) : "",
       ...(visibility.showCreators ? [p.postUrl] : []),
       fieldMetricValue(p.viewsCount, p.lastSyncedAt, p.platformMetrics, "views") ?? UNKNOWN,

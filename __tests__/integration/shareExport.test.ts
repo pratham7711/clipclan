@@ -341,3 +341,22 @@ describe('age, source and post status', () => {
     expect(body).not.toContain('Deleted');
   });
 });
+
+it('prints the platform and an unknown creator as the report page does', async () => {
+  mockDb.report.findUnique.mockResolvedValue({
+    isPublic: true,
+    config: { kind: 'campaign-performance', visibility: { showCreators: true } },
+    campaign: { id: 'camp-1', title: 'Wherever I go - Ellie Holcomb', currency: 'USD' },
+  });
+  mockDb.post.findMany.mockResolvedValue([
+    post(),
+    post({ platform: 'INSTAGRAM', creator: { name: 'Unattributed Instagram posts', handle: '' } }),
+  ]);
+
+  const body = await (await call()).text();
+
+  expect(body).toContain(',TikTok,');
+  expect(body).toContain('Creator unknown,,Instagram,');
+  expect(body).not.toMatch(/,(TIKTOK|INSTAGRAM),/);
+  expect(body).not.toContain('Unattributed');
+});
