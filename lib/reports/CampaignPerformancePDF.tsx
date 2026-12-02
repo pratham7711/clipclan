@@ -206,6 +206,8 @@ export function CampaignPerformancePDF({
   const hiddenPosts = posts.length - postRows.length;
   // Matches the web report: dropped entirely when nobody on it has a status.
   const showStatusColumn = leaderboard.some((r) => r.status !== null);
+  // Matches the web report too: no column of dashes when no creator's rate was measured.
+  const showEngagementColumn = leaderboard.some((r) => r.engagementRate !== null);
   /* "Data as of" is the newest reading behind the figures (plan A6): the
      moment the report's numbers were last refreshed. Each post row carries its
      own read date beside it, so an older row is visible as older.
@@ -304,7 +306,7 @@ export function CampaignPerformancePDF({
                 <Text style={[styles.tableHeaderCell, { flex: 2 }]}>Creator</Text>
                 <Text style={[styles.tableHeaderCell, { flex: 1 }]}>Posts</Text>
                 <Text style={[styles.tableHeaderCell, { flex: 1 }]}>Views</Text>
-                <Text style={[styles.tableHeaderCell, { flex: 1 }]}>Eng.</Text>
+                {showEngagementColumn && <Text style={[styles.tableHeaderCell, { flex: 1 }]}>Eng.</Text>}
                 {showStatusColumn && <Text style={[styles.tableHeaderCell, { flex: 1.4 }]}>Status</Text>}
               </View>
               {leaderboard.map((row) => (
@@ -312,9 +314,11 @@ export function CampaignPerformancePDF({
                   <Text style={[styles.tableCell, { flex: 2 }]}>{creatorNameText(row.name, row.handle)}</Text>
                   <Text style={[styles.tableCell, { flex: 1 }]}>{row.posts}</Text>
                   <Text style={[styles.tableCell, { flex: 1 }]}>{row.views === null ? "—" : fmtNumber(row.views)}</Text>
-                  <Text style={[styles.tableCell, { flex: 1 }]}>
-                    {row.engagementRate !== null ? (row.engagementRate * 100).toFixed(2) + "%" : "—"}
-                  </Text>
+                  {showEngagementColumn && (
+                    <Text style={[styles.tableCell, { flex: 1 }]}>
+                      {row.engagementRate !== null ? (row.engagementRate * 100).toFixed(2) + "%" : "—"}
+                    </Text>
+                  )}
                   {showStatusColumn && (
                     <Text style={[styles.tableCell, { flex: 1.4 }]}>
                       {row.status ? ACTIVATION_STATUS_LABEL[row.status] ?? row.status : ""}

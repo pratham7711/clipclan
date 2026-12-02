@@ -124,6 +124,30 @@ it("prints a dash, not the day the link was added, while the posted date is a pl
   expect(screen.getAllByText("2 Dec 2026")).toHaveLength(1);
 });
 
+const creatorRow = (over: Record<string, unknown> = {}) => ({
+  creatorId: "c1",
+  name: "Maria Santos",
+  handle: "mariasantos",
+  avatarUrl: null,
+  posts: 1,
+  views: 22600,
+  engagementRate: null,
+  status: null,
+  ...over,
+});
+
+it("drops the Top Creators Eng. column when no creator's rate was measured, as the web report does", () => {
+  draw({ leaderboard: [creatorRow(), creatorRow({ creatorId: "c2", handle: "second" })], kpis: { ...(data() as any).kpis, engagementRate: null } });
+  expect(screen.getByText("Top Creators")).toBeInTheDocument();
+  expect(screen.queryByText("Eng.")).not.toBeInTheDocument();
+});
+
+it("keeps the Eng. column, with a dash for the unmeasured, once one creator's rate is known", () => {
+  draw({ leaderboard: [creatorRow({ engagementRate: 0.0321 }), creatorRow({ creatorId: "c2", handle: "second" })] });
+  expect(screen.getByText("Eng.")).toBeInTheDocument();
+  expect(screen.getByText("3.21%")).toBeInTheDocument();
+});
+
 describe("creatorFontSize", () => {
   /* react-pdf hyphenates a word that does not fit at any letter, which printed
      "@lit-" over "tle.munchkin_world": a handle the creator does not have. */

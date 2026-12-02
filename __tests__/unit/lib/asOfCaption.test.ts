@@ -57,6 +57,12 @@ describe("dataAsOfLine with coverage", () => {
     );
   });
 
+  it("says one post in the singular", () => {
+    expect(dataAsOfLine(AT, { read: 11, total: 12 })).toBe(
+      "Data as of 13 Oct 2026, 07:50 UTC, the newest reading · 11 of 12 posts read by us; the other one shows imported figures or none",
+    );
+  });
+
   it("says so plainly when no post was read", () => {
     expect(dataAsOfLine(null, { read: 0, total: 5 })).toBe("Data as of: no post read by us yet");
     expect(dataAsOfLine(null)).toBe("Data as of: no readings yet");

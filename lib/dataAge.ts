@@ -194,7 +194,7 @@ export function dataAsOfLine(
   }
   if (!coverage || coverage.total <= 0 || coverage.read >= coverage.total) return `Data as of ${formatAsOf(d)}`;
   const rest = coverage.total - coverage.read;
-  return `Data as of ${formatAsOf(d)}, the newest reading · ${coverage.read} of ${coverage.total} ${plural(coverage.total, "post")} read by us; the other ${rest} show imported figures or none`;
+  return `Data as of ${formatAsOf(d)}, the newest reading · ${coverage.read} of ${coverage.total} ${plural(coverage.total, "post")} read by us; ${rest === 1 ? "the other one shows" : `the other ${rest} show`} imported figures or none`;
 }
 
 function plural(n: number, noun: string): string {
