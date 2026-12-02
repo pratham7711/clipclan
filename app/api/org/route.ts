@@ -142,9 +142,20 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
     }
 
+    /* Signup used to copy the workspace name into brandName, so a rename left
+       the old name in the sidebar, invite emails and the creator portal while
+       the client report showed the new one. A brand name that is still just
+       the old workspace name follows the rename: it is cleared, and every
+       reader falls back to the name. */
+    const data = { ...parsed.data };
+    if (data.name !== undefined && data.name !== org.name) {
+      const brandName = data.brandName === undefined ? org.brandName : data.brandName;
+      if (brandName === org.name) data.brandName = null;
+    }
+
     const updated = await db.organization.update({
       where: { id: orgId },
-      data: parsed.data,
+      data,
     });
 
     await logAudit({

@@ -96,7 +96,6 @@ export async function POST(req: NextRequest) {
         data: {
           name: orgName,
           subdomain,
-          brandName: orgName,
           plan: "free",
           orgType: orgType as OrgType,
         },

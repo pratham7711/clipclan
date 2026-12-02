@@ -23,9 +23,10 @@ const mockAfter = jest.fn();
 jest.mock("next/server", () => ({ ...jest.requireActual("next/server"), after: (fn: () => unknown) => mockAfter(fn) }));
 
 const existingUser = jest.fn(async (): Promise<{ id: string } | null> => null);
+const orgCreate = jest.fn(async (_args: { data: Record<string, unknown> }) => ({ id: "org-new" }));
 jest.mock("@/lib/db", () => {
   const tx = {
-    organization: { create: async () => ({ id: "org-new" }) },
+    organization: { create: (args: { data: Record<string, unknown> }) => orgCreate(args) },
     user: { create: async () => ({ id: "user-new", orgId: "org-new" }) },
     orgPlanConfig: { create: async () => ({}) },
   };
@@ -78,4 +79,11 @@ it("schedules nothing for invalid input", async () => {
   const res = await POST(req({ ...body, password: "short" }));
   expect(res.status).toBe(400);
   expect(mockAfter).not.toHaveBeenCalled();
+});
+
+it("creates the workspace without a brand name, so the sidebar and invites follow the workspace name", async () => {
+  await POST(req(body));
+  expect(orgCreate).toHaveBeenCalledTimes(1);
+  expect(orgCreate.mock.calls[0][0].data.name).toBe("Harbour Media");
+  expect(orgCreate.mock.calls[0][0].data).not.toHaveProperty("brandName");
 });

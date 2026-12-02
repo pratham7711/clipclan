@@ -143,6 +143,48 @@ describe("PATCH /api/org", () => {
     expect(updateCall.data.logoUrl).toBeNull();
   });
 
+  describe("renaming the workspace", () => {
+    const copied = { ...sampleOrg, name: "Signup Test", brandName: "Signup Test" };
+
+    it("clears a brand name that is only the old workspace name, as the settings form re-sends it", async () => {
+      mockDb.organization.findUnique.mockResolvedValue(copied);
+      mockDb.organization.update.mockResolvedValue({ ...copied, name: "ClipClan demo", brandName: null });
+      const res = await patchOrg(makePatch({ name: "ClipClan demo", brandName: "Signup Test" }));
+      expect(res.status).toBe(200);
+      expect(mockDb.organization.update.mock.calls[0][0].data).toMatchObject({ name: "ClipClan demo", brandName: null });
+    });
+
+    it("clears it when the request leaves brandName out", async () => {
+      mockDb.organization.findUnique.mockResolvedValue(copied);
+      mockDb.organization.update.mockResolvedValue({ ...copied, name: "ClipClan demo", brandName: null });
+      await patchOrg(makePatch({ name: "ClipClan demo" }));
+      expect(mockDb.organization.update.mock.calls[0][0].data.brandName).toBeNull();
+    });
+
+    it("keeps a brand name the agency chose", async () => {
+      mockDb.organization.findUnique.mockResolvedValue({ ...copied, brandName: "Signup Studio" });
+      mockDb.organization.update.mockResolvedValue({ ...copied, name: "ClipClan demo", brandName: "Signup Studio" });
+      await patchOrg(makePatch({ name: "ClipClan demo", brandName: "Signup Studio" }));
+      expect(mockDb.organization.update.mock.calls[0][0].data.brandName).toBe("Signup Studio");
+      await patchOrg(makePatch({ name: "Another name" }));
+      expect(mockDb.organization.update.mock.calls[1][0].data).not.toHaveProperty("brandName");
+    });
+
+    it("keeps a new brand name sent with the rename", async () => {
+      mockDb.organization.findUnique.mockResolvedValue(copied);
+      mockDb.organization.update.mockResolvedValue({ ...copied, name: "ClipClan demo", brandName: "ClipClan" });
+      await patchOrg(makePatch({ name: "ClipClan demo", brandName: "ClipClan" }));
+      expect(mockDb.organization.update.mock.calls[0][0].data.brandName).toBe("ClipClan");
+    });
+
+    it("leaves brandName alone when the name does not change", async () => {
+      mockDb.organization.findUnique.mockResolvedValue(copied);
+      mockDb.organization.update.mockResolvedValue(copied);
+      await patchOrg(makePatch({ name: "Signup Test", timezone: "UTC" }));
+      expect(mockDb.organization.update.mock.calls[0][0].data).not.toHaveProperty("brandName");
+    });
+  });
+
   it("returns 409 on custom domain conflict (P2002)", async () => {
     mockDb.organization.findUnique.mockResolvedValue(sampleOrg);
     const err: any = new Error("Unique constraint");
