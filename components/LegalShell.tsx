@@ -16,6 +16,15 @@ export const LEGAL = {
   updated: BRAND.updated,
 };
 
+export const LEGAL_SHARE_CARD = {
+  openGraph: {
+    type: "website" as const,
+    siteName: BRAND.name,
+    images: [{ url: "/landing/og.jpg", width: 1200, height: 630, alt: BRAND.name }],
+  },
+  twitter: { card: "summary_large_image" as const, images: ["/landing/og.jpg"] },
+};
+
 function slug(heading: string): string {
   return heading
     .toLowerCase()

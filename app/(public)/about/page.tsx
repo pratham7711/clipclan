@@ -1,11 +1,12 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalShell, LegalSection, LEGAL } from "@/components/LegalShell";
+import { LegalShell, LegalSection, LEGAL, LEGAL_SHARE_CARD } from "@/components/LegalShell";
 import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
+  ...LEGAL_SHARE_CARD,
   title: "About",
   description: `What ${LEGAL.name} is, who uses it, what it reads from a connected account, and how to reach us.`,
 };
