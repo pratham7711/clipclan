@@ -61,6 +61,7 @@ import { SeriesModeToggle } from "@/components/charts/SeriesModeToggle";
 import type { SeriesMode } from "@/lib/charts/seriesMode";
 import { CHART_BUCKET_HOURS, CHART_GRANULARITIES, type ChartGranularity } from "@/lib/trackers/granularity";
 import { PostDetailSkeleton } from "./PostDetailSkeleton";
+import { isPlaceholderPostedAt } from "@/lib/posts/postedAtPlaceholder";
 
 const TRACK_PERIOD_LABEL: Record<ChartGranularity, string> = { "6hourly": "Per 6h", daily: "Daily", weekly: "Weekly" };
 
@@ -85,6 +86,7 @@ type PostDetail = {
   caption: string | null;
   mediaType: string | null;
   postedAt: string;
+  createdAt?: string;
   viewsCount: number;
   likesCount: number;
   commentsCount: number;
@@ -726,7 +728,7 @@ export default function PostDetailPage() {
               </span>
             </span>
             <span>{platformLabel(post.platform)}</span>
-            <span>Posted {formatDateAbs(post.postedAt)}</span>
+            <span>Posted {isPlaceholderPostedAt(post.postedAt, post.createdAt) ? "\u2014" : formatDateAbs(post.postedAt)}</span>
           </>
         }
         actions={

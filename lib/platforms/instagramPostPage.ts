@@ -58,7 +58,49 @@ export type InstagramPostPageReading = {
   /** Present only when the page printed an exact count. */
   likesCount?: number;
   commentsCount?: number;
+  /**
+   * The day the page says the post went up, as 12:00 UTC on that day. Present
+   * only when og:description printed a date that parses.
+   *
+   * A day, not a time: the page prints "<owner> on October 18, 2025:" and
+   * nothing finer. MEASURED 2026-12-02 on three posts whose exact time Business
+   * Discovery had already given: each printed its UTC calendar day, including
+   * one published at 20:35 UTC (already the next day in India) that printed
+   * the earlier date when fetched from India. Noon keeps that day the same
+   * day on any screen between UTC-11 and UTC+11.
+   *
+   * Before this was read, a post that only the embed or this page could
+   * answer was stored with the moment it was added as its posted date -- the
+   * create route has to put something in a non-nullable column -- and the
+   * client report printed that as "Posted <today>" on eight of twelve posts
+   * in one campaign. The date was on the page the whole time.
+   */
+  postedOn?: Date;
 };
+
+const MONTHS: Record<string, number> = {
+  January: 0, February: 1, March: 2, April: 3, May: 4, June: 5,
+  July: 6, August: 7, September: 8, October: 9, November: 10, December: 11,
+};
+
+/* "October 18, 2025" -> 2025-10-18T12:00:00Z. Anything that is not a real
+   calendar day in that exact English form is no date at all: Date.UTC would
+   quietly roll "February 30" into March, so the day is checked after. */
+function dayFrom(description: string): Date | undefined {
+  /* Only where the page puts its own date: first, or straight after the
+     counts. A caption can say "on March 3, 2024:" too. */
+  const m = description.match(
+    /^(?:[\d,.]+[KkMm]? likes?, [\d,.]+[KkMm]? comments? - )?[A-Za-z0-9._]{1,30} on ([A-Z][a-z]+) (\d{1,2}), (\d{4}):/,
+  );
+  if (!m) return undefined;
+  const month = MONTHS[m[1]];
+  const day = Number(m[2]);
+  const year = Number(m[3]);
+  if (month === undefined || year < 2010) return undefined;
+  const at = new Date(Date.UTC(year, month, day, 12));
+  if (at.getUTCMonth() !== month || at.getUTCDate() !== day) return undefined;
+  return at;
+}
 
 export type InstagramPostPage =
   | ({ kind: "public" } & InstagramPostPageReading)
@@ -134,6 +176,7 @@ export function parseInstagramPostPage(html: string, shortcode: string): Instagr
   const likes = counts ? exactCount(counts[1]) : undefined;
   const comments = counts ? exactCount(counts[2]) : undefined;
   const caption = description.match(/ on [A-Z][a-z]+ \d{1,2}, \d{4}: ([\s\S]*)$/)?.[1]?.replace(/^"|"$/g, "").trim() || null;
+  const postedOn = dayFrom(description);
 
   return {
     owner,
@@ -143,6 +186,7 @@ export function parseInstagramPostPage(html: string, shortcode: string): Instagr
        positive one is a measurement -- the embed's rule (instagramEmbed.ts). */
     ...(typeof likes === "number" && likes > 0 ? { likesCount: likes } : {}),
     ...(typeof likes === "number" && likes > 0 && typeof comments === "number" ? { commentsCount: comments } : {}),
+    ...(postedOn ? { postedOn } : {}),
   };
 }
 

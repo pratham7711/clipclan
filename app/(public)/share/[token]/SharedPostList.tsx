@@ -286,7 +286,7 @@ export default function SharedPostList({
               <div className="spr-post-meta">
                 {/* Nothing else on the card says where the post is, and a
                     campaign's posts run across TikTok, Instagram and YouTube. */}
-                <span>{platformLabel(post.platform)} · Posted {formatDateAbs(post.postedAt)}</span>
+                <span>{platformLabel(post.platform)} · Posted {post.postedAtUnknown ? "\u2014" : formatDateAbs(post.postedAt)}</span>
                 {/* "Never" would read as a claim about the post rather than
                     about our own sync, which has simply not run for it.
 
@@ -356,7 +356,7 @@ function SharedPostTable({ rows, showCreators }: { rows: Row[]; showCreators: bo
                   {p.removed && p.status ? <span className="spr-posttable-status"> · {p.status.label}</span> : null}
                 </td>
                 <td>{platformLabel(p.platform)}</td>
-                <td>{formatDateAbs(p.postedAt)}</td>
+                <td>{p.postedAtUnknown ? "\u2014" : formatDateAbs(p.postedAt)}</td>
                 <td className="num">{cell(p.views)}</td>
                 <td className="num">{cell(p.likes)}</td>
                 <td className="num">{cell(p.comments)}</td>

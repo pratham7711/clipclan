@@ -47,6 +47,7 @@ import { classifyPostRead, openSourceGuard } from "@/lib/ops/sourceBreaker";
 import { backgroundReadsDeferred } from "@/lib/platforms/instagramDiscoveryTokens";
 import { loadAgencyDiscoveryCredentials } from "@/lib/platforms/instagramAgencyCredential";
 import { grantedConnectionKeys, rankConnections, readableConnection } from "@/lib/creators/connectionGate";
+import { hasRealPostedAt } from "@/lib/posts/postedAtPlaceholder";
 
 const MAX_SYNC_FAILURES = 5;
 const DEFAULT_PLATFORM_BUDGET = 100;
@@ -360,6 +361,9 @@ export async function runPostSweep(request: NextRequest, options: PostSweepOptio
       postUrl: true,
       mediaType: true,
       postedAt: true,
+      /* With postedAt: whether that date is still the create route's
+         placeholder, in which case the read also looks for the real one. */
+      createdAt: true,
       campaignId: true,
       /* Whether the campaign is still running is one of the reasons a post is
          read; see isLiveCampaign. */
@@ -739,6 +743,7 @@ export async function runPostSweep(request: NextRequest, options: PostSweepOptio
             instagramStopAtPercent: options.instagramStopAtPercent,
             instagramOrgId: post.creator.orgId,
             instagramMediaType: post.mediaType,
+            instagramPostedAtKnown: hasRealPostedAt(post),
             /* Counts only for TikTok: every post here already has its
                thumbnail, and oEmbed cannot return a counter, so a paced lane
                slot spent on it would buy nothing. Left off for the others so
@@ -785,6 +790,7 @@ export async function runPostSweep(request: NextRequest, options: PostSweepOptio
                 instagramStopAtPercent: options.instagramStopAtPercent,
                 instagramOrgId: post.creator.orgId,
                 instagramMediaType: post.mediaType,
+                instagramPostedAtKnown: hasRealPostedAt(post),
               })) ?? metrics;
           }
         }

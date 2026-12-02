@@ -22,6 +22,7 @@ import { isMissingSongLinkColumn } from "@/lib/songs/songLinkDdl";
 import { readSongSounds, type SongSoundRow } from "@/lib/songs/songSounds";
 import type { ActivationStatus } from "@/lib/generated/prisma/client";
 import { storedAvatarVersions } from "@/lib/creators/avatarStore";
+import { isPlaceholderPostedAt } from "@/lib/posts/postedAtPlaceholder";
 
 /**
  * The rest of the cache key says which data the entry holds. This says which
@@ -192,6 +193,9 @@ export type SharedPostRow = {
   thumbnailUrl: string | null;
   caption: string | null;
   postedAt: string;
+  /** True when postedAt is still the placeholder the create route wrote
+   *  (lib/posts/postedAtPlaceholder): printed as a dash, never as a date. */
+  postedAtUnknown?: boolean;
   /** Null for a post never synced, which is "unknown", not "never updated". */
   lastSyncedAt: string | null;
   /** Null when the link hides creators, exactly as the leaderboard is withheld,
@@ -594,6 +598,7 @@ async function computeCampaignPerformanceUncached(
       thumbnailUrl: true,
       caption: true,
       postedAt: true,
+      createdAt: true,
       viewsCount: true,
       likesCount: true,
       commentsCount: true,
@@ -865,6 +870,7 @@ async function computeCampaignPerformanceUncached(
         thumbnailUrl: postThumbnailUrl(p),
         caption: p.caption,
         postedAt: p.postedAt.toISOString(),
+        ...(isPlaceholderPostedAt(p.postedAt, p.createdAt) ? { postedAtUnknown: true } : {}),
         lastSyncedAt: p.lastSyncedAt ? p.lastSyncedAt.toISOString() : null,
         creator: isUnattributedCreator(p.creator)
           ? null

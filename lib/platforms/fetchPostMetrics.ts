@@ -40,6 +40,15 @@ export type FetchMetricsContext = {
   instagramOrgId?: string;
   /** The stored media type. A reel or video is expected to carry views, a photo or carousel never does. */
   instagramMediaType?: string | null;
+  /**
+   * The stored post already carries a real publish time (see
+   * lib/posts/postedAtPlaceholder). Unset means the date is still wanted: a
+   * post being added, or one whose stored date is the create route's
+   * placeholder. Only then is the post page read for its printed day, so a
+   * post with a known date costs no extra request and a day-precision value
+   * never replaces an exact time Business Discovery gave earlier.
+   */
+  instagramPostedAtKnown?: boolean;
   tiktokToken?: string;
   /**
    * Skip the metadata-only fallbacks when the counters could not be had.
@@ -1450,6 +1459,9 @@ export async function fetchInstagramMetrics(
   stopAtPercent?: number,
   orgId?: string,
   mediaType?: string | null,
+  /* False when the stored post already has a real date; see
+     FetchMetricsContext.instagramPostedAtKnown. */
+  wantsPostedAt = true,
 ): Promise<Partial<PostMetrics>> {
   const log = createLogger({ context: { platform: "INSTAGRAM" } });
   const merged: Partial<PostMetrics> = {};
@@ -1669,11 +1681,23 @@ export async function fetchInstagramMetrics(
   /* Our own read of the post's public page, for whatever is still missing.
      It is the one source that answers while Meta's hourly allowance is spent
      and for a post whose owner switched embedding off: the owner, the cover,
-     and likes and comments where the page prints them (never views). Lowest
-     rank, so it only fills holes. See lib/platforms/instagramPostPage. */
+     likes and comments where the page prints them (never views), and the day
+     it went up. Lowest rank, so it only fills holes. See
+     lib/platforms/instagramPostPage.
+
+     The day is the one thing the embed never gives, so a post the embed
+     answered in full is still read here while its date is wanted and nothing
+     above supplied one. Once a real date is stored the caller says so and
+     this costs nothing again. A read made only for the date does not ask other
+     regions: the post has just answered with its numbers, so a "not public
+     from here" is not worth two sandboxes. */
   let notPublic = false;
-  if (!counted() || !merged.thumbnailUrl || (!handle && !merged.authorHandle)) {
-    const page = await readInstagramPostPage(url);
+  const holes = !counted() || !merged.thumbnailUrl || (!handle && !merged.authorHandle);
+  const dateWanted = wantsPostedAt && !merged.postedAt;
+  if (holes || dateWanted) {
+    const page = holes
+      ? await readInstagramPostPage(url)
+      : await readInstagramPostPage(url, undefined, { askElsewhere: false });
     if (page.kind === "public") {
       fill("post-page", {
         thumbnailUrl: page.thumbnailUrl,
@@ -1681,6 +1705,7 @@ export async function fetchInstagramMetrics(
         ...(typeof page.likesCount === "number" ? { likesCount: page.likesCount } : {}),
         ...(typeof page.commentsCount === "number" ? { commentsCount: page.commentsCount } : {}),
         ...(page.owner ? { authorHandle: page.owner } : {}),
+        ...(wantsPostedAt && page.postedOn ? { postedAt: page.postedOn } : {}),
       });
     } else if (page.kind === "not-public") {
       notPublic = true;
@@ -1861,6 +1886,7 @@ export async function fetchPostMetrics(
         context?.instagramStopAtPercent,
         context?.instagramOrgId,
         context?.instagramMediaType,
+        context?.instagramPostedAtKnown !== true,
       );
       break;
     case "TWITCH":

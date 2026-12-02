@@ -14,6 +14,7 @@ import { postMeasuredAt, postStatus } from "@/lib/posts/postStatus";
 // and this file is opened in Excel more often than anywhere else.
 import { csvCell } from "@/lib/csv";
 import { liveShareWhere } from "@/lib/reports/liveShareLink";
+import { isPlaceholderPostedAt } from "@/lib/posts/postedAtPlaceholder";
 
 /**
  * GET /api/share/[token]/export — the post list behind a shared report, as CSV.
@@ -90,6 +91,7 @@ export async function GET(
       platform: true,
       postUrl: true,
       postedAt: true,
+      createdAt: true,
       viewsCount: true,
       likesCount: true,
       commentsCount: true,
@@ -142,7 +144,7 @@ export async function GET(
     ...posts.map((p) => [
       ...(visibility.showCreators ? [p.creator.name, p.creator.handle ? `@${p.creator.handle.replace(/^@/, "")}` : ""] : []),
       p.platform,
-      p.postedAt ? p.postedAt.toISOString().slice(0, 10) : "",
+      p.postedAt && !isPlaceholderPostedAt(p.postedAt, p.createdAt) ? p.postedAt.toISOString().slice(0, 10) : "",
       ...(visibility.showCreators ? [p.postUrl] : []),
       fieldMetricValue(p.viewsCount, p.lastSyncedAt, p.platformMetrics, "views") ?? UNKNOWN,
       fieldMetricValue(p.likesCount, p.lastSyncedAt, p.platformMetrics, "likes") ?? UNKNOWN,

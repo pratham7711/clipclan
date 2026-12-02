@@ -386,6 +386,10 @@ export async function refreshCampaign(input: {
       mediaType: true,
       /* A Facebook post is read straight by its Graph id once it has one. */
       platformPostId: true,
+      /* Whether the stored date is still the create route's placeholder, in
+         which case the read also looks for the real one. */
+      postedAt: true,
+      createdAt: true,
     },
     // Oldest sync first, so a campaign too big for one run still makes
     // progress on the stalest posts each time.

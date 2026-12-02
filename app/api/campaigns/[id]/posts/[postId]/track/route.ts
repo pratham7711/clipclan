@@ -19,6 +19,7 @@ import { parsePostTracking } from "@/lib/trackers/granularity";
 import { DEAD_LETTER_CLEARED } from "@/lib/sync/deadLetter";
 import { z } from "zod";
 import { campaignScopeDenial } from "@/lib/campaignAccess";
+import { hasRealPostedAt } from "@/lib/posts/postedAtPlaceholder";
 
 /**
  * Turning post tracking on always sets an expiry.
@@ -144,6 +145,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
           instagramToken: instagram?.token,
           instagramHandle: instagram?.handle,
           instagramOrgId: orgId,
+          instagramPostedAtKnown: hasRealPostedAt(post),
           tiktokToken,
           tiktokSandbox,
           ...(post.platform === "FACEBOOK"

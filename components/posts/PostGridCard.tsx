@@ -22,6 +22,7 @@ import { isPostNotPublic, mayBeAgeLimited } from "@/lib/postRemoval";
 import UnknownCreator from "@/components/posts/UnknownCreator";
 import { PostAnnotationChips } from "@/components/posts/PostAnnotationChips";
 import type { PostAnnotationView } from "@/lib/posts/annotations";
+import { isPlaceholderPostedAt } from "@/lib/posts/postedAtPlaceholder";
 
 /**
  * One post tile in the campaign grid.
@@ -47,6 +48,8 @@ export type PostCardPost = {
   thumbnailUrl: string | null;
   caption: string | null;
   postedAt: string;
+  /** With postedAt: tells a real date from the create route's placeholder. */
+  createdAt?: string;
   viewsCount: number;
   likesCount: number;
   commentsCount: number;
@@ -284,11 +287,13 @@ function PostGridCardImpl({
         {/* No paddingRight any more: the corner icons this row used to clear
             are gone, so the date line gets the tile's full width back. */}
         <div className="cc-posttile-foot" style={{ marginTop: 8, paddingTop: 7, borderTop: "1px solid color-mix(in srgb, var(--cc-overlay-ink-text) 22%, transparent)", fontSize: 12, color: "color-mix(in srgb, var(--cc-overlay-ink-text) 78%, transparent)" }}>
-          {/* Only once a platform has answered for this post: until
-              then postedAt is the day someone added it here, not the
-              day it went up, and Post.postedAt cannot be null. */}
+          {/* Only once a platform has answered for this post AND said
+              when it went up: until then postedAt is the day someone
+              added it here, and Post.postedAt cannot be null. An
+              Instagram embed answers with counts but no date, so a
+              synced post can still carry the placeholder. */}
           <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            Posted {post.lastSyncedAt ? formatDateAbs(post.postedAt) : "\u2014"}
+            Posted {post.lastSyncedAt && !isPlaceholderPostedAt(post.postedAt, post.createdAt) ? formatDateAbs(post.postedAt) : "\u2014"}
           </span>
           {/* "Updated", where the reference says "Last Updated": the
               long form plus a "3 months ago" overflows a 240px card.

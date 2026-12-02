@@ -15,6 +15,7 @@ import { METRIC_WRITERS_KEY, rankPostCounters, type WriterNotes } from "@/lib/me
 import { protectedCreatorFollowers } from "@/lib/creators/followerWriter";
 import { UNATTRIBUTED_CREATOR_WHERE, isUnattributedCreator } from "@/lib/posts/unattributedCreator";
 import { detectPostCreator } from "@/lib/posts/detectCreator";
+import { hasRealPostedAt } from "@/lib/posts/postedAtPlaceholder";
 import { countsContradict, engagementExceedsViews } from "@/lib/metrics/coherence";
 import { DEAD_LETTER_CLEARED } from "@/lib/sync/deadLetter";
 import { capturePostThumbnail } from "@/lib/posts/thumbnailStore";
@@ -99,6 +100,11 @@ type SyncablePost = {
   sharesCount?: number;
   savesCount?: number;
   reachCount?: number;
+  /* Both together say whether the stored date is real or the create route's
+     placeholder (lib/posts/postedAtPlaceholder). A caller that does not select
+     them leaves the read as it always was: no extra lookup for the date. */
+  postedAt?: Date | string | null;
+  createdAt?: Date | string | null;
 };
 
 /**
@@ -693,6 +699,7 @@ export async function syncPost(
     instagramHandle: instagram?.handle,
     instagramOrgId: orgId,
     instagramMediaType: post.mediaType,
+    instagramPostedAtKnown: hasRealPostedAt(post),
     tiktokToken,
     countsOnly: options.countsOnly,
     tiktokSandbox: options.tiktokSandbox,

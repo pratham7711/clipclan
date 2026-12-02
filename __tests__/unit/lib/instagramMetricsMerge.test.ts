@@ -587,9 +587,92 @@ describe("fetchInstagramMetrics — the post's public page", () => {
   });
 
   it("is not asked once nothing is missing", async () => {
-    bizPost.mockResolvedValue({ thumbnailUrl: "https://cdn/official.jpg", caption: "c", viewsCount: 1, likesCount: 2, commentsCount: 3 });
+    bizPost.mockResolvedValue({
+      thumbnailUrl: "https://cdn/official.jpg",
+      caption: "c",
+      viewsCount: 1,
+      likesCount: 2,
+      commentsCount: 3,
+      postedAt: new Date("2025-10-18T20:35:36Z"),
+    });
     await fetchInstagramMetrics(URL, undefined, "jane.doe");
     expect(postPage).not.toHaveBeenCalled();
+  });
+
+  describe("the day it went up", () => {
+    const EMBED_FULL = {
+      shortcode: "DcQFHR5pdYw",
+      caption: "embed caption",
+      thumbnailUrl: "https://cdn/embed.jpg",
+      likesCount: 274,
+      likesHidden: false,
+      commentsCount: 38,
+      authorHandle: "@jane.doe",
+      copyrightBlocked: false,
+    };
+    const DAY = new Date("2025-10-22T12:00:00.000Z");
+
+    beforeEach(() => {
+      bizPost.mockResolvedValue(null);
+      embed.mockResolvedValue(EMBED_FULL);
+      postPage.mockResolvedValue({ ...PAGE, postedOn: DAY });
+    });
+
+    it("reads the page for the date the embed never gives, while the date is wanted", async () => {
+      /* The production case, 2026-12-02: the embed answered counts, cover and
+         owner for eight posts, nothing gave a date, and each was stored as
+         posted the day it was added. */
+      const out = await fetchInstagramMetrics(URL, undefined, "jane.doe");
+      expect(postPage).toHaveBeenCalledTimes(1);
+      expect(postPage).toHaveBeenCalledWith(URL, undefined, { askElsewhere: false });
+      expect(out.postedAt).toEqual(DAY);
+      expect(out).toMatchObject({ likesCount: 274, commentsCount: 38, thumbnailUrl: "https://cdn/embed.jpg" });
+    });
+
+    it("does not read the page for it once the stored post has a real date", async () => {
+      const out = await fetchInstagramMetrics(URL, undefined, "jane.doe", undefined, undefined, undefined, false);
+      expect(postPage).not.toHaveBeenCalled();
+      expect(out.postedAt).toBeUndefined();
+    });
+
+    it("never fills a day-precision date into a post with a real one, even when the page is read for something else", async () => {
+      embed.mockResolvedValue({ ...EMBED_FULL, thumbnailUrl: null });
+      const out = await fetchInstagramMetrics(URL, undefined, "jane.doe", undefined, undefined, undefined, false);
+      expect(postPage).toHaveBeenCalledTimes(1);
+      expect(out.thumbnailUrl).toBe(PAGE.thumbnailUrl);
+      expect(out.postedAt).toBeUndefined();
+    });
+
+    it("lets Business Discovery's exact time win over the printed day, and then asks nothing more", async () => {
+      const exact = new Date("2025-10-22T07:41:09Z");
+      bizPost.mockResolvedValue({ thumbnailUrl: "https://cdn/official.jpg", caption: "c", viewsCount: 9, likesCount: 2, commentsCount: 3, postedAt: exact });
+      const out = await fetchInstagramMetrics(URL, undefined, "jane.doe");
+      expect(out.postedAt).toEqual(exact);
+      expect(postPage).not.toHaveBeenCalled();
+    });
+
+    it("keeps the exact time when the page is read anyway for a hole", async () => {
+      const exact = new Date("2025-10-22T07:41:09Z");
+      bizPost.mockResolvedValue({ thumbnailUrl: null, caption: "c", viewsCount: 9, likesCount: 2, commentsCount: 3, postedAt: exact });
+      embed.mockResolvedValue({ ...EMBED_FULL, thumbnailUrl: null });
+      const out = await fetchInstagramMetrics(URL, undefined, "jane.doe");
+      expect(postPage).toHaveBeenCalledTimes(1);
+      expect(out.postedAt).toEqual(exact);
+    });
+
+    it("asks other regions only when the page is read for a hole, not for the date alone", async () => {
+      embed.mockResolvedValue({ ...EMBED_FULL, thumbnailUrl: null });
+      await fetchInstagramMetrics(URL, undefined, "jane.doe");
+      expect(postPage).toHaveBeenCalledWith(URL);
+    });
+
+    it("is wanted by default through fetchPostMetrics, and not when the caller says the date is known", async () => {
+      await fetchPostMetrics(URL, { instagramHandle: "jane.doe" });
+      expect(postPage).toHaveBeenCalledTimes(1);
+      postPage.mockClear();
+      await fetchPostMetrics(URL, { instagramHandle: "jane.doe", instagramPostedAtKnown: true });
+      expect(postPage).not.toHaveBeenCalled();
+    });
   });
 
   it("files a post the public cannot see as not-public -- never post-deleted, which dead-letters it for good", async () => {

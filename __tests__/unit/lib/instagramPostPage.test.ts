@@ -117,6 +117,46 @@ describe("parseInstagramPostPage -- cover, counts, caption", () => {
   });
 });
 
+describe("parseInstagramPostPage -- the day it went up", () => {
+  const URL_ = `https://www.instagram.com/jane/reel/${CODE}/`;
+  const day = (description: string) => parseInstagramPostPage(page(URL_, { description }), CODE)?.postedOn;
+
+  it("reads the printed day after the counts, as noon UTC", () => {
+    expect(day("274 likes, 38 comments - bhartimittal44 on October 22, 2025: Transform")?.toISOString()).toBe(
+      "2025-10-22T12:00:00.000Z",
+    );
+  });
+
+  it("reads it when the page prints no counts -- likes hidden, the day still shown", () => {
+    expect(day("zebairfan9182 on January 15, 2026: Simple routine")?.toISOString()).toBe("2026-01-15T12:00:00.000Z");
+  });
+
+  it("keeps the day Instagram printed, not the day it already is in India", () => {
+    /* MEASURED 2026-12-02: DP9tVPOkxb_ went up 2025-10-18T20:35:36Z and its
+       page, fetched from India, said October 18. Noon UTC of that day shows
+       as 18 Oct on an Indian screen too; midnight would too, but 20:35 itself
+       would read 19 Oct there. */
+    const at = day("_dazzling_diva on October 18, 2025: #AD | Glow");
+    expect(at?.toISOString()).toBe("2025-10-18T12:00:00.000Z");
+    expect(at?.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata" })).toBe("18/10/2025");
+  });
+
+  it("has no day when the page prints none, or no description at all", () => {
+    expect(day("jane: a caption with no date")).toBeUndefined();
+    expect(parseInstagramPostPage(page(URL_), CODE)).not.toHaveProperty("postedOn");
+  });
+
+  it("refuses a day that is not on the calendar, a month it does not know, or a year before Instagram", () => {
+    expect(day("jane on February 30, 2025: hi")).toBeUndefined();
+    expect(day("jane on Octember 3, 2025: hi")).toBeUndefined();
+    expect(day("jane on October 3, 1999: hi")).toBeUndefined();
+  });
+
+  it("does not take a date out of the caption when the page printed none of its own", () => {
+    expect(day("12 likes, 1 comment - jane: we went live - someone on March 3, 2024: lol")).toBeUndefined();
+  });
+});
+
 describe("readInstagramPostPage", () => {
   const realFetch = global.fetch;
   const fetchMock = jest.fn();
@@ -250,6 +290,7 @@ describe("readInstagramPostPage", () => {
         caption: "hi",
         likesCount: 116,
         commentsCount: 0,
+        postedOn: new Date("2026-10-06T12:00:00.000Z"),
         thumbnailUrl: "https://scontent-iad3-1.cdninstagram.com/clean.jpg",
       });
     });
