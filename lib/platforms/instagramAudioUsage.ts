@@ -71,7 +71,7 @@ export type ReadInstagramAudioOptions = {
  * sent -- Instagram answers it with the client-rendered shell and no metadata,
  * so pretending to be Chrome would break the reader as well as misrepresent it.
  */
-const USER_AGENT = "MadeBoringBot/1.0 (+https://campaign.madeboring.com)";
+const USER_AGENT = "ClipClanBot/1.0 (+https://clipclan.app)";
 
 const DEFAULT_CONCURRENCY = 4;
 const DEFAULT_TIMEOUT_MS = 12_000;

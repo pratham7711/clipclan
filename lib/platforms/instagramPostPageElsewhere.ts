@@ -31,7 +31,7 @@ import { createLogger } from "@/lib/observability/logger";
 
 export const OTHER_REGIONS = ["bom1", "iad1"] as const;
 
-const USER_AGENT = "MadeBoringBot/1.0 (+https://campaign.madeboring.com)";
+const USER_AGENT = "ClipClanBot/1.0 (+https://clipclan.app)";
 /* Boot plus two curls measured ~2-5s; the lifetime only bounds a leak. */
 const LIFETIME_MS = 90_000;
 const CURL_SECONDS = 15;

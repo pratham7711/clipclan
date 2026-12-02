@@ -43,7 +43,7 @@ import { readInstagramPostPageElsewhere } from "@/lib/platforms/instagramPostPag
  * Views are on none of this. They stay with the official readers.
  */
 
-const USER_AGENT = "MadeBoringBot/1.0 (+https://campaign.madeboring.com)";
+const USER_AGENT = "ClipClanBot/1.0 (+https://clipclan.app)";
 const TIMEOUT_MS = 6000;
 
 /* Instagram's own rule: letters, digits, dot, underscore, at most 30. */

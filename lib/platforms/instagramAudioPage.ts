@@ -18,6 +18,11 @@
  *   Googlebot / bingbot   200  ~712.1KB og:description present
  *   Chrome 153 desktop    200  627369B  NO og tags — the client-rendered shell
  *
+ * The bot was renamed ClipClanBot/1.0 on 2026-12-02 after a same-day check:
+ * ClipClanBot/1.0 and MadeBoringBot/1.0 both got 200, ~706.5KB within 150B of
+ * each other, and the same og:description, on this audio page and on three
+ * post pages; YouTube source pages parsed to the same Shorts counts for both.
+ *
  * So the reader identifies itself honestly as our own bot and is served the
  * public metadata any link preview gets. It does not need to pretend to be a
  * named crawler — an anonymous request works identically — and it must not

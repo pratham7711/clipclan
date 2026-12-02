@@ -91,7 +91,7 @@ it("reads the canonical page and the thumbnail address as the bot, with no cooki
   const mediaCall = calls.find((c) => c.args.includes(`https://www.instagram.com/p/${CODE}/media/?size=l`))!;
   for (const c of [pageCall, mediaCall]) {
     expect(c.cmd).toBe("curl");
-    expect(c.args[c.args.indexOf("-A") + 1]).toMatch(/^MadeBoringBot\//);
+    expect(c.args[c.args.indexOf("-A") + 1]).toMatch(/^ClipClanBot\//);
     expect(c.args.join(" ")).not.toMatch(/cookie/i);
   }
   expect(mediaCall.args.some((a) => a.startsWith("-") && a.includes("L"))).toBe(false);

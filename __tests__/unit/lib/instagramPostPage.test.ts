@@ -188,7 +188,7 @@ describe("readInstagramPostPage", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe(`https://www.instagram.com/p/${CODE}/`);
     for (const [, each] of fetchMock.mock.calls) {
-      expect((each as RequestInit).headers).toMatchObject({ "user-agent": expect.stringMatching(/^MadeBoringBot\//) });
+      expect((each as RequestInit).headers).toMatchObject({ "user-agent": expect.stringMatching(/^ClipClanBot\//) });
       expect((each as RequestInit).headers).not.toHaveProperty("cookie");
     }
   });

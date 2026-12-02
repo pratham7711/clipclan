@@ -28,7 +28,7 @@ export type ReadYouTubeAudioOptions = {
   timeoutMs?: number;
 };
 
-const USER_AGENT = "MadeBoringBot/1.0 (+https://campaign.madeboring.com)";
+const USER_AGENT = "ClipClanBot/1.0 (+https://clipclan.app)";
 const DEFAULT_CONCURRENCY = 4;
 const DEFAULT_TIMEOUT_MS = 12_000;
 
