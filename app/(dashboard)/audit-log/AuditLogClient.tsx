@@ -13,6 +13,7 @@ import {
   type DataTableColumn,
 } from "@/components/ds";
 import { enumLabel } from "@/lib/ui/enumLabel";
+import { formatDateTimeAbs } from "@/lib/format";
 import { action as uiAction } from "@/lib/ui/actions";
 import { AUDIT_LOG_PAGE_SIZES, AUDIT_LOG_WIDTHS } from "./columns";
 
@@ -43,16 +44,6 @@ type ApiResponse = {
   pagination: PageInfo;
 };
 
-function formatDate(value: string) {
-  return new Date(value).toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
-
 /** "activation.create" -> "Activation create"; "CampaignDeposit" -> "Campaign deposit". */
 function readable(key: string) {
   return enumLabel(key.replace(/([a-z])([A-Z])/g, "$1_$2").replace(/[.]/g, "_"));
@@ -63,9 +54,9 @@ const SEARCH_DELAY_MS = 250;
 const COLUMNS: DataTableColumn<AuditLogItem>[] = [
   {
     key: "time",
-    header: "Time",
+    header: "Time (UTC)",
     width: AUDIT_LOG_WIDTHS.time,
-    render: (log) => formatDate(log.createdAt),
+    render: (log) => formatDateTimeAbs(log.createdAt),
   },
   {
     key: "action",
