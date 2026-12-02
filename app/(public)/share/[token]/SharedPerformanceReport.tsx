@@ -12,7 +12,7 @@ import { formatFull, formatCompact, platformLabel } from "@/lib/format";
 import { creatorNameParts, creatorNameText } from "@/lib/creators/creatorName";
 import { ACTIVATION_STATUS_LABEL, activationStatusBadgeStyle } from "@/lib/activationQueues";
 import { bandFillsFor, platformColorsFor } from "@/lib/reports/shareChartPalette";
-import { POWERED_BY } from "@/lib/brand";
+import { POWERED_BY, poweredByHref } from "@/lib/brand";
 import { AudioCard } from "@/components/campaigns/AudioCard";
 import { SpotifyStreamsCard } from "@/components/campaigns/SpotifyStreamsCard";
 import { shareImgSrc } from "@/lib/postMedia";
@@ -798,7 +798,9 @@ export default function SharedPerformanceReport({
         )}
       </main>
 
-      <div className="spr-footer">{POWERED_BY}</div>
+      <div className="spr-footer">
+        <a href={poweredByHref("report-link")} target="_blank" rel="noopener">{POWERED_BY}</a>
+      </div>
     </div>
   );
 }

@@ -14,6 +14,13 @@ export const BRAND = {
 
 export const POWERED_BY = `Powered by ${BRAND.name}`;
 
+/* Where a client who clicks "Powered by" on a shared page lands, tagged with
+   the kind of link they came from so the visits can be counted per link. */
+export type PoweredBySource = "report-link" | "approval-link";
+export function poweredByHref(source: PoweredBySource): string {
+  return `${BRAND.url}/?utm_source=${source}&utm_medium=referral&utm_campaign=powered-by`;
+}
+
 const FORMER_NAMES = ["Made Boring Campaigns"];
 
 export function isProductName(name: string): boolean {

@@ -1,7 +1,7 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import { Link2 } from "lucide-react";
-import { POWERED_BY } from "@/lib/brand";
+import { POWERED_BY, poweredByHref } from "@/lib/brand";
 import { loadListShare, sharedListCreators } from "@/lib/lists/listShare";
 import { applyShareReview } from "@/lib/lists/listReview";
 import SharedListView from "./SharedListView";
@@ -31,7 +31,9 @@ function NoLongerShared() {
         <h1>This list is no longer shared</h1>
         <p>The link may have been turned off, or the address is incomplete. Ask whoever sent it for a new one.</p>
       </div>
-      <footer className="cc-sl-footer">{POWERED_BY}</footer>
+      <footer className="cc-sl-footer">
+        <a href={poweredByHref("approval-link")} target="_blank" rel="noopener">{POWERED_BY}</a>
+      </footer>
     </main>
   );
 }

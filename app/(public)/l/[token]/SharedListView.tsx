@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import CreatorAvatar, { avatarRequestPx } from "@/components/creators/CreatorAvatar";
 import PlatformChips from "@/components/creators/PlatformChips";
+import { poweredByHref } from "@/lib/brand";
 import { formatFull, formatFullCurrency, platformLabel } from "@/lib/format";
 import type { ListShareFields, SharedCreator } from "@/lib/lists/listShare";
 import type { SharedReview, SharedVerdict } from "@/lib/lists/listReview";
@@ -267,7 +268,9 @@ export default function SharedListView({
         </div>
       )}
 
-      <footer className="cc-sl-footer">{poweredBy}</footer>
+      <footer className="cc-sl-footer">
+        <a href={poweredByHref("approval-link")} target="_blank" rel="noopener">{poweredBy}</a>
+      </footer>
     </main>
   );
 }
