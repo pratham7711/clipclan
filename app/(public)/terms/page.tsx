@@ -1,11 +1,12 @@
 import React from "react";
 import type { Metadata } from "next";
+import { BRAND } from "@/lib/brand";
 import { LegalShell, LegalSection, LEGAL, LEGAL_SHARE_CARD } from "@/components/LegalShell";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/terms" },
   ...LEGAL_SHARE_CARD,
-  title: "Terms of Service",
+  title: `Terms of Service | ${BRAND.name}`,
   description: `The terms that govern use of ${LEGAL.name}.`,
 };
 

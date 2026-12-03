@@ -7,7 +7,7 @@ import { BRAND } from "@/lib/brand";
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
   ...LEGAL_SHARE_CARD,
-  title: "About",
+  title: `About | ${BRAND.name}`,
   description: `What ${LEGAL.name} is, who uses it, what it reads from a connected account, and how to reach us.`,
 };
 

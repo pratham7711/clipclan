@@ -1,5 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
+import { BRAND } from "@/lib/brand";
 import { MessageSquareOff, ShieldCheck, Unplug } from "lucide-react";
 import { LegalShell, LegalSection, LegalPlatform, LEGAL, LEGAL_SHARE_CARD } from "@/components/LegalShell";
 import { PlatformTile } from "@/components/ui/PlatformTile";
@@ -7,7 +8,7 @@ import { PlatformTile } from "@/components/ui/PlatformTile";
 export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
   ...LEGAL_SHARE_CARD,
-  title: "Privacy Policy",
+  title: `Privacy Policy | ${BRAND.name}`,
   description: `How ${LEGAL.name} collects, uses, and protects your data, including data from connected TikTok, Instagram, YouTube, Facebook Page and Threads accounts, and public profile lookups.`,
 };
 
