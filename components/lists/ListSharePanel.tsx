@@ -40,7 +40,7 @@ const FIELD_ROWS: { key: keyof ListShareFields; label: string; hint?: string; ic
 
 const REVIEW_ROWS: Record<ShareReviewSwitch, { icon: React.ElementType; hint: string }> = {
   approvals: { icon: ThumbsUp, hint: "Off makes the page a read-only deck." },
-  feedback: { icon: MessageSquareText, hint: "A reason typed with each verdict." },
+  feedback: { icon: MessageSquareText, hint: "An optional note when they decline." },
   engagementRate: { icon: TrendingUp, hint: "Per creator, measured from synced posts." },
   rateTotal: { icon: Calculator, hint: "The sum of the rates on this list." },
 };
