@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { fetchMarketplaceDetail } from "@/lib/marketplace/public";
 import { formatMoney } from "../format";
 import { BRAND, POWERED_BY } from "@/lib/brand";
+import { SHOW_MONEY } from "@/lib/moneyUi";
 import { OG_INK, OG_MUTED, OG_RULE, OgBrandRow, ogFonts } from "@/lib/og/brand";
 
 export const runtime = "nodejs";
@@ -19,8 +20,13 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const topRate = data
     ? data.campaign.rates.reduce((m, r) => Math.max(m, r.ratePerThousand), 0)
     : 0;
-  const rateHeadline =
-    topRate > 0 ? `Up to ${formatMoney(topRate, sym)} per 1,000 verified views` : "Get paid per verified view";
+  /* The campaign page hides its rates while SHOW_MONEY is off, so the card
+     drops the rate pill with it rather than printing what the page hides. */
+  const rateHeadline = !SHOW_MONEY
+    ? null
+    : topRate > 0
+      ? `Up to ${formatMoney(topRate, sym)} per 1,000 verified views`
+      : "Get paid per verified view";
 
   return new ImageResponse(
     (
@@ -52,20 +58,22 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           >
             {title}
           </div>
-          <div
-            style={{
-              display: "flex",
-              alignSelf: "flex-start",
-              padding: "12px 24px",
-              borderRadius: 12,
-              fontSize: 32,
-              fontWeight: 900,
-              background: "#FFFFFF",
-              color: OG_INK,
-            }}
-          >
-            {rateHeadline}
-          </div>
+          {rateHeadline ? (
+            <div
+              style={{
+                display: "flex",
+                alignSelf: "flex-start",
+                padding: "12px 24px",
+                borderRadius: 12,
+                fontSize: 32,
+                fontWeight: 900,
+                background: "#FFFFFF",
+                color: OG_INK,
+              }}
+            >
+              {rateHeadline}
+            </div>
+          ) : null}
         </div>
 
         <div

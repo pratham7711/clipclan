@@ -1,9 +1,10 @@
 import { ImageResponse } from "next/og";
 import { BRAND } from "@/lib/brand";
+import { PITCH } from "./pitch";
 import { OG_INK, OG_MUTED, OG_RULE, OgBrandRow, ogFonts } from "@/lib/og/brand";
 
 export const runtime = "nodejs";
-export const alt = `Creator Marketplace — Get paid per view | ${BRAND.name}`;
+export const alt = `Creator Marketplace — ${PITCH.tagline} | ${BRAND.name}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -34,7 +35,7 @@ export default async function Image() {
             maxWidth: 1000,
           }}
         >
-          Get paid for every view your content earns.
+          {PITCH.headline.join("")}
         </div>
         <div
           style={{
