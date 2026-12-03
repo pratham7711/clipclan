@@ -30,7 +30,6 @@ type OrgProfile = {
 type ProfileForm = {
   name: string;
   brandName: string;
-  timezone: string;
   currency: string;
   logoUrl: string;
   faviconUrl: string;
@@ -38,13 +37,11 @@ type ProfileForm = {
 };
 
 const CURRENCIES = ["USD", "EUR", "GBP", "INR"];
-const TIMEZONES = ["UTC", "Asia/Kolkata", "America/New_York", "America/Los_Angeles", "Europe/London", "Europe/Paris", "Asia/Tokyo", "Asia/Singapore", "Australia/Sydney"];
 const DEFAULT_FONT = PLATFORM_DEFAULT_BRANDING.fontFamily;
 
 const toForm = (o: OrgProfile): ProfileForm => ({
   name: o.name,
   brandName: o.brandName ?? "",
-  timezone: o.timezone,
   currency: o.currency,
   logoUrl: o.logoUrl ?? "",
   faviconUrl: o.faviconUrl ?? "",
@@ -54,7 +51,6 @@ const toForm = (o: OrgProfile): ProfileForm => ({
 const EMPTY: ProfileForm = {
   name: "",
   brandName: "",
-  timezone: "UTC",
   currency: "USD",
   logoUrl: "",
   faviconUrl: "",
@@ -122,15 +118,16 @@ export default function OrgProfilePage() {
         body: JSON.stringify({
           name: sent.name,
           brandName: sent.brandName || null,
-          timezone: sent.timezone,
           currency: sent.currency,
           logoUrl: sent.logoUrl || null,
           faviconUrl: sent.faviconUrl || null,
           fontFamily: sent.fontFamily,
           /* Bank details, the custom domain and the three brand colours left
              this form in October 2026 (nothing reads any of them now -- the
-             themes own the app's colours). Not sending them is what keeps the
-             stored values: /api/org writes only the keys it receives. */
+             themes own the app's colours), and the timezone in December 2026
+             (every date prints in UTC, see lib/format.ts). Not sending them is
+             what keeps the stored values: /api/org writes only the keys it
+             receives. */
         }),
       });
       if (!res.ok) {
@@ -204,28 +201,16 @@ export default function OrgProfilePage() {
               <Input value={titleCase(org.plan ?? "starter")} readOnly />
             </Field>
           </FieldRow>
-          <FieldRow>
-            <Field label="Timezone">
-              <Dropdown
-                align="left"
-                fullWidth
-                value={form.timezone}
-                onChange={(v) => set("timezone", v)}
-                disabled={readOnly}
-                options={TIMEZONES.map((tz) => ({ value: tz, label: tz }))}
-              />
-            </Field>
-            <Field label="Default currency">
-              <Dropdown
-                align="left"
-                fullWidth
-                value={form.currency}
-                onChange={(v) => set("currency", v)}
-                disabled={readOnly}
-                options={CURRENCIES.map((c) => ({ value: c, label: c }))}
-              />
-            </Field>
-          </FieldRow>
+          <Field label="Default currency">
+            <Dropdown
+              align="left"
+              fullWidth
+              value={form.currency}
+              onChange={(v) => set("currency", v)}
+              disabled={readOnly}
+              options={CURRENCIES.map((c) => ({ value: c, label: c }))}
+            />
+          </Field>
           <Field label="Logo URL">
             <Input
               inputMode="url"
