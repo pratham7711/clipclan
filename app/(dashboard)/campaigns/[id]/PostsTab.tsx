@@ -193,6 +193,21 @@ type AddRow = {
   check?: PostCheck;
 };
 
+/** The rows after adding the links in `text`: a row already holding a link
+ * keeps its state, and a link pasted twice is marked as the repeat. Shared by
+ * the chip commit and the submit, which also takes a link still being typed. */
+function mergeLinkRows(prev: AddRow[], text: string): AddRow[] {
+  return mergePastedEntries(prev.map((r) => r.url), text).map((entry, i) => {
+    const kept = prev[i]?.url === entry.url ? prev[i] : undefined;
+    return {
+      ...(kept ?? { mediaType: "", state: "idle" as const }),
+      url: entry.url,
+      key: entry.key,
+      repeatOfPaste: entry.duplicate,
+    };
+  });
+}
+
 /**
  * The one thing standing between a row and being submitted, or null.
  *
@@ -489,18 +504,7 @@ export default function PostsTab({
      draft it came from has been consumed. */
   const addLinks = useCallback((text: string) => {
     if (parsePastedPostEntries(text).length === 0) return false;
-    setAddRows((prev) => {
-      const merged = mergePastedEntries(prev.map((r) => r.url), text);
-      return merged.map((entry, i) => {
-        const kept = prev[i]?.url === entry.url ? prev[i] : undefined;
-        return {
-          ...(kept ?? { mediaType: "", state: "idle" as const }),
-          url: entry.url,
-          key: entry.key,
-          repeatOfPaste: entry.duplicate,
-        };
-      });
-    });
+    setAddRows((prev) => mergeLinkRows(prev, text));
     return true;
   }, []);
 
@@ -646,7 +650,9 @@ export default function PostsTab({
   const addSkipped = addRows.filter(
     (r, i) => r.state !== "done" && (r.repeatOfPaste || Boolean(addProblems[i]?.blocking))
   );
-  const addReady = addSubmittable.length > 0;
+  /* A typed link sits in the draft until a separator, Enter or blur makes it a
+     chip, and the submit takes it from there, so it counts here too. */
+  const addReady = addSubmittable.length > 0 || parsePastedPostEntries(addDraft).length > 0;
 
   /* Whether the campaign now holds this link, asked of the precheck route --
      the same identity rule the add route's duplicate check uses. Null-safe: a
@@ -687,12 +693,19 @@ export default function PostsTab({
   );
 
   const handleAddPosts = async () => {
-    const pending = addRows.filter((r) => r.state !== "done");
+    /* A link still being typed is part of what was asked for. */
+    const draftHasLinks = parsePastedPostEntries(addDraft).length > 0;
+    const rows = draftHasLinks ? mergeLinkRows(addRows, addDraft) : addRows;
+    if (draftHasLinks) {
+      setAddRows(rows);
+      setAddDraft("");
+    }
+    const pending = rows.filter((r) => r.state !== "done");
     if (pending.length === 0) return;
     setSubmitting(true);
     setAddSummary(null);
     try {
-      const results: AddRow[] = [...addRows];
+      const results: AddRow[] = [...rows];
       /* The rows sent, and every other row's reason for not being sent, so the
          end summary can account for the whole paste and not only what went. */
       const outcomes = new Map<number, AddRowOutcome>();
@@ -708,7 +721,7 @@ export default function PostsTab({
         /* A row whose rejection is already on screen. Sending it would only
            fetch the refusal it is already showing, and it must not stop the
            rows queued behind it. */
-        const problem = addProblems[i];
+        const problem = addRowProblem(row);
         if (problem?.blocking) {
           outcomes.set(i, row.check?.inThisCampaign ? { kind: "already" } : { kind: "failed", reason: problem.message });
           return;
@@ -2524,7 +2537,18 @@ export default function PostsTab({
                 </span>
               )}
               <Button variant="secondary" size="sm" onClick={() => setShowAddPost(false)}>Cancel</Button>
-              <Button variant="primary" size="sm" loading={submitting} onClick={handleAddPosts} disabled={!addReady}>
+              <Button
+                variant="primary"
+                size="sm"
+                loading={submitting}
+                onClick={handleAddPosts}
+                disabled={!addReady}
+                /* Keeps focus in the link field. Its blur turns a typed link
+                   into a chip, the dialog grows, and the button moves out from
+                   under the pointer before the press ends -- measured: the
+                   first press was lost and the post went in on the second. */
+                onMouseDown={(e) => e.preventDefault()}
+              >
                 {/* Counts the rows that will actually be sent, so a paste of
                     three with two skipped reads "Submit 1 Post". */}
                 {addRows.length > 1

@@ -52,6 +52,28 @@ test.describe('Campaign Detail', () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
   });
 
+  test('a typed link goes in on the first press of Add post', async ({ page }) => {
+    await navigateAndWait(page, '/campaigns/camp-1?section=posts');
+    await page.getByRole('button', { name: 'Add Posts' }).first().click();
+    const dialog = page.getByRole('dialog', { name: 'Add Posts' });
+    await expect(dialog).toBeVisible({ timeout: 10000 });
+    // The add request is answered here, so nothing is written to the seed.
+    const sent: string[] = [];
+    await page.route('**/api/campaigns/*/posts', async (route) => {
+      if (route.request().method() !== 'POST') return route.fallback();
+      sent.push(route.request().postData() ?? '');
+      await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'e2e: not saved' }) });
+    });
+    // Typed, not pasted: the link is still a draft, not a chip.
+    await page.locator('#add-post-urls').pressSequentially('https://www.tiktok.com/@demo/video/7430000000000000009');
+    await expect(dialog.getByText(/^1 link found\./)).toHaveCount(0);
+    const submit = dialog.getByRole('button', { name: 'Add post', exact: true });
+    await expect(submit).toBeEnabled();
+    await submit.click();
+    await expect.poll(() => sent.length, { timeout: 10000 }).toBe(1);
+    expect(sent[0]).toContain('7430000000000000009');
+  });
+
   test('posts open most-viewed first, unread ones last', async ({ page }) => {
     await navigateAndWait(page, '/campaigns/camp-1?section=posts');
     await expect(page.getByRole('combobox', { name: 'Sort posts by' })).toHaveText(/views/i, { timeout: 15000 });
